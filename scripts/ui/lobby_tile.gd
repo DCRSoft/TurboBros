@@ -33,16 +33,12 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_string(font, Vector2(0, 14), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Color(0.78, 0.8, 0.86))
 	var r := Rect2(0, 20, size.x, size.y - 20)
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color(0.13, 0.14, 0.17)
-	plate.set_border_width_all(3)
-	plate.border_color = Color(0.42, 0.44, 0.5)
-	plate.set_corner_radius_all(10)
-	draw_style_box(plate, r)
+	UiKit.draw_plate(self, r, color.lightened(0.1) if toggle == true else Color(0.55, 0.57, 0.64), 16.0)
 	var head := StyleBoxFlat.new()
 	head.bg_color = color
 	head.set_corner_radius_all(6)
-	draw_style_box(head, Rect2(10, 26, size.x - 20, 26))
+	draw_colored_polygon(UiKit.chamfer(Rect2(10, 26, size.x - 20, 26), 9.0), color)
+	draw_line(Vector2(14, 28), Vector2(size.x - 24, 28), Color(1, 1, 1, 0.3), 1.5)
 	draw_string(font, Vector2(10, 46), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 20, 19, Color.WHITE)
 	var well := StyleBoxFlat.new()
 	well.bg_color = color.darkened(0.55)
@@ -69,5 +65,3 @@ func _draw() -> void:
 		pb.set_corner_radius_all(11)
 		draw_style_box(pb, pill)
 		draw_string(font, pill.position + Vector2(0, 16), "ACTIVADO" if on else "APAGADO", HORIZONTAL_ALIGNMENT_CENTER, pill.size.x, 13, Color.WHITE)
-	for p in [Vector2(8, 28), Vector2(size.x - 8, 28), Vector2(8, size.y - 8), Vector2(size.x - 8, size.y - 8)]:
-		draw_circle(p, 2.6, Color(0.5, 0.52, 0.58))

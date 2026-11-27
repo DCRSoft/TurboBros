@@ -28,6 +28,15 @@ func _run() -> void:
 		print("Guardado: lobby.png")
 		get_tree().quit()
 		return
+	if OS.get_cmdline_user_args().has("--menu"):
+		var mm: Node = load("res://scenes/menu/main_menu.tscn").instantiate()
+		add_child(mm)
+		await get_tree().create_timer(2.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/art/menu_principal.png"))
+		print("Guardado: menu_principal.png")
+		get_tree().quit()
+		return
 	var tracks_screen := OS.get_cmdline_user_args().has("--tracks")
 	if OS.get_cmdline_user_args().has("--online"):   # sala en línea: anfitrión local con dos jugadores en esta PC
 		NetSession.host_game(7799)

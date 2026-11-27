@@ -17,10 +17,7 @@ var _state := &"checking"   # checking | none | available | downloading | ready 
 func _ready() -> void:
 	GameSession.reset()
 	AudioManager.ensure_menu_music()
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	# Portada a la izquierda (si el archivo existe)
 	var cover_path := "res://assets/ui/cover.jpg"
 	var has_cover := ResourceLoader.exists(cover_path)
@@ -48,11 +45,12 @@ func _ready() -> void:
 		_box.offset_left = -220
 		_box.offset_right = 220
 	add_child(_box)
-	var title := Label.new()
-	title.text = "TurboBros"
-	title.add_theme_font_size_override("font_size", 56 if has_cover else 72)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_box.add_child(title)
+	var logo := TextureRect.new()   # logo de la portada en vez de texto
+	logo.texture = load("res://assets/ui/logo.png") as Texture2D
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(440, 140)
+	_box.add_child(logo)
 	var ver := Label.new()
 	ver.text = "v%s" % GameVersion.current
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -119,6 +117,8 @@ func _refresh() -> void:
 	for i in _labels.size():
 		_labels[i].text = ("▶ " if i == _sel else "   ") + _text_for(_ids[i])
 		_labels[i].modulate = Color.WHITE if i == _sel else Color(0.6, 0.6, 0.65)
+		_labels[i].add_theme_stylebox_override("normal", UiKit.item_style(i == _sel))
+		_labels[i].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	match _state:
 		&"checking": _status.text = "Buscando actualizaciones…"
 		&"none": _status.text = "Estás al día"

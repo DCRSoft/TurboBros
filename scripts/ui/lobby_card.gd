@@ -34,12 +34,7 @@ func _draw() -> void:
 	var accent := color if occupied else Color(0.38, 0.4, 0.46)
 	var r := Rect2(Vector2.ZERO, size)
 	# Placa: marco oscuro con biselado
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color(0.13, 0.14, 0.17)
-	plate.set_border_width_all(3)
-	plate.border_color = accent
-	plate.set_corner_radius_all(8)
-	draw_style_box(plate, r)
+	UiKit.draw_plate(self, r, accent, 22.0)
 	# Cabecera con corte diagonal
 	var hh := 36.0
 	var head := PackedVector2Array([Vector2(3, 3), Vector2(size.x * 0.62, 3), Vector2(size.x * 0.62 + 18, hh), Vector2(3, hh)])
@@ -48,6 +43,8 @@ func _draw() -> void:
 	# Cuerpo
 	var body := Rect2(10, hh + 8, size.x - 20, size.y - hh - 18 - (34 if occupied else 0))
 	draw_rect(body, Color(accent.r * 0.16 + 0.04, accent.g * 0.16 + 0.04, accent.b * 0.16 + 0.05))
+	draw_rect(body, Color(0, 0, 0, 0.55), false, 3.0)
+	draw_rect(Rect2(body.position + Vector2(0, 0), Vector2(body.size.x, 18)), Color(1, 1, 1, 0.05))
 	if not occupied:
 		_draw_hatch(body)
 		var cx := body.get_center().x
@@ -88,10 +85,6 @@ func _draw() -> void:
 		tb.set_corner_radius_all(10)
 		draw_style_box(tb, pr)
 		draw_string(font, pr.position + Vector2(0, 20), team_text if team_text != "" else "SIN EQUIPO", HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 15, Color.WHITE)
-	# Remaches
-	for p in [Vector2(9, 9), Vector2(size.x - 9, 9), Vector2(9, size.y - 9), Vector2(size.x - 9, size.y - 9)]:
-		draw_circle(p, 3.2, Color(0.5, 0.52, 0.58))
-		draw_circle(p, 1.4, Color(0.2, 0.2, 0.24))
 
 
 ## Rayas diagonales suaves (casilla libre).

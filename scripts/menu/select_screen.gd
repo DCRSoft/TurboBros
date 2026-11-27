@@ -20,10 +20,7 @@ func _ready() -> void:
 		return
 	model = SelectModel.new(GameSession.setups)
 	model.restore_choices()
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 24

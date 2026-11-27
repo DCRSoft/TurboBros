@@ -16,12 +16,16 @@ func _ready() -> void:
 	bg.color = Color(0.03, 0.04, 0.07, 0.88)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	var panel := PanelContainer.new()   # resultados sobre una placa de metal
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.offset_left = 60
+	panel.offset_right = -60
+	panel.offset_top = 40
+	panel.offset_bottom = -40
+	add_child(panel)
 	_label = Label.new()
-	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_label.offset_left = 80
-	_label.offset_top = 50
 	_label.add_theme_font_size_override("font_size", 26)
-	add_child(_label)
+	panel.add_child(_label)
 
 
 func show_results(manager: RaceManager) -> void:

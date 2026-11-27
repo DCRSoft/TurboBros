@@ -44,10 +44,7 @@ func _ready() -> void:
 	_seats = clampi(int(mem.get("seats", 1)), 1, 2)
 	if _seats == 2 and InputManager.get_devices().size() < 2:
 		_seats = 1
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 24

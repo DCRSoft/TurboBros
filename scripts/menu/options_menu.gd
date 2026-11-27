@@ -12,10 +12,7 @@ const ITEMS: Array[String] = ["Calidad", "Escala máxima de render", "Auto-ajust
 
 
 func _ready() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 80
@@ -103,6 +100,8 @@ func _refresh() -> void:
 	for i in ITEMS.size():
 		_rows[i].text = ("▶ " if i == _sel else "   ") + ITEMS[i] + ("   " + vals[i] if vals[i] != "" else "")
 		_rows[i].modulate = Color.WHITE if i == _sel else Color(0.6, 0.6, 0.65)
+		_rows[i].add_theme_stylebox_override("normal", UiKit.item_style(i == _sel))
+		_rows[i].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var p := g.preset()
 	_info.text = "GPU: %s\nCalidad %s: sombras %s · antialiasing %s · post-procesado %s · distancia de dibujado %d m · presupuesto %s\nArriba/Abajo: elegir · Izq/Der o A: cambiar · B / Esc: volver" % [
 			RenderingServer.get_video_adapter_name(), g.quality_name(),

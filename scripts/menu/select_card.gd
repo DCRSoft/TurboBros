@@ -3,7 +3,7 @@ extends PanelContainer
 ## Tarjeta de un jugador en la pantalla de selección: retrato (si hay arte), vista 3D del kart con su conductor,
 ## personaje y vehículo con sus tiras de miniaturas, barras de estadísticas y sinergia.
 
-var _style := StyleBoxFlat.new()
+var _style := UiKit.plate(Color(0.85, 0.87, 0.93), 22)
 var _bar: ColorRect
 var _header: Label
 var _ready_tag: Label
@@ -29,11 +29,6 @@ func build(mode: int, characters: Array[CharacterData], vehicles: Array[VehicleD
 	_tiny = mode >= 2
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_style.bg_color = Color(0.12, 0.13, 0.18)
-	_style.set_border_width_all(3)
-	_style.border_color = Color(0.25, 0.27, 0.34)
-	_style.set_corner_radius_all(6)
-	_style.set_content_margin_all(8)
 	add_theme_stylebox_override("panel", _style)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3 if compact else 5)
@@ -108,7 +103,7 @@ func show_state(d: Dictionary) -> void:
 	_bar.color = d["bar_color"]
 	_header.text = d["header"]
 	_ready_tag.text = "✔ LISTO" if d["ready"] else ""
-	_style.border_color = Color(0.3, 0.9, 0.45) if d["ready"] else Color(0.25, 0.27, 0.34)
+	_style.modulate_color = Color(0.7, 1.7, 0.9) if d["ready"] else Color(0.85, 0.87, 0.93)
 	var tex := ArtLibrary.character(ch.id)
 	_portrait.texture = tex
 	_portrait.visible = tex != null

@@ -45,6 +45,7 @@ var _warmup := 0.0
 
 
 func _ready() -> void:
+	UiKit.install_theme.call_deferred(get_tree().root)   # estilo de placas de metal para todos los menús
 	load_settings()
 	if not FileAccess.file_exists(SETTINGS_PATH):
 		# Primer arranque: calidad según la GPU. No se guarda hasta que el jugador cambie algo en Opciones.

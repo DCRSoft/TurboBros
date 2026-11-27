@@ -9,7 +9,7 @@ var tracks: Array[TrackData] = []
 var index := 0
 
 var _tiles: Array[PanelContainer] = []
-var _styles: Array[StyleBoxFlat] = []
+var _styles: Array[StyleBoxTexture] = []
 var _big: TextureRect
 var _name: Label
 var _desc: Label
@@ -19,10 +19,7 @@ var _facts: Label
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	tracks = DataCatalog.tracks()
-	var bg := ColorRect.new()
-	bg.color = Color(0.06, 0.07, 0.1, 0.96)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 24
@@ -44,27 +41,31 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(grid)
 	for t in tracks:
 		var tile := PanelContainer.new()
-		var st := StyleBoxFlat.new()
-		st.set_border_width_all(4)
-		st.set_corner_radius_all(6)
-		st.set_content_margin_all(2)
+		var st := UiKit.plate(Color(0.8, 0.82, 0.88), 18)
 		tile.add_theme_stylebox_override("panel", st)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var tr := TextureRect.new()
 		tr.texture = ArtLibrary.track(t.id)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		tr.custom_minimum_size = Vector2(140, 160)
 		tile.add_child(tr)
 		grid.add_child(tile)
 		_tiles.append(tile)
 		_styles.append(st)
+	var side_panel := PanelContainer.new()   # ficha de la pista sobre una placa
+	body.add_child(side_panel)
 	var side := VBoxContainer.new()
+	side_panel.add_child(side)
 	side.custom_minimum_size = Vector2(320, 0)
 	side.add_theme_constant_override("separation", 8)
-	body.add_child(side)
 	_big = TextureRect.new()
 	_big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -114,8 +115,7 @@ func move(dx: int, dy: int) -> void:
 
 func refresh() -> void:
 	for i in _tiles.size():
-		_styles[i].border_color = Color(1, 1, 1) if i == index else Color(0.2, 0.22, 0.3)
-		_styles[i].bg_color = Color(0.2, 0.5, 0.9) if i == index else Color(0.12, 0.13, 0.18)
+		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if i == index else Color(0.7, 0.72, 0.8)
 		_tiles[i].modulate = Color.WHITE if i == index else Color(0.75, 0.75, 0.8)
 	if tracks.is_empty():
 		return

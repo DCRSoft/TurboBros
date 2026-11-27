@@ -23,10 +23,7 @@ func _ready() -> void:
 	GameSession.reset()
 	AudioManager.ensure_menu_music()
 	model.restore_memory(InputManager.get_devices())   # los jugadores de la carrera anterior siguen activos
-	var bg := ColorRect.new()
-	bg.color = Color(0.07, 0.08, 0.1)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -76,13 +73,7 @@ func _ready() -> void:
 		tiles.add_child(t)
 
 	var help_plate := PanelContainer.new()
-	var hs := StyleBoxFlat.new()
-	hs.bg_color = Color(0.12, 0.13, 0.16)
-	hs.border_color = Color(0.35, 0.37, 0.43)
-	hs.set_border_width_all(2)
-	hs.set_corner_radius_all(6)
-	hs.set_content_margin_all(8)
-	help_plate.add_theme_stylebox_override("panel", hs)
+	help_plate.add_theme_stylebox_override("panel", UiKit.plate(Color(0.75, 0.77, 0.85), 18))
 	root.add_child(help_plate)
 	_help = Label.new()
 	_help.add_theme_font_size_override("font_size", 15)
@@ -95,13 +86,7 @@ func _ready() -> void:
 
 func _plate(line1: String, line2: String, accent: Color, size_px: int) -> Control:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.13, 0.14, 0.17)
-	sb.border_color = Color(0.42, 0.44, 0.5)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(10)
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", UiKit.plate(Color(0.9, 0.92, 1.0), 20))
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	p.add_child(v)

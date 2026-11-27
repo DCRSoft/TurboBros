@@ -17,10 +17,7 @@ var _joining := false     ## escribiendo la IP o conectando
 
 func _ready() -> void:
 	NetSession.leave()
-	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.make_background())
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -157,6 +154,8 @@ func _refresh() -> void:
 	for i in _labels.size():
 		_labels[i].text = ("▶ " if i == _sel else "   ") + _items[i]
 		_labels[i].modulate = Color.WHITE if i == _sel else Color(0.6, 0.6, 0.65)
+		_labels[i].add_theme_stylebox_override("normal", UiKit.item_style(i == _sel))
+		_labels[i].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _load_last_address() -> String:

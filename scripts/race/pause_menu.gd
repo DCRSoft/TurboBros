@@ -92,6 +92,8 @@ func _refresh() -> void:
 	for i in _labels.size():
 		_labels[i].text = ("▶ " if i == _sel else "   ") + _text(_ids[i])
 		_labels[i].modulate = Color.WHITE if i == _sel else Color(0.62, 0.64, 0.7)
+		_labels[i].add_theme_stylebox_override("normal", UiKit.item_style(i == _sel))
+		_labels[i].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func open() -> void:
