@@ -14,6 +14,18 @@ func _run() -> void:
 	var c: Array[Seat] = [_seat(Seat.Role.SOLO, 3)]
 	GameSession.setups = [{"slot": 0, "seats": a, "team": -1}, {"slot": 1, "seats": b, "team": 1}, {"slot": 2, "seats": c, "team": -1}]
 	var tracks_screen := OS.get_cmdline_user_args().has("--tracks")
+	if OS.get_cmdline_user_args().has("--online"):   # sala en línea: anfitrión local con dos jugadores en esta PC
+		NetSession.host_game(7799)
+		await get_tree().process_frame
+		var scene_o: Node = load("res://scenes/menu/online_lobby.tscn").instantiate()
+		add_child(scene_o)
+		await get_tree().create_timer(2.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/art/sala_en_linea.png"))
+		print("Guardado: sala_en_linea.png")
+		NetSession.leave()
+		get_tree().quit()
+		return
 	var scene: Node = load("res://scenes/menu/%s.tscn" % ("track_select" if tracks_screen else "select")).instantiate()
 	add_child(scene)
 	await get_tree().create_timer(2.0).timeout

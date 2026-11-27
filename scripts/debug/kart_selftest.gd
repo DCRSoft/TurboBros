@@ -1690,6 +1690,17 @@ func _test_track_screen() -> void:
 	for v in DataCatalog.vehicles():
 		art_ok = art_ok and ArtLibrary.vehicle(v.id) != null
 	_check("arte: los 16 personajes y 6 vehículos tienen su tarjeta", art_ok)
+	var pk := TrackPicker.new()
+	add_child(pk)
+	await _ticks(2)
+	pk.set_current(&"03_bosque")
+	var at := pk.current_id()
+	pk.move(1, 0)
+	var after := pk.current_id()
+	pk.move(0, 1)
+	_check("pistas: el selector de la sala en línea muestra los mapas y se mueve por la cuadrícula",
+			at == &"03_bosque" and after == &"04_circuito" and pk.index == 8 and pk.tracks.size() >= 10, "%s -> %s -> %d" % [at, after, pk.index])
+	pk.queue_free()
 	GameSession.reset()
 
 

@@ -204,3 +204,6 @@ Todo por código y escalado por calidad (`fx_level` y `textures` en `GraphicsSet
 - **Personalidades**: salen de los atributos del personaje (agresividad ← fuerza de golpe y peso, prudencia ← velocidad y peso, riesgo ← velocidad y derrape, torpeza ← manejo y derrape); los prudentes guardan los escudos hasta que hacen falta y los agresivos lanzan proyectiles aunque no haya objetivo claro.
 - **Avisos en pantalla** (HUD): "X toma el atajo", "X te apunta con un misil", "X te embistió".
 - Diagnóstico: `scenery_probe.tscn -- --diff=N [--only=pista]` corre 1 vuelta de IA por pista con ese nivel (tiempos: Fácil ~97 s, Normal ~85 s, Experto ~81 s en el Circuito Internacional).
+
+## Selección con arte en todos los modos
+La sala en línea usa ahora las mismas tarjetas con arte que el modo local: lista visual de la sala (retrato del conductor, vehículo y estado de cada equipo), tu kart con retratos, tiras de personajes y vehículos y estadísticas en barras (con segunda tarjeta para el artillero si son 2 en esta PC), y el **anfitrión elige la pista en un selector con los mapas** (`track_picker.gd`, tecla **T** o X). Captura: `docs/art/sala_en_linea.png`.

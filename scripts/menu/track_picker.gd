@@ -1,0 +1,126 @@
+class_name TrackPicker
+extends Control
+## Selector de pista con el arte de cada mapa: cuadrícula de miniaturas y ficha de la pista elegida. Lo usa la sala en
+## línea (el anfitrión elige pista aquí); la pantalla de pista local tiene su propia versión con vueltas y dificultad.
+
+const COLUMNS := 5
+
+var tracks: Array[TrackData] = []
+var index := 0
+
+var _tiles: Array[PanelContainer] = []
+var _styles: Array[StyleBoxFlat] = []
+var _big: TextureRect
+var _name: Label
+var _desc: Label
+var _facts: Label
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	tracks = DataCatalog.tracks()
+	var bg := ColorRect.new()
+	bg.color = Color(0.06, 0.07, 0.1, 0.96)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.offset_left = 24
+	root.offset_right = -24
+	root.offset_top = 16
+	root.offset_bottom = -16
+	root.add_theme_constant_override("separation", 10)
+	add_child(root)
+	var title := Label.new()
+	title.text = "Elige la pista"
+	title.add_theme_font_size_override("font_size", 30)
+	root.add_child(title)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 18)
+	root.add_child(body)
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(grid)
+	for t in tracks:
+		var tile := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.set_border_width_all(4)
+		st.set_corner_radius_all(6)
+		st.set_content_margin_all(2)
+		tile.add_theme_stylebox_override("panel", st)
+		var tr := TextureRect.new()
+		tr.texture = ArtLibrary.track(t.id)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(140, 160)
+		tile.add_child(tr)
+		grid.add_child(tile)
+		_tiles.append(tile)
+		_styles.append(st)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size = Vector2(320, 0)
+	side.add_theme_constant_override("separation", 8)
+	body.add_child(side)
+	_big = TextureRect.new()
+	_big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_big.custom_minimum_size = Vector2(320, 320)
+	side.add_child(_big)
+	_name = _label(side, 24, Color.WHITE)
+	_desc = _label(side, 15, Color(0.75, 0.78, 0.88))
+	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_facts = _label(side, 16, Color(1.0, 0.85, 0.4))
+	_facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var help := _label(root, 16, Color(0.85, 0.87, 0.95))
+	help.text = "Mover: stick / flechas  ·  A / Enter: elegir esta pista  ·  B / Esc: cancelar"
+	refresh()
+
+
+func _label(parent: Node, size_px: int, color: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
+
+
+func set_current(id: StringName) -> void:
+	if tracks.is_empty():
+		tracks = DataCatalog.tracks()
+	for i in tracks.size():
+		if tracks[i].id == id:
+			index = i
+	if not _tiles.is_empty():
+		refresh()
+
+
+func current_id() -> StringName:
+	return tracks[index].id if not tracks.is_empty() else &""
+
+
+## Mueve la selección por la cuadrícula (se envuelve por los bordes).
+func move(dx: int, dy: int) -> void:
+	var n := tracks.size()
+	var rows := ceili(float(n) / COLUMNS)
+	var col := posmod(index % COLUMNS + dx, COLUMNS)
+	var row := posmod(index / COLUMNS + dy, rows)
+	index = clampi(row * COLUMNS + col, 0, n - 1)
+	refresh()
+
+
+func refresh() -> void:
+	for i in _tiles.size():
+		_styles[i].border_color = Color(1, 1, 1) if i == index else Color(0.2, 0.22, 0.3)
+		_styles[i].bg_color = Color(0.2, 0.5, 0.9) if i == index else Color(0.12, 0.13, 0.18)
+		_tiles[i].modulate = Color.WHITE if i == index else Color(0.75, 0.75, 0.8)
+	if tracks.is_empty():
+		return
+	var t := tracks[index]
+	_big.texture = ArtLibrary.track(t.id)
+	_name.text = t.display_name
+	_desc.text = t.description
+	_facts.text = "Largo: %.1f km  ·  Ambiente: %s" % [t.length_m() / 1000.0, DataCatalog.theme(t.theme).display_name]

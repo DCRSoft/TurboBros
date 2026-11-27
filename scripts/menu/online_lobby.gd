@@ -1,17 +1,21 @@
 extends Control
-## Sala en línea: cada PC elige su vehículo y personaje(s) (1 jugador, o 2 = conductor + artillero) y se marca
-## "listo". El anfitrión ajusta bots/vueltas/fuego amigo y da la salida cuando todos están listos.
+## Sala en línea: cada PC elige su vehículo y personaje(s) (1 jugador, o 2 = conductor + artillero) con las mismas
+## tarjetas con arte que el modo local y se marca "listo". El anfitrión elige la pista en un selector con los mapas,
+## ajusta bots/dificultad/vueltas/fuego amigo y da la salida cuando todos están listos.
 
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
 
 var _input := MenuInput.new()
-var _roster_label: Label
-var _me_label: Label
-var _preview: CharacterPreview
+var _roster_box: VBoxContainer
+var _settings_label: Label
 var _track_art: TextureRect
-var _portrait: TextureRect
-var _preview_key := ""
+var _track_name: Label
+var _track_desc: Label
+var _cards: Array[SelectCard] = []
 var _help: Label
+var _info: Label
+var _picker: TrackPicker
+var _picking := false
 var _veh_idx := 0
 var _driver_idx := 0
 var _gunner_idx := 1
@@ -44,41 +48,70 @@ func _ready() -> void:
 	bg.color = Color(0.08, 0.09, 0.12)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var root := HBoxContainer.new()
+	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 24
 	root.offset_right = -24
-	root.offset_top = 16
-	root.offset_bottom = -90
-	root.add_theme_constant_override("separation", 24)
+	root.offset_top = 14
+	root.offset_bottom = -92
+	root.add_theme_constant_override("separation", 8)
 	add_child(root)
-	_roster_label = Label.new()
-	_roster_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_roster_label.add_theme_font_size_override("font_size", 20)
-	root.add_child(_roster_label)
-	var me_box := VBoxContainer.new()
-	me_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_child(me_box)
+	var title := Label.new()
+	title.text = "SALA EN LÍNEA"
+	title.add_theme_font_size_override("font_size", 30)
+	root.add_child(title)
+	_info = Label.new()
+	_info.add_theme_font_size_override("font_size", 16)
+	_info.modulate = Color(0.8, 0.85, 0.95)
+	root.add_child(_info)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 20)
+	root.add_child(body)
+
+	# Izquierda: quién está en la sala, opciones y pista
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(430, 0)
+	left.add_theme_constant_override("separation", 10)
+	body.add_child(left)
+	_roster_box = VBoxContainer.new()
+	_roster_box.add_theme_constant_override("separation", 6)
+	left.add_child(_roster_box)
+	_settings_label = Label.new()
+	_settings_label.add_theme_font_size_override("font_size", 17)
+	_settings_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left.add_child(_settings_label)
+	var track_row := HBoxContainer.new()
+	track_row.add_theme_constant_override("separation", 10)
+	left.add_child(track_row)
 	_track_art = TextureRect.new()
 	_track_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_track_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_track_art.custom_minimum_size = Vector2(0, 170)
-	me_box.add_child(_track_art)
-	var pv_row := HBoxContainer.new()
-	me_box.add_child(pv_row)
-	_portrait = TextureRect.new()
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.custom_minimum_size = Vector2(150, 0)
-	pv_row.add_child(_portrait)
-	_preview = CharacterPreview.new()
-	_preview.custom_minimum_size = Vector2(0, 200)
-	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pv_row.add_child(_preview)
-	_me_label = Label.new()
-	_me_label.add_theme_font_size_override("font_size", 16)
-	_me_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	me_box.add_child(_me_label)
+	_track_art.custom_minimum_size = Vector2(150, 180)
+	track_row.add_child(_track_art)
+	var tinfo := VBoxContainer.new()
+	tinfo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_row.add_child(tinfo)
+	_track_name = Label.new()
+	_track_name.add_theme_font_size_override("font_size", 22)
+	tinfo.add_child(_track_name)
+	_track_desc = Label.new()
+	_track_desc.add_theme_font_size_override("font_size", 14)
+	_track_desc.modulate = Color(0.75, 0.78, 0.88)
+	_track_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tinfo.add_child(_track_desc)
+
+	# Derecha: tu kart (1 tarjeta, o 2: conductor y artillero) con el mismo arte que el modo local
+	var cards_row := HBoxContainer.new()
+	cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_row.add_theme_constant_override("separation", 10)
+	body.add_child(cards_row)
+	for i in 2:
+		var card := SelectCard.new()
+		card.build(1, _characters, _vehicles)
+		cards_row.add_child(card)
+		_cards.append(card)
+
 	_help = Label.new()
 	_help.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_help.offset_top = -84
@@ -88,6 +121,9 @@ func _ready() -> void:
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help.modulate = Color(0.78, 0.8, 0.88)
 	add_child(_help)
+	_picker = TrackPicker.new()
+	_picker.visible = false
+	add_child(_picker)
 	NetSession.roster_changed.connect(_refresh)
 	NetSession.host_lost.connect(_on_host_lost)
 	NetSession.finish_race()  # al volver de una carrera deja todo "no listo"; también vale al entrar
@@ -108,6 +144,15 @@ func _on_host_lost(_reason: String) -> void:
 
 func _process(_delta: float) -> void:
 	for e in _input.poll():
+		if _picking:   # el selector de pista tiene el control mientras está abierto
+			match e["action"]:
+				"left": _picker.move(-1, 0)
+				"right": _picker.move(1, 0)
+				"up": _picker.move(0, -1)
+				"down": _picker.move(0, 1)
+				"confirm", "start": _pick_track()
+				"back": _close_picker()
+			continue
 		match e["action"]:
 			"left": _change_driver(-1)
 			"right": _change_driver(1)
@@ -122,11 +167,16 @@ func _process(_delta: float) -> void:
 			"lt": _host_laps(-1)
 			"rt": _host_laps(1)
 			"select": _host_ff()
-			"track": _host_track()
+			"track": _open_picker()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if _picking:
+		match event.keycode:
+			KEY_ESCAPE: _close_picker()
+			KEY_ENTER, KEY_KP_ENTER: _pick_track()
 		return
 	match event.keycode:
 		KEY_ESCAPE:
@@ -140,7 +190,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BRACKETLEFT: _host_laps(-1)
 		KEY_BRACKETRIGHT: _host_laps(1)
 		KEY_F: _host_ff()
-		KEY_T: _host_track()
+		KEY_T: _open_picker()
 		KEY_D:
 			if NetSession.is_host():
 				NetSession.set_host_difficulty(int(NetSession.roster.get("difficulty", 2)) + 1)
@@ -209,14 +259,22 @@ func _host_laps(d: int) -> void:
 		NetSession.set_host_config(int(NetSession.roster["laps"]) + d, NetSession.roster["bots"], NetSession.roster["friendly_fire"])
 
 
-func _host_track() -> void:
-	if NetSession.is_host():
-		var all := DataCatalog.tracks()
-		var cur := 0
-		for i in all.size():
-			if String(all[i].id) == String(NetSession.roster.get("track", "")):
-				cur = i
-		NetSession.set_host_track(String(all[(cur + 1) % all.size()].id))
+func _open_picker() -> void:
+	if not NetSession.is_host() or _picking:
+		return
+	_picking = true
+	_picker.set_current(StringName(NetSession.roster.get("track", "")))
+	_picker.visible = true
+
+
+func _close_picker() -> void:
+	_picking = false
+	_picker.visible = false
+
+
+func _pick_track() -> void:
+	NetSession.set_host_track(String(_picker.current_id()))
+	_close_picker()
 
 
 func _host_ff() -> void:
@@ -232,64 +290,89 @@ func _try_start() -> void:
 # --- Pantalla ----------------------------------------------------------------------------------
 
 func _refresh() -> void:
-	if _roster_label == null:
+	if _roster_box == null:
 		return
-	var L := PackedStringArray()
-	L.append("SALA EN LÍNEA")
 	if NetSession.is_host():
-		L.append("Eres el anfitrión · tu IP: %s · puerto %d" % [_local_ips(), NetSession.DEFAULT_PORT])
+		_info.text = "Eres el anfitrión · tu IP: %s · puerto %d" % [_local_ips(), NetSession.DEFAULT_PORT]
 	else:
-		L.append("Conectado al anfitrión")
-	L.append("")
+		_info.text = "Conectado al anfitrión"
+	_rebuild_roster()
+	var track := DataCatalog.track(StringName(NetSession.roster.get("track", "")))
+	_settings_label.text = "Bots: %d (%s)  ·  Vueltas: %d  ·  Fuego amigo: %s" % [NetSession.roster["bots"],
+			BotProfile.level_name(int(NetSession.roster.get("difficulty", 2))), NetSession.roster["laps"],
+			"sí" if NetSession.roster["friendly_fire"] else "no"]
+	_track_art.texture = ArtLibrary.track(track.id)
+	_track_name.text = track.display_name
+	_track_desc.text = "%s\n%.1f km" % [track.description, track.length_m() / 1000.0]
+
+	# Tus tarjetas (con arte): conductor / jugador solo y, si son 2 en esta PC, el artillero
+	var drv := _characters[_driver_idx]
+	var veh := _vehicles[_veh_idx]
+	var gun: CharacterData = _characters[_gunner_idx] if _seats == 2 else null
+	var body := veh.body_color
+	var key := "%s:%s:%s" % [veh.id, drv.id, gun.id if gun else ""]
+	var delta := KartBuild.combine(veh, drv, gun)
+	_cards[0].show_state({
+		"character": drv, "vehicle": veh, "driver": drv, "gunner": gun, "body_color": body, "bar_color": drv.color,
+		"header": "Tu kart" + (" · Conductor" if _seats == 2 else ""), "ready": _ready_flag,
+		"char_idx": _driver_idx, "veh_idx": _veh_idx, "veh_locked": false, "delta": delta,
+		"synergy": _synergy(drv, veh), "preview_key": key,
+	})
+	_cards[1].visible = _seats == 2
+	if gun != null:
+		_cards[1].show_state({
+			"character": gun, "vehicle": veh, "driver": drv, "gunner": gun, "body_color": body, "bar_color": gun.color,
+			"header": "Artillero (2.º jugador)", "ready": _ready_flag,
+			"char_idx": _gunner_idx, "veh_idx": _veh_idx, "veh_locked": true, "delta": delta,
+			"synergy": "", "preview_key": key,
+		})
+	var can := NetSession.is_host() and NetSession.can_start()
+	_help.text = "◀ ▶ personaje · ▲ ▼ vehículo · LB/RB o , . artillero · Y/E/;: 1 ↔ 2 jugadores en esta PC · A: listo · B: quitar listo · Esc: salir\n" \
+		+ ("ANFITRIÓN: T / X elegir pista · -/+ bots · [ ] vueltas · F fuego amigo · D dificultad · Start/Enter: dar la salida %s" % ("(¡todos listos!)" if can else "(faltan listos o jugadores)")
+			if NetSession.is_host() else "Esperando a que el anfitrión dé la salida…")
+
+
+func _synergy(c: CharacterData, v: VehicleData) -> String:
+	if c.likes.has(v.id):
+		return "★ %s se siente a gusto en este vehículo" % c.display_name
+	if c.dislikes.has(v.id):
+		return "✗ %s no se lleva bien con este vehículo" % c.display_name
+	return ""
+
+
+## Lista visual de la sala: retrato del conductor, vehículo, nombre y estado de cada equipo.
+func _rebuild_roster() -> void:
+	for c in _roster_box.get_children():
+		c.queue_free()
 	var ids: Array = NetSession.roster["peers"].keys()
 	ids.sort()
 	var me := NetSession.my_id()
 	for id in ids:
 		var p: Dictionary = NetSession.roster["peers"][id]
-		var who := "%s%s" % [p.get("name", "?"), " (tú)" if id == me else ""]
-		var drv := DataCatalog.character(StringName(p.get("driver", ""))).display_name
-		var veh := DataCatalog.vehicle(StringName(p.get("vehicle", ""))).display_name
-		var line := "%s — %s en %s" % [who, drv, veh]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var driver := DataCatalog.character(StringName(p.get("driver", "")))
+		var vehicle := DataCatalog.vehicle(StringName(p.get("vehicle", "")))
+		row.add_child(_art_rect(ArtLibrary.character(driver.id), Vector2(86, 62)))
+		row.add_child(_art_rect(ArtLibrary.vehicle(vehicle.id), Vector2(86, 62)))
 		if int(p.get("seats", 1)) == 2:
-			line += "  +  artillero %s" % DataCatalog.character(StringName(p.get("gunner", ""))).display_name
-		line += "   [%s]" % ("✔ LISTO" if p.get("ready", false) else "eligiendo…")
-		L.append(line)
-	L.append("")
-	L.append("Pista: %s · Bots: %d (%s) · Vueltas: %d · Fuego amigo: %s" % [DataCatalog.track(StringName(NetSession.roster.get("track", ""))).display_name, NetSession.roster["bots"], BotProfile.level_name(int(NetSession.roster.get("difficulty", 2))), NetSession.roster["laps"],
-			"sí" if NetSession.roster["friendly_fire"] else "no"])
-	_roster_label.text = "\n".join(L)
-	_track_art.texture = ArtLibrary.track(DataCatalog.track(StringName(NetSession.roster.get("track", ""))).id)
-	_portrait.texture = ArtLibrary.character(_characters[_driver_idx].id)
+			row.add_child(_art_rect(ArtLibrary.character(DataCatalog.character(StringName(p.get("gunner", ""))).id), Vector2(86, 62)))
+		var txt := Label.new()
+		txt.add_theme_font_size_override("font_size", 16)
+		txt.text = "%s%s\n%s en %s\n%s" % [p.get("name", "?"), " (tú)" if id == me else "", driver.display_name, vehicle.display_name,
+				"✔ LISTO" if p.get("ready", false) else "eligiendo…"]
+		txt.modulate = Color(0.4, 1.0, 0.5) if p.get("ready", false) else Color.WHITE
+		row.add_child(txt)
+		_roster_box.add_child(row)
 
-	var pv_gunner: CharacterData = _characters[_gunner_idx] if _seats == 2 else null
-	var key := "%s:%s:%s" % [_vehicles[_veh_idx].id, _characters[_driver_idx].id, pv_gunner.id if pv_gunner else ""]
-	if key != _preview_key:
-		_preview_key = key
-		_preview.show_kart(_vehicles[_veh_idx], _characters[_driver_idx], pv_gunner, _vehicles[_veh_idx].body_color)
-	var M := PackedStringArray()
-	M.append("TU KART")
-	M.append("Vehículo: ◀▲ %s ▼" % _vehicles[_veh_idx].display_name)
-	M.append(_vehicles[_veh_idx].description)
-	M.append("")
-	M.append("Personaje: ◀ %s ▶" % _characters[_driver_idx].display_name)
-	M.append(_characters[_driver_idx].description)
-	if _seats == 2:
-		M.append("")
-		M.append("Artillero (2.º jugador): LB / RB  ó  , . → %s" % _characters[_gunner_idx].display_name)
-	M.append("")
-	var d := KartBuild.combine(_vehicles[_veh_idx], _characters[_driver_idx],
-			_characters[_gunner_idx] if _seats == 2 else null)
-	for i in StatDelta.KEYS.size():
-		var v: float = d.get(StatDelta.KEYS[i])
-		M.append("%-17s %+.0f%%" % [StatDelta.LABELS[i], v])
-	M.append("")
-	M.append("Jugadores en esta PC: %d %s" % [_seats, "(Y / E / ; para cambiar)"])
-	_me_label.text = "\n".join(M)
 
-	var can := NetSession.is_host() and NetSession.can_start()
-	_help.text = "Izq/Der: personaje · Arriba/Abajo: vehículo · Y/E/;: 1 ↔ 2 jugadores en esta PC · A: listo · B: quitar listo · Esc: salir\n" \
-		+ ("ANFITRIÓN: -/+ bots · [ ] vueltas · F fuego amigo · T pista · D dificultad · Start/Enter: dar la salida %s" % ("(¡todos listos!)" if can else "(faltan listos o jugadores)")
-			if NetSession.is_host() else "Esperando a que el anfitrión dé la salida…")
+func _art_rect(tex: Texture2D, size_px: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = size_px
+	return t
 
 
 func _local_ips() -> String:
