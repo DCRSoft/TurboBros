@@ -1,7 +1,7 @@
 extends Control
-## Lobby: cada jugador se une pulsando su botón (A en mando, Espacio = teclado J1, K = teclado J2).
-## Reparte automáticamente en karts (ver LobbyModel) y permite cambiar de kart, rol, equipo, bots, vueltas y
-## fuego amigo.
+## Sala de preparación: cada jugador se une pulsando su botón (A en mando, Espacio = teclado J1, K = teclado J2).
+## Reparte automáticamente en karts (ver LobbyModel) y permite cambiar de kart, rol, equipo, bots, dificultad, vueltas y
+## fuego amigo. Diseño de placas de metal: cuatro tarjetas de kart y cuatro casillas de opciones.
 
 const SELECT := "res://scenes/menu/select.tscn"
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
@@ -11,9 +11,11 @@ const KART_COLORS: Array[Color] = [
 
 var model := LobbyModel.new()
 var _input := MenuInput.new()
-var _cols: Array[Label] = []
-var _bars: Array[ColorRect] = []
-var _options: Label
+var _cards: Array[LobbyCard] = []
+var _tile_bots: LobbyTile
+var _tile_laps: LobbyTile
+var _tile_ff: LobbyTile
+var _tile_grid: LobbyTile
 var _help: Label
 
 
@@ -22,49 +24,100 @@ func _ready() -> void:
 	AudioManager.ensure_menu_music()
 	model.restore_memory(InputManager.get_devices())   # los jugadores de la carrera anterior siguen activos
 	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.09, 0.12)
+	bg.color = Color(0.07, 0.08, 0.1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 32
-	root.offset_right = -32
-	root.offset_top = 24
-	root.offset_bottom = -24
-	root.add_theme_constant_override("separation", 14)
+	root.offset_left = 22
+	root.offset_right = -22
+	root.offset_top = 14
+	root.offset_bottom = -12
+	root.add_theme_constant_override("separation", 12)
 	add_child(root)
 
-	var title := Label.new()
-	title.text = "TurboBros  v%s  —  Lobby" % GameVersion.current
-	title.add_theme_font_size_override("font_size", 34)
-	root.add_child(title)
+	# Barra superior: logo, título y siguiente paso
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	root.add_child(top)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/logo.png") as Texture2D
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(270, 84)
+	top.add_child(logo)
+	top.add_child(_plate("SALA DE PREPARACIÓN", "v%s" % GameVersion.current, Color(0.75, 0.78, 0.85), 24))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(spacer)
+	top.add_child(_plate("SIGUIENTE PASO:", "PERSONAJES Y KARTS ▶", Color(0.95, 0.75, 0.25), 18))
 
-	var row := HBoxContainer.new()
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 16)
-	root.add_child(row)
+	# Tarjetas de kart
+	var cards := HBoxContainer.new()
+	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards.add_theme_constant_override("separation", 14)
+	root.add_child(cards)
 	for i in LobbyModel.MAX_KARTS:
-		var panel := PanelContainer.new()
-		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var box := VBoxContainer.new()
-		panel.add_child(box)
-		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(0, 10)
-		box.add_child(bar)
-		_bars.append(bar)
-		var lbl := Label.new()
-		lbl.add_theme_font_size_override("font_size", 22)
-		box.add_child(lbl)
-		_cols.append(lbl)
-		row.add_child(panel)
+		var c := LobbyCard.new()
+		cards.add_child(c)
+		c.slot = i
+		_cards.append(c)
 
-	_options = Label.new()
-	_options.add_theme_font_size_override("font_size", 24)
-	root.add_child(_options)
+	# Opciones
+	var tiles := HBoxContainer.new()
+	tiles.add_theme_constant_override("separation", 14)
+	root.add_child(tiles)
+	_tile_bots = LobbyTile.new()
+	_tile_laps = LobbyTile.new()
+	_tile_ff = LobbyTile.new()
+	_tile_grid = LobbyTile.new()
+	for t in [_tile_bots, _tile_laps, _tile_ff, _tile_grid]:
+		tiles.add_child(t)
+
+	var help_plate := PanelContainer.new()
+	var hs := StyleBoxFlat.new()
+	hs.bg_color = Color(0.12, 0.13, 0.16)
+	hs.border_color = Color(0.35, 0.37, 0.43)
+	hs.set_border_width_all(2)
+	hs.set_corner_radius_all(6)
+	hs.set_content_margin_all(8)
+	help_plate.add_theme_stylebox_override("panel", hs)
+	root.add_child(help_plate)
 	_help = Label.new()
-	_help.add_theme_font_size_override("font_size", 18)
-	root.add_child(_help)
+	_help.add_theme_font_size_override("font_size", 15)
+	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help.text = "[A / ESPACIO]: UNIRSE  ·  [◄ ►]: KART  ·  [▲ ▼]: EQUIPO  ·  [Y / E / ;]: INTERCAMBIAR CONDUCTOR/ARTILLERO  ·  [B / Q / J]: SALIR\n" \
+		+ "[START / ENTER]: INICIAR  ·  [ESC]: MENÚ  ·  [F9]: PRUEBA DE RENDIMIENTO  ·  la pista se elige después de los personajes"
+	help_plate.add_child(_help)
+
+
+func _plate(line1: String, line2: String, accent: Color, size_px: int) -> Control:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.13, 0.14, 0.17)
+	sb.border_color = Color(0.42, 0.44, 0.5)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(8)
+	sb.set_content_margin_all(10)
+	p.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	p.add_child(v)
+	var a := Label.new()
+	a.text = line1
+	a.add_theme_font_size_override("font_size", size_px)
+	a.add_theme_color_override("font_color", accent)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(a)
+	var b := Label.new()
+	b.text = line2
+	b.add_theme_font_size_override("font_size", maxi(size_px - 6, 12))
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(b)
+	return p
 
 
 func _process(_delta: float) -> void:
@@ -94,6 +147,7 @@ func _handle(kind: Seat.DeviceKind, id: int, action: String) -> void:
 		"lt": model.set_laps(model.laps - 1)
 		"rt": model.set_laps(model.laps + 1)
 		"select": model.toggle_friendly_fire()
+		"track": model.cycle_difficulty(1)   # X en el mando = dificultad de los bots
 		"start": start_race()
 
 
@@ -124,32 +178,29 @@ func start_race() -> void:
 
 func _device_name(p: LobbyModel.Player) -> String:
 	if p.kind == Seat.DeviceKind.JOYPAD:
-		return "Mando %d" % p.device_id
-	return "Teclado J%d" % (p.device_id + 1)
+		return "MANDO %d" % (p.device_id + 1)
+	return "TECLADO J%d" % (p.device_id + 1)
 
 
 func _refresh() -> void:
 	for slot in LobbyModel.MAX_KARTS:
 		var m := model.members(slot)
 		var team: int = model.teams[slot]
-		var lines := PackedStringArray(["Kart %d" % (slot + 1)])
-		if team >= 0 and not m.is_empty():
-			lines.append("Equipo %s" % GameSession.TEAM_NAMES[team])
-			_bars[slot].color = GameSession.TEAM_COLORS[team]
-		else:
-			lines.append("")
-			_bars[slot].color = KART_COLORS[slot]
-		lines.append("")
-		if m.is_empty():
-			lines.append("(vacío)")
+		var list: Array[Dictionary] = []
 		for p in m:
 			var role := ""
 			match model.role_of(p):
-				Seat.Role.DRIVER: role = "  [Conductor]"
-				Seat.Role.GUNNER: role = "  [Artillero]"
-			lines.append(_device_name(p) + role)
-		_cols[slot].text = "\n".join(lines)
-	_options.text = "Bots: %d (máx. %d) %s    Vueltas: %d    Fuego amigo: %s    Jugadores: %d" % [
-			model.bots, model.max_bots(), BotProfile.level_name(model.difficulty), model.laps, "sí" if model.friendly_fire else "no", model.players.size()]
-	_help.text = "Unirse: A (mando) / Espacio (J1) / K (J2)   ·   Izq/Der: kart   ·   Arriba/Abajo: equipo   ·   Y / E / ; : conductor↔artillero   ·   B / Q / J: salir\n" \
-		+ "LB/RB o -/+ : bots   ·   LT/RT o [ ] : vueltas   ·   Select o F: fuego amigo   ·   D: dificultad de los bots (la pista se elige después de los personajes)   ·   Start o Enter: iniciar   ·   F9: prueba de rendimiento   ·   Esc: menú"
+				Seat.Role.DRIVER: role = "CONDUCTOR"
+				Seat.Role.GUNNER: role = "ARTILLERO"
+			list.append({"kind": int(p.kind), "name": _device_name(p), "role": role})
+		var has_team := team >= 0 and not m.is_empty()
+		_cards[slot].set_data(GameSession.TEAM_COLORS[team] if has_team else KART_COLORS[slot], list,
+				("EQUIPO %s" % String(GameSession.TEAM_NAMES[team]).to_upper()) if has_team else "",
+				GameSession.TEAM_COLORS[team] if has_team else Color(0.5, 0.52, 0.58))
+	_tile_bots.set_data("BOTS", "◄ LB/RB ►   ·   X / D: nivel", "%d\n%s" % [model.bots, BotProfile.level_name(model.difficulty).to_upper()],
+			"", Color(0.8, 0.2, 0.2))
+	_tile_laps.set_data("VUELTAS", "[LT / RT]   ·   [ ] ]", "%d\n%s" % [model.laps, "VUELTA" if model.laps == 1 else "VUELTAS"], "", Color(0.55, 0.57, 0.63))
+	_tile_ff.set_data("FUEGO AMIGO", "[SELECT / F]", "SÍ" if model.friendly_fire else "NO", "",
+			Color(0.9, 0.5, 0.1) if model.friendly_fire else Color(0.4, 0.42, 0.48), model.friendly_fire)
+	_tile_grid.set_data("PARRILLA", "karts en pantalla", "%d / %d KARTS" % [model.kart_count(), LobbyModel.MAX_KARTS],
+			"%d corredores en total" % (model.kart_count() + model.bots), Color(0.2, 0.65, 0.3))

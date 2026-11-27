@@ -207,3 +207,7 @@ Todo por código y escalado por calidad (`fx_level` y `textures` en `GraphicsSet
 
 ## Selección con arte en todos los modos
 La sala en línea usa ahora las mismas tarjetas con arte que el modo local: lista visual de la sala (retrato del conductor, vehículo y estado de cada equipo), tu kart con retratos, tiras de personajes y vehículos y estadísticas en barras (con segunda tarjeta para el artillero si son 2 en esta PC), y el **anfitrión elige la pista en un selector con los mapas** (`track_picker.gd`, tecla **T** o X). Captura: `docs/art/sala_en_linea.png`.
+
+## Sala de preparación (lobby) y vista previa
+- **Lobby con placas de metal** (`lobby.gd`, `lobby_card.gd`, `lobby_tile.gd`, `device_icon.gd`): logo, título "SALA DE PREPARACIÓN", aviso del siguiente paso, cuatro tarjetas de kart (color del kart o del equipo, icono de mando o teclado, nombre del dispositivo, rol y equipo; las libres piden unirse) y cuatro casillas de opciones: **BOTS** (cantidad y nivel; X / D cambia el nivel), **VUELTAS** (LT/RT), **FUEGO AMIGO** (Select / F) y **PARRILLA** (karts en pantalla y corredores totales). Captura: `docs/art/lobby.png`.
+- La vista previa 3D de personajes y karts (selección, sala en línea) **empieza de frente** y gira desde ahí.

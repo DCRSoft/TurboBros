@@ -41,7 +41,7 @@ func show_kart(vehicle: VehicleData, driver: CharacterData, gunner: CharacterDat
 	for c in _pivot.get_children():
 		c.queue_free()
 	_pivot.add_child(KartVisual.build(vehicle, driver, gunner, body_color))
-	_pivot.rotation.y = deg_to_rad(-35.0)
+	_pivot.rotation.y = deg_to_rad(180.0 - 35.0)   # empieza de frente a la cámara (el kart mira hacia -Z) con un ligero giro
 
 
 func _process(delta: float) -> void:

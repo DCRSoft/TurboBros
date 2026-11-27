@@ -13,6 +13,21 @@ func _run() -> void:
 	var b: Array[Seat] = [_seat(Seat.Role.DRIVER, 1), _seat(Seat.Role.GUNNER, 2)]
 	var c: Array[Seat] = [_seat(Seat.Role.SOLO, 3)]
 	GameSession.setups = [{"slot": 0, "seats": a, "team": -1}, {"slot": 1, "seats": b, "team": 1}, {"slot": 2, "seats": c, "team": -1}]
+	if OS.get_cmdline_user_args().has("--lobby"):   # lobby con 3 jugadores (2 karts) y un equipo
+		GameSession.memory = {}
+		var lob: Node = load("res://scenes/menu/lobby.tscn").instantiate()
+		add_child(lob)
+		lob.model.add(Seat.DeviceKind.JOYPAD, 0)
+		lob.model.add(Seat.DeviceKind.KEYBOARD, 0)
+		lob.model.add(Seat.DeviceKind.KEYBOARD, 1)
+		lob.model.cycle_team(0, 1)
+		lob.model.cycle_team(1, 1)
+		await get_tree().create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/art/lobby.png"))
+		print("Guardado: lobby.png")
+		get_tree().quit()
+		return
 	var tracks_screen := OS.get_cmdline_user_args().has("--tracks")
 	if OS.get_cmdline_user_args().has("--online"):   # sala en línea: anfitrión local con dos jugadores en esta PC
 		NetSession.host_game(7799)
