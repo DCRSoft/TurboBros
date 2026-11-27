@@ -46,7 +46,7 @@ func _ready() -> void:
 	var laps := GameSession.laps
 	if _online:
 		laps = int(NetSession.spec["laps"])
-		GameSession.difficulty = int(NetSession.spec.get("difficulty", 1))
+		GameSession.difficulty = int(NetSession.spec.get("difficulty", 2))
 		groups = _build_online()
 	else:
 		groups = _build_offline()

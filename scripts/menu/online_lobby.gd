@@ -143,7 +143,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_T: _host_track()
 		KEY_D:
 			if NetSession.is_host():
-				NetSession.set_host_difficulty(int(NetSession.roster.get("difficulty", 1)) + 1)
+				NetSession.set_host_difficulty(int(NetSession.roster.get("difficulty", 2)) + 1)
 
 
 # --- Elecciones locales --------------------------------------------------------------------
@@ -255,7 +255,7 @@ func _refresh() -> void:
 		line += "   [%s]" % ("✔ LISTO" if p.get("ready", false) else "eligiendo…")
 		L.append(line)
 	L.append("")
-	L.append("Pista: %s · Bots: %d (%s) · Vueltas: %d · Fuego amigo: %s" % [DataCatalog.track(StringName(NetSession.roster.get("track", ""))).display_name, NetSession.roster["bots"], BotProfile.level_name(int(NetSession.roster.get("difficulty", 1))), NetSession.roster["laps"],
+	L.append("Pista: %s · Bots: %d (%s) · Vueltas: %d · Fuego amigo: %s" % [DataCatalog.track(StringName(NetSession.roster.get("track", ""))).display_name, NetSession.roster["bots"], BotProfile.level_name(int(NetSession.roster.get("difficulty", 2))), NetSession.roster["laps"],
 			"sí" if NetSession.roster["friendly_fire"] else "no"])
 	_roster_label.text = "\n".join(L)
 	_track_art.texture = ArtLibrary.track(DataCatalog.track(StringName(NetSession.roster.get("track", ""))).id)

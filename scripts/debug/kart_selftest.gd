@@ -2053,7 +2053,7 @@ func _test_bots() -> void:
 	var saved_mem: Dictionary = GameSession.memory
 	GameSession.memory = {}
 	var m := LobbyModel.new()
-	m.cycle_difficulty(1)
+	var def_level := m.difficulty
 	m.cycle_difficulty(1)
 	m.save_memory()
 	m.apply_to_session()
@@ -2063,10 +2063,10 @@ func _test_bots() -> void:
 			"friendly_fire": false, "track": "", "difficulty": 3}
 	var spec := NetSession.build_spec(roster, 5)
 	_check("bots: la dificultad se elige en el lobby, se recuerda, llega a la carrera y viaja en la sala en línea",
-			m.difficulty == 3 and restored.difficulty == 3 and GameSession.difficulty == 3 and int(spec.get("difficulty", -1)) == 3
+			def_level == 2 and GameSession.difficulty >= 0 and m.difficulty == 3 and restored.difficulty == 3 and GameSession.difficulty == 3 and int(spec.get("difficulty", -1)) == 3
 			and BotProfile.level_name(3) == "Experto")
 	GameSession.memory = saved_mem
-	GameSession.difficulty = 1
+	GameSession.difficulty = 2
 	# Carrera de IA en Experto: derrapan y toman atajos
 	GameSession.reset()
 	GameSession.laps = 1
@@ -2095,7 +2095,7 @@ func _test_bots() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
-	GameSession.difficulty = 1
+	GameSession.difficulty = 2
 
 
 func _test_launch() -> void:

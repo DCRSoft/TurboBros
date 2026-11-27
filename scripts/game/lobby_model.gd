@@ -23,7 +23,7 @@ var bots_auto := true   ## por defecto SIEMPRE el máximo de bots; deja de ser a
 var laps := 3
 var friendly_fire := false
 var track_id: StringName = &""   ## vacío = la primera pista
-var difficulty := 1              ## nivel de los bots (BotProfile.Level)
+var difficulty := 2              ## nivel de los bots (BotProfile.Level); por defecto Difícil
 
 
 static func default_kart_count(n: int) -> int:
@@ -269,7 +269,7 @@ func restore_memory(available: Array) -> void:
 	laps = clampi(int(m.get("laps", laps)), 1, MAX_LAPS)
 	friendly_fire = bool(m.get("ff", false))
 	track_id = StringName(m.get("track", ""))
-	difficulty = clampi(int(m.get("difficulty", 1)), 0, BotProfile.NAMES.size() - 1)
+	difficulty = clampi(int(m.get("difficulty", 2)), 0, BotProfile.NAMES.size() - 1)
 	_clamp_bots()
 
 
