@@ -23,6 +23,7 @@ var bots_auto := true   ## por defecto SIEMPRE el máximo de bots; deja de ser a
 var laps := 3
 var friendly_fire := false
 var track_id: StringName = &""   ## vacío = la primera pista
+var difficulty := 1              ## nivel de los bots (BotProfile.Level)
 
 
 static func default_kart_count(n: int) -> int:
@@ -153,6 +154,10 @@ func current_track() -> TrackData:
 	return DataCatalog.track(track_id)
 
 
+func cycle_difficulty(dir: int) -> void:
+	difficulty = posmod(difficulty + dir, BotProfile.NAMES.size())
+
+
 func toggle_friendly_fire() -> void:
 	friendly_fire = not friendly_fire
 
@@ -234,7 +239,7 @@ func save_memory() -> void:
 	for p in players:
 		ps.append([int(p.kind), p.device_id, p.kart_slot])
 	GameSession.memory["lobby"] = {"players": ps, "swapped": swapped.duplicate(), "teams": teams.duplicate(),
-			"bots": bots, "bots_auto": bots_auto, "laps": laps, "ff": friendly_fire, "track": String(track_id)}
+			"bots": bots, "bots_auto": bots_auto, "laps": laps, "ff": friendly_fire, "track": String(track_id), "difficulty": difficulty}
 
 
 ## Recupera lo guardado. "available" = dispositivos conectados ahora ([{"kind","id"}]); los que ya no están se omiten.
@@ -264,6 +269,7 @@ func restore_memory(available: Array) -> void:
 	laps = clampi(int(m.get("laps", laps)), 1, MAX_LAPS)
 	friendly_fire = bool(m.get("ff", false))
 	track_id = StringName(m.get("track", ""))
+	difficulty = clampi(int(m.get("difficulty", 1)), 0, BotProfile.NAMES.size() - 1)
 	_clamp_bots()
 
 
@@ -274,3 +280,4 @@ func apply_to_session() -> void:
 	GameSession.laps = laps
 	GameSession.friendly_fire = friendly_fire
 	GameSession.track_id = current_track().id
+	GameSession.difficulty = difficulty

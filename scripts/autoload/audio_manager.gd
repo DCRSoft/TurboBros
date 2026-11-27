@@ -102,6 +102,9 @@ func attach_race(manager: RaceManager) -> void:
 		play(&"go")
 		play_music(StringName(manager.circuit.theme.id)))
 	manager.race_finished.connect(func(_r: Array) -> void: play_music(&"resultados", false))
+	manager.kart_bumped.connect(func(a: Kart, b: Kart, strength: float) -> void:
+		if _is_attached(a) or _is_attached(b):
+			play(&"hit", clampf(strength / 14.0, 0.12, 0.5), 1.3))
 	manager.pad_hit.connect(func(k: Kart) -> void:
 		if _is_attached(k):
 			play(&"pad", 0.5))

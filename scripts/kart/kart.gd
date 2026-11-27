@@ -35,6 +35,9 @@ const DRIFT_START_WINDOW := 0.25
 const HIT_COOLDOWN := 0.6
 const HIT_RANGE_X := 3.2    ## alcance lateral del golpe (m)
 const HIT_RANGE_Z := 2.2    ## tolerancia delante/detrás (m)
+## Masa efectiva = peso^MASS_EXPONENT: acentúa la diferencia de peso (kart + personajes) en los choques entre karts.
+const MASS_EXPONENT := 3.0
+const BUMP_TIME := 0.4          ## tras un choque entre karts el agarre lateral baja para que el empujón no se corrija al instante
 const HIT_IMPULSE := 9.0    ## m/s de empuje lateral a un kart de peso 1
 const HOP_SPEED := 3.5      ## m/s hacia arriba al iniciar el derrape
 const HOP_DURATION := 0.3   ## s mínimos antes de poder aterrizar y empezar a derrapar
@@ -107,6 +110,7 @@ var _roll_t := 0.0
 var _item_cd := 0.0
 var _roll_item: ItemData
 var _spin_angle := 0.0
+var bump_t := 0.0   ## tiempo restante de "empujón" por choque entre karts (lo pone RaceManager)
 var _scale := 1.0
 var _touch_cd := {}
 var _fx_time := 0.0
@@ -230,6 +234,7 @@ func _build_visual_extras() -> void:
 
 func _physics_process(delta: float) -> void:
 	fx.tick(delta)
+	bump_t = maxf(bump_t - delta, 0.0)
 	if net_remote:
 		_remote_step(delta)
 		return
@@ -499,10 +504,10 @@ func _remote_step(delta: float) -> void:
 # --- Internos --------------------------------------------------------------
 
 func _apply_modifiers_to_body() -> void:
-	var m := stats.weight * fx.mods.mass_mult
+	var m := pow(stats.weight, MASS_EXPONENT) * fx.mods.mass_mult
 	if not is_equal_approx(sphere.mass, m):
 		sphere.mass = m
-	var mask := 1 if fx.mods.ghost else 3  # fantasma: atraviesa karts
+	var mask := 1   # los choques entre karts los resuelve RaceManager (reparto por masa), no la física
 	if sphere.collision_mask != mask:
 		sphere.collision_mask = mask
 
@@ -663,7 +668,7 @@ func _apply_drive(c: KartControls, delta: float) -> void:
 	else:
 		dv = -signf(fspeed) * minf(stats.coast_drag * delta, absf(fspeed))
 
-	var grip := (stats.drift_grip if drifting else stats.grip) * m.grip_mult
+	var grip := (stats.drift_grip if drifting else stats.grip) * m.grip_mult * lerpf(1.0, 0.3, clampf(bump_t / BUMP_TIME, 0.0, 1.0))
 	var dside := -vel.dot(right) * clampf(grip * delta, 0.0, 1.0)
 	var impulse := (fwd * dv + right * dside) * sphere.mass
 

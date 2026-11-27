@@ -6,6 +6,8 @@ extends Node
 
 signal race_started
 signal countdown_beep(number: int)
+signal kart_bumped(a: Kart, b: Kart, strength: float)   ## choque entre dos karts (strength = velocidad de cierre, m/s)
+signal bot_event(text: String, bot: Kart)           ## algo notable de un bot (atajo, apunta con un ítem, embestida): el HUD lo muestra
 signal pad_hit(kart: Kart)                       ## un kart entra en una zona de turbo
 signal launch_result(kart: Kart, factor: float)  ## resultado del arranque de un humano: -1 ahogado, 0..1 turbo
 signal kart_finished(kart: Kart, place: int)
@@ -16,6 +18,11 @@ enum State { WAITING, COUNTDOWN, RACING, FINISHED }
 const COUNTDOWN_TIME := 3.0
 ## Arranque: acelerar con MÁS de LAUNCH_WINDOW s por delante ahoga el motor (STALL_TIME s sin poder avanzar); con
 ## exactamente LAUNCH_WINDOW s da el turbo máximo, que baja de forma proporcional hasta 0 en el momento de la salida.
+## Choques entre karts: distancia entre centros por debajo de la cual se empujan (los modelos son más anchos que la esfera
+## de física), restitución y firmeza de la separación. El reparto del empujón depende de la masa (peso^3).
+const BUMP_DIST := 1.55
+const BUMP_RESTITUTION := 0.6
+const BUMP_SEPARATION := 3.0
 const LAUNCH_WINDOW := 2.0
 const STALL_TIME := 2.0
 const LAUNCH_BOOST_MIN := 0.35   ## segundos y velocidad mínimos del turbo (se escalan con el factor)
@@ -199,10 +206,57 @@ func _physics_process(delta: float) -> void:
 		State.RACING:
 			race_time += delta
 			_apply_pads()
+			_apply_kart_collisions()
 			for r in racers:
 				_update_progress(r, delta)
 			_rank()
 			_check_end()
+
+
+## Choque entre karts con reparto por masa: el más pesado casi no cede y empuja mucho al ligero; el ligero siempre
+## influye algo en el pesado. Impulso de colisión parcialmente elástico + separación para que los modelos no se atraviesen.
+func _apply_kart_collisions() -> void:
+	var n := racers.size()
+	for i in n:
+		var a := racers[i].kart
+		for j in range(i + 1, n):
+			var b := racers[j].kart
+			if (a.net_remote and b.net_remote) or a.fx.mods.ghost or b.fx.mods.ghost or a.frozen or b.frozen:
+				continue
+			var pa := a.sphere.global_position
+			var pb := b.sphere.global_position
+			if absf(pa.y - pb.y) > 1.4:
+				continue
+			var d := pa - pb
+			d.y = 0.0
+			var dist := d.length()
+			if dist >= BUMP_DIST:
+				continue
+			var nrm := d / dist if dist > 0.001 else Vector3.RIGHT
+			var ma := maxf(a.sphere.mass, 0.05)
+			var mb := maxf(b.sphere.mass, 0.05)
+			var inv := 1.0 / ma + 1.0 / mb
+			var va := a.sphere.linear_velocity
+			var vb := b.sphere.linear_velocity
+			var closing := -(va - vb).dot(nrm)   # > 0: se acercan
+			var j_imp := 0.0
+			if closing > 0.0:
+				j_imp = (1.0 + BUMP_RESTITUTION) * closing / inv
+			j_imp += (BUMP_DIST - dist) * BUMP_SEPARATION / inv   # separación proporcional al solape
+			var imp := nrm * j_imp
+			if not a.net_remote:
+				a.sphere.apply_central_impulse(imp)
+				a.bump_t = Kart.BUMP_TIME
+			if not b.net_remote:
+				b.sphere.apply_central_impulse(-imp)
+				b.bump_t = Kart.BUMP_TIME
+			if closing > 2.0:
+				kart_bumped.emit(a, b, closing)
+				if closing > 8.0 and a.is_bot != b.is_bot:   # embestida fuerte entre un bot y un humano
+					var bot := a if a.is_bot else b
+					var human := b if a.is_bot else a
+					if not human.net_remote and bot.sphere.mass > human.sphere.mass * 1.3 and bot.character != null:
+						bot_event.emit("%s te embistió" % bot.character.display_name, bot)
 
 
 ## Zonas de turbo: el kart que pasa por encima recibe el turbo (se renueva mientras siga en la zona).

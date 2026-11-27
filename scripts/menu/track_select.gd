@@ -9,6 +9,7 @@ const COLUMNS := 5
 var tracks: Array[TrackData] = []
 var index := 0
 var laps := 3
+var difficulty := 1
 var _input := MenuInput.new()
 var _tiles: Array[PanelContainer] = []
 var _styles: Array[StyleBoxFlat] = []
@@ -26,6 +27,7 @@ func _ready() -> void:
 		if tracks[i].id == GameSession.track_id:
 			index = i
 	laps = clampi(GameSession.laps, 1, LobbyModel.MAX_LAPS)
+	difficulty = clampi(GameSession.difficulty, 0, BotProfile.NAMES.size() - 1)
 	var bg := ColorRect.new()
 	bg.color = Color(0.08, 0.09, 0.12)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -103,6 +105,8 @@ func _process(_delta: float) -> void:
 			"down": move(0, 1)
 			"lb": set_laps(laps - 1)
 			"rb": set_laps(laps + 1)
+			"lt": cycle_difficulty(-1)
+			"rt": cycle_difficulty(1)
 			"confirm", "start": start_race()
 			"back": go_back()
 	_refresh()
@@ -115,6 +119,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_ESCAPE: go_back()
 			KEY_MINUS, KEY_BRACKETLEFT: set_laps(laps - 1)
 			KEY_EQUAL, KEY_BRACKETRIGHT: set_laps(laps + 1)
+			KEY_D: cycle_difficulty(1)
 
 
 ## Mueve la selección por la cuadrícula (se envuelve por los bordes).
@@ -124,6 +129,10 @@ func move(dx: int, dy: int) -> void:
 	var col := posmod(index % COLUMNS + dx, COLUMNS)
 	var row := posmod(index / COLUMNS + dy, rows)
 	index = clampi(row * COLUMNS + col, 0, n - 1)
+
+
+func cycle_difficulty(dir: int) -> void:
+	difficulty = posmod(difficulty + dir, BotProfile.NAMES.size())
 
 
 func set_laps(n: int) -> void:
@@ -137,9 +146,11 @@ func start_race() -> void:
 	set_process(false)
 	GameSession.track_id = tracks[index].id
 	GameSession.laps = laps
+	GameSession.difficulty = difficulty
 	var lobby: Dictionary = GameSession.memory.get("lobby", {})
 	lobby["track"] = String(tracks[index].id)
 	lobby["laps"] = laps
+	lobby["difficulty"] = difficulty
 	GameSession.memory["lobby"] = lobby
 	get_tree().change_scene_to_file(RACE)
 
@@ -159,5 +170,5 @@ func _refresh() -> void:
 	_name.text = t.display_name
 	_desc.text = t.description
 	var theme := DataCatalog.theme(t.theme)
-	_facts.text = "Largo: %.1f km  ·  Vueltas: %d  ·  Ambiente: %s" % [t.length_m() / 1000.0, laps, theme.display_name]
-	_help.text = "Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"
+	_facts.text = "Largo: %.1f km  ·  Vueltas: %d  ·  Ambiente: %s\nBots: %s" % [t.length_m() / 1000.0, laps, theme.display_name, BotProfile.level_name(difficulty)]
+	_help.text = "Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"

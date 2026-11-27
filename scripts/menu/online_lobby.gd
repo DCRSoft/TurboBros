@@ -141,6 +141,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BRACKETRIGHT: _host_laps(1)
 		KEY_F: _host_ff()
 		KEY_T: _host_track()
+		KEY_D:
+			if NetSession.is_host():
+				NetSession.set_host_difficulty(int(NetSession.roster.get("difficulty", 1)) + 1)
 
 
 # --- Elecciones locales --------------------------------------------------------------------
@@ -252,7 +255,7 @@ func _refresh() -> void:
 		line += "   [%s]" % ("✔ LISTO" if p.get("ready", false) else "eligiendo…")
 		L.append(line)
 	L.append("")
-	L.append("Pista: %s · Bots: %d · Vueltas: %d · Fuego amigo: %s" % [DataCatalog.track(StringName(NetSession.roster.get("track", ""))).display_name, NetSession.roster["bots"], NetSession.roster["laps"],
+	L.append("Pista: %s · Bots: %d (%s) · Vueltas: %d · Fuego amigo: %s" % [DataCatalog.track(StringName(NetSession.roster.get("track", ""))).display_name, NetSession.roster["bots"], BotProfile.level_name(int(NetSession.roster.get("difficulty", 1))), NetSession.roster["laps"],
 			"sí" if NetSession.roster["friendly_fire"] else "no"])
 	_roster_label.text = "\n".join(L)
 	_track_art.texture = ArtLibrary.track(DataCatalog.track(StringName(NetSession.roster.get("track", ""))).id)
@@ -285,7 +288,7 @@ func _refresh() -> void:
 
 	var can := NetSession.is_host() and NetSession.can_start()
 	_help.text = "Izq/Der: personaje · Arriba/Abajo: vehículo · Y/E/;: 1 ↔ 2 jugadores en esta PC · A: listo · B: quitar listo · Esc: salir\n" \
-		+ ("ANFITRIÓN: -/+ bots · [ ] vueltas · F fuego amigo · T pista · Start/Enter: dar la salida %s" % ("(¡todos listos!)" if can else "(faltan listos o jugadores)")
+		+ ("ANFITRIÓN: -/+ bots · [ ] vueltas · F fuego amigo · T pista · D dificultad · Start/Enter: dar la salida %s" % ("(¡todos listos!)" if can else "(faltan listos o jugadores)")
 			if NetSession.is_host() else "Esperando a que el anfitrión dé la salida…")
 
 

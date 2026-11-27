@@ -10,15 +10,19 @@ func _ready() -> void:
 func _run() -> void:
 	Engine.time_scale = 4.0
 	var failures := 0
+	var diff := 1
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7)
+		if a.begins_with("--diff="):
+			diff = int(a.substr(7))
 	for tr in DataCatalog.tracks():
 		if only != "" and String(tr.id) != only:
 			continue
 		GameSession.reset()
 		GameSession.laps = 1
+		GameSession.difficulty = diff
 		var seats: Array[Seat] = [Seat.new()]
 		GameSession.setups = [{"slot": 0, "seats": seats, "team": -1}]
 		GameSession.bot_teams = [-1, -1, -1]

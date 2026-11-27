@@ -13,6 +13,8 @@ var _warn: Label
 var _ink: Control
 var _item_hud: ItemHud
 var _minimap: Minimap
+var _events: Label
+var _event_list: Array[Dictionary] = []   ## {"text", "t"}
 var _speed_lines: SpeedLines
 
 
@@ -65,6 +67,18 @@ func _ready() -> void:
 	add_child(_item_hud)
 	_minimap = Minimap.new()
 	add_child(_minimap)
+	_events = Label.new()   # avisos de los bots ("Zorp toma el atajo", "Grunk te embistió"...)
+	_events.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_events.offset_top = 128
+	_events.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_events.add_theme_font_size_override("font_size", 20)
+	_events.add_theme_color_override("font_color", Color(1.0, 0.95, 0.7))
+	_events.add_theme_color_override("font_outline_color", Color.BLACK)
+	_events.add_theme_constant_override("outline_size", 6)
+	_events.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_events)
+	if race != null:
+		race.bot_event.connect(_on_bot_event)
 	if int(GraphicsSettings.get_value("fx_level")) >= 1:
 		_speed_lines = SpeedLines.new()
 		add_child(_speed_lines)
@@ -93,6 +107,7 @@ func _process(_delta: float) -> void:
 		_center.text = race.center_text(kart)
 	if kart.team >= 0:
 		lines.append("Equipo %s" % GameSession.TEAM_NAMES[kart.team])
+	_update_events()
 	_minimap.kart = kart
 	if _speed_lines != null:
 		_speed_lines.kart = kart
@@ -127,3 +142,24 @@ func _process(_delta: float) -> void:
 	_label.text = "\n".join(lines)
 	_label.add_theme_color_override("font_color",
 			kart.get_drift_color(kart.drift_level) if kart.drifting else Color.WHITE)
+
+
+func _on_bot_event(text: String, _bot: Kart) -> void:
+	for e in _event_list:
+		if e["text"] == text and Time.get_ticks_msec() / 1000.0 - float(e["t"]) < 4.0:
+			return   # sin repetir el mismo aviso seguido
+	_event_list.append({"text": text, "t": Time.get_ticks_msec() / 1000.0})
+	if _event_list.size() > 2:
+		_event_list.pop_front()
+
+
+func _update_events() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in range(_event_list.size() - 1, -1, -1):
+		if now - float(_event_list[i]["t"]) > 3.2:
+			_event_list.remove_at(i)
+	var lines := PackedStringArray()
+	for e in _event_list:
+		lines.append(e["text"])
+	_events.text = "
+".join(lines)

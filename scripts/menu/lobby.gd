@@ -109,6 +109,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BRACKETRIGHT: model.set_laps(model.laps + 1)
 		KEY_F: model.toggle_friendly_fire()
 		KEY_T: model.cycle_track(1)
+		KEY_D: model.cycle_difficulty(1)
 		KEY_F9:  # prueba de rendimiento (4 vistas + 4 bots, todo con IA)
 			GameSession.setup_benchmark()
 			get_tree().change_scene_to_file("res://scenes/race/race.tscn")
@@ -150,7 +151,7 @@ func _refresh() -> void:
 				Seat.Role.GUNNER: role = "  [Artillero]"
 			lines.append(_device_name(p) + role)
 		_cols[slot].text = "\n".join(lines)
-	_options.text = "Pista: %s    Bots: %d (máx. %d)    Vueltas: %d    Fuego amigo: %s    Jugadores: %d" % [
-			model.current_track().display_name, model.bots, model.max_bots(), model.laps, "sí" if model.friendly_fire else "no", model.players.size()]
+	_options.text = "Pista: %s    Bots: %d (máx. %d) %s    Vueltas: %d    Fuego amigo: %s    Jugadores: %d" % [
+			model.current_track().display_name, model.bots, model.max_bots(), BotProfile.level_name(model.difficulty), model.laps, "sí" if model.friendly_fire else "no", model.players.size()]
 	_help.text = "Unirse: A (mando) / Espacio (J1) / K (J2)   ·   Izq/Der: kart   ·   Arriba/Abajo: equipo   ·   Y / E / ; : conductor↔artillero   ·   B / Q / J: salir\n" \
-		+ "LB/RB o -/+ : bots   ·   LT/RT o [ ] : vueltas   ·   Select o F: fuego amigo   ·   X o T: pista   ·   Start o Enter: iniciar   ·   F9: prueba de rendimiento   ·   Esc: menú"
+		+ "LB/RB o -/+ : bots   ·   LT/RT o [ ] : vueltas   ·   Select o F: fuego amigo   ·   X o T: pista   ·   D: dificultad de los bots   ·   Start o Enter: iniciar   ·   F9: prueba de rendimiento   ·   Esc: menú"

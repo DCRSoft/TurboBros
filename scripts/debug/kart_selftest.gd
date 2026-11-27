@@ -1466,6 +1466,8 @@ func _run() -> void:
 	await _test_track_screen()
 	await _test_features()
 	await _test_graphics_upgrade()
+	await _test_kart_collisions()
+	await _test_bots()
 	await _test_shortcuts()
 
 	# 6c2. Arranque de la cuenta atrás
@@ -1960,6 +1962,140 @@ func _road_material(c: Circuit) -> StandardMaterial3D:
 		if mi != null and mi.material_override is StandardMaterial3D and mi.mesh != null and mi.mesh.get_surface_count() == 1:
 			return mi.material_override as StandardMaterial3D
 	return null
+
+
+## Choca un kart "atacante" (rápido, detrás) contra uno "objetivo" (lento, delante) y devuelve los cambios de velocidad.
+func _bump_run(race: Node3D, atk: Kart, tgt: Kart, w_atk: float, w_tgt: float) -> Dictionary:
+	var c: Circuit = race.circuit
+	atk.stats.weight = w_atk
+	tgt.stats.weight = w_tgt
+	var xf := c.grid_transform(0)
+	var fwd := -xf.basis.z
+	var base := xf.origin + fwd * 30.0
+	var heading := atan2(-fwd.x, -fwd.z)
+	atk.set_motion_state(base, fwd * 14.0, heading)
+	tgt.set_motion_state(base + fwd * 2.7, fwd * 4.0, heading)
+	for _i in 3:
+		await get_tree().physics_frame
+	var va0 := atk.sphere.linear_velocity.dot(fwd)
+	var vt0 := tgt.sphere.linear_velocity.dot(fwd)
+	for _i in 10:   # el choque ocurre en unos pocos fotogramas; ventana corta para que no influya el rozamiento
+		await get_tree().physics_frame
+	var va := atk.sphere.linear_velocity.dot(fwd)
+	var vt := tgt.sphere.linear_velocity.dot(fwd)
+	return {"atk_loss": va0 - va, "tgt_gain": vt - vt0, "va": va, "vt": vt}
+
+
+func _test_kart_collisions() -> void:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	var s2: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}, {"slot": 1, "seats": s2, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var a: Kart = race.karts[0]
+	var b: Kart = race.karts[1]
+	a.controller = null
+	b.controller = null
+	m.state = RaceManager.State.RACING
+	a.frozen = false
+	b.frozen = false
+	var heavy := await _bump_run(race, a, b, 1.25, 0.8)     # pesado contra ligero
+	var light := await _bump_run(race, a, b, 0.8, 1.25)     # ligero contra pesado
+	_check("choques: el kart pesado empuja al ligero (el ligero gana mucha más velocidad de la que pierde el pesado)",
+			heavy["tgt_gain"] > 3.0 and heavy["tgt_gain"] > heavy["atk_loss"] * 2.2,
+			"ligero gana %.1f m/s, pesado pierde %.1f m/s" % [heavy["tgt_gain"], heavy["atk_loss"]])
+	_check("choques: el ligero también influye en el pesado (lo frena algo)", heavy["atk_loss"] > 0.4 and light["tgt_gain"] > 0.1,
+			"pesado pierde %.1f m/s; ligero choca y el pesado gana %.1f m/s" % [heavy["atk_loss"], light["tgt_gain"]])
+	_check("choques: el ligero contra el pesado pierde casi toda su velocidad (rebota) y el pesado apenas se mueve",
+			light["atk_loss"] > light["tgt_gain"] * 2.2, "ligero pierde %.1f, pesado gana %.1f" % [light["atk_loss"], light["tgt_gain"]])
+	# Los karts no se atraviesan: tras el choque siguen separados
+	var d := Vector2(a.sphere.global_position.x - b.sphere.global_position.x, a.sphere.global_position.z - b.sphere.global_position.z).length()
+	_check("choques: los karts no se atraviesan", d > 0.9, "distancia %.2f m" % d)
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _test_bots() -> void:
+	# Perfiles: cada nivel es más hábil que el anterior y comete menos errores
+	var ok_levels := true
+	var prev_skill := 0.0
+	var prev_mistakes := 1.0e9
+	for lv in 4:
+		var pr := BotProfile.create(lv, DataCatalog.character(&"ferchaos"))
+		ok_levels = ok_levels and pr.skill_min >= prev_skill and pr.mistakes < prev_mistakes and pr.drift >= 0.0
+		prev_skill = pr.skill_min
+		prev_mistakes = pr.mistakes
+	_check("bots: de Fácil a Experto suben la habilidad y bajan los errores", ok_levels)
+	var easy := BotProfile.create(0, DataCatalog.character(&"ferchaos"))
+	var expert := BotProfile.create(3, DataCatalog.character(&"ferchaos"))
+	_check("bots: el nivel Experto deriva, sigue la línea ideal y usa casi siempre atajos; el Fácil no deriva",
+			expert.drift >= 1.0 and expert.line >= 1.0 and expert.shortcut > easy.shortcut * 3.0 and easy.drift <= 0.0)
+	var lo := 1.0
+	var hi := 0.0
+	var clumsy_lo := 1.0
+	var clumsy_hi := 0.0
+	for c in DataCatalog.characters():
+		var q := BotProfile.create(1, c)
+		lo = minf(lo, q.aggression)
+		hi = maxf(hi, q.aggression)
+		clumsy_lo = minf(clumsy_lo, q.clumsy)
+		clumsy_hi = maxf(clumsy_hi, q.clumsy)
+	_check("bots: cada personaje juega distinto (agresividad y torpeza varían entre personajes)", hi - lo > 0.25 and clumsy_hi - clumsy_lo > 0.2,
+			"agresividad %.2f-%.2f, torpeza %.2f-%.2f" % [lo, hi, clumsy_lo, clumsy_hi])
+	# Dificultad en el lobby, la memoria de sesión, la pantalla de pista y la especificación en línea
+	var saved_mem: Dictionary = GameSession.memory
+	GameSession.memory = {}
+	var m := LobbyModel.new()
+	m.cycle_difficulty(1)
+	m.cycle_difficulty(1)
+	m.save_memory()
+	m.apply_to_session()
+	var restored := LobbyModel.new()
+	restored.restore_memory([])
+	var roster := {"peers": {1: {"name": "A", "vehicle": "azulon", "driver": "drancr", "gunner": "drancr", "seats": 1}}, "laps": 2, "bots": 1,
+			"friendly_fire": false, "track": "", "difficulty": 3}
+	var spec := NetSession.build_spec(roster, 5)
+	_check("bots: la dificultad se elige en el lobby, se recuerda, llega a la carrera y viaja en la sala en línea",
+			m.difficulty == 3 and restored.difficulty == 3 and GameSession.difficulty == 3 and int(spec.get("difficulty", -1)) == 3
+			and BotProfile.level_name(3) == "Experto")
+	GameSession.memory = saved_mem
+	GameSession.difficulty = 1
+	# Carrera de IA en Experto: derrapan y toman atajos
+	GameSession.reset()
+	GameSession.laps = 1
+	GameSession.difficulty = 3
+	var seats: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": seats, "team": -1}]
+	GameSession.bot_teams = [-1, -1, -1]
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.autopilot_humans = true
+	add_child(race)
+	Engine.time_scale = 4.0
+	await get_tree().physics_frame
+	var events := []
+	race.manager.bot_event.connect(func(t: String, _b: Kart) -> void: events.append(t))
+	for _i in 1500:
+		await get_tree().physics_frame
+	Engine.time_scale = 1.0
+	var drifts := 0
+	var best_speed := 0.0
+	for k in race.karts:
+		var bc := k.get_node_or_null("Bot") as BotController
+		if bc != null:
+			drifts += bc.drifts_started
+		best_speed = maxf(best_speed, k.forward_speed)
+	_check("bots: en Experto derrapan en las curvas cerradas", drifts >= 2, "derrapes iniciados: %d" % drifts)
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+	GameSession.difficulty = 1
 
 
 func _test_launch() -> void:

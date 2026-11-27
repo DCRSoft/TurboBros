@@ -46,7 +46,7 @@ func _ready() -> void:
 
 
 func _reset_state() -> void:
-	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": ""}
+	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": "", "difficulty": 1}
 	var vs := DataCatalog.vehicles()
 	var cs := DataCatalog.characters()
 	local_choice = {"seats": 1, "vehicle": String(vs[0].id) if not vs.is_empty() else "",
@@ -164,6 +164,13 @@ func set_host_config(laps: int, bots: int, friendly_fire: bool) -> void:
 
 
 ## El anfitrión elige la pista (id de data/tracks; vacío = la primera). Cambia las vueltas a las de la pista.
+func set_host_difficulty(level: int) -> void:
+	if not is_host():
+		return
+	roster["difficulty"] = posmod(level, BotProfile.NAMES.size())
+	_broadcast_roster()
+
+
 func set_host_track(id: String) -> void:
 	if not is_host():
 		return
@@ -226,7 +233,7 @@ static func build_spec(r: Dictionary, seed_value: int) -> Dictionary:
 				"gunner": "", "seats": 1, "team": -1})
 	for i in karts.size():
 		karts[i]["kart_id"] = i
-	return {"karts": karts, "laps": int(r["laps"]), "friendly_fire": bool(r["friendly_fire"]),
+	return {"karts": karts, "laps": int(r["laps"]), "friendly_fire": bool(r["friendly_fire"]), "difficulty": clampi(int(r.get("difficulty", 1)), 0, BotProfile.NAMES.size() - 1),
 			"track": String(DataCatalog.track(StringName(r.get("track", ""))).id), "seed": seed_value}
 
 
