@@ -6,6 +6,8 @@
 script = ExtResource("1_7qdlx")
 id = &"circuito"
 display_name = "Circuito"
+dust = Color(0.75, 0.75, 0.75, 0.2)
+cloud = Color(1, 1, 1, 0.85)
 sky_top = Color(0.28, 0.55, 0.95, 1)
 sky_horizon = Color(0.82, 0.9, 0.97, 1)
 ground_horizon = Color(0.55, 0.72, 0.55, 1)

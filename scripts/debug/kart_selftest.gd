@@ -1465,6 +1465,7 @@ func _run() -> void:
 
 	await _test_track_screen()
 	await _test_features()
+	await _test_graphics_upgrade()
 	await _test_shortcuts()
 
 	# 6c2. Arranque de la cuenta atrás
@@ -1885,6 +1886,80 @@ func _test_music() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+func _test_graphics_upgrade() -> void:
+	var Q := GraphicsSettings.Quality
+	var saved := GraphicsSettings.quality
+	# Texturas procedurales
+	var all_tex := true
+	for kind in ["asphalt", "ground", "rock"]:
+		var t := TextureLibrary.grain(kind)
+		all_tex = all_tex and t != null and t.get_width() == 128
+	_check("gráficos: texturas procedurales de asfalto, terreno y roca", all_tex)
+	# Material de los karts según la calidad: Baja normal, Media cel, Alta cel + contorno
+	GraphicsSettings.quality = Q.LOW
+	var low_m := KartMaterials.get_material()
+	GraphicsSettings.quality = Q.MEDIUM
+	var med_m := KartMaterials.get_material()
+	GraphicsSettings.quality = Q.HIGH
+	var high_m := KartMaterials.get_material()
+	_check("gráficos: karts sin sombreado especial en Baja, cel en Media y cel + contorno en Alta",
+			low_m == null and med_m is ShaderMaterial and (med_m as ShaderMaterial).next_pass == null
+			and high_m is ShaderMaterial and (high_m as ShaderMaterial).next_pass != null)
+	var b := MeshBuilder.new()
+	b.box(Vector3.ZERO, Vector3.ONE, Color.RED)
+	var mesh := b.build(true)
+	_check("gráficos: las mallas de karts guardan la normal suavizada para el contorno",
+			(mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0) != 0 and (b.build(false).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0) == 0)
+	# Nubes: Alta sí, Baja no, y nunca en la pista flotante; el asfalto tiene textura solo con "textures"
+	var hi := _build_scenery_for(DataCatalog.track(&"01_costa"), Q.HIGH)
+	var lo := _build_scenery_for(DataCatalog.track(&"01_costa"), Q.LOW)
+	var fl := _build_scenery_for(DataCatalog.track(&"10_fantasia"), Q.HIGH)
+	await get_tree().process_frame
+	var road_mat_hi := _road_material(hi[0])
+	var road_mat_lo := _road_material(lo[0])
+	_check("gráficos: nubes y textura de asfalto en Alta; nada de eso en Baja ni nubes en el espacio",
+			(hi[1] as Scenery).get_node_or_null("Clouds") != null and (lo[1] as Scenery).get_node_or_null("Clouds") == null
+			and (fl[1] as Scenery).get_node_or_null("Clouds") == null
+			and road_mat_hi != null and road_mat_hi.albedo_texture != null and road_mat_lo != null and road_mat_lo.albedo_texture == null)
+	for pair in [hi, lo, fl]:
+		(pair[0] as Node).queue_free()
+		(pair[1] as Node).queue_free()
+	GraphicsSettings.quality = saved
+	# Partículas de un kart: chispas al derrapar y llama con el turbo (se fuerza el estado y se deja correr un fotograma)
+	GameSession.reset()
+	var seats: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": seats, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var k: Kart = race.human_karts[0]
+	var vf := k.get_node_or_null("Model/KartFx") as KartFx
+	await get_tree().process_frame
+	if vf != null:
+		k.grounded = true
+		k.drifting = true
+		k.drift_level = 2
+		k.fx.add(EffectLibrary.get_effect(&"boost"), 3.0)
+		vf._process(0.016)
+	var sparks_on := vf != null and vf._spark.size() == 2 and vf._spark[0].emitting
+	var flame_on := vf != null and vf._flame != null and vf._flame.emitting
+	_check("gráficos: el kart tiene efectos (chispas al derrapar, llama con el turbo)", sparks_on and flame_on,
+			"chispas=%s llama=%s" % [sparks_on, flame_on])
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _road_material(c: Circuit) -> StandardMaterial3D:
+	for n in c.get_children():
+		var mi := n as MeshInstance3D
+		if mi != null and mi.material_override is StandardMaterial3D and mi.mesh != null and mi.mesh.get_surface_count() == 1:
+			return mi.material_override as StandardMaterial3D
+	return null
 
 
 func _test_launch() -> void:

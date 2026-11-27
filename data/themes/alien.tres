@@ -7,6 +7,7 @@ script = ExtResource("1_ogjsu")
 id = &"alien"
 display_name = "Fantasía"
 floating = true
+dust = Color(0.6, 0.5, 1, 0.3)
 sky_top = Color(0.02, 0.01, 0.1, 1)
 sky_horizon = Color(0.16, 0.09, 0.4, 1)
 ground_horizon = Color(0.16, 0.09, 0.4, 1)

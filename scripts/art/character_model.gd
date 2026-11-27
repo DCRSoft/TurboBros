@@ -23,7 +23,7 @@ static func build_mesh(c: CharacterData, gunner := false) -> ArrayMesh:
 	if gunner:
 		_weapon(b, L, sp)
 	b.pop()
-	return b.build()
+	return b.build(true)
 
 
 static func build_instance(c: CharacterData, gunner := false) -> MeshInstance3D:

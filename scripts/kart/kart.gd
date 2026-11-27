@@ -147,6 +147,10 @@ func _ready() -> void:
 	for s in sparks:
 		s.material_override = _spark_mat
 		s.visible = false
+	var vis_fx := KartFx.new()   # partículas: chispas, humo, polvo, llama del turbo, golpes
+	vis_fx.name = "KartFx"
+	vis_fx.kart = self
+	$Model.add_child(vis_fx)
 	if controller == null:
 		for c in get_children():
 			if c is KartController:

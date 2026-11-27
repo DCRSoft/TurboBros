@@ -11,19 +11,19 @@ enum Quality { LOW, MEDIUM, HIGH }
 const PRESETS := {
 	Quality.LOW: {
 		"name": "Baja", "shadows": false, "shadow_distance": 0.0, "msaa": 0, "fxaa": false,
-		"glow": false, "tonemap": false, "far": 1000.0, "lod": 4.0, "particles": 0.25,
+		"glow": false, "tonemap": false, "far": 1000.0, "lod": 4.0, "particles": 0.25, "fx_level": 0,
 			"terrain_cell": 10.0, "terrain_distance": 260.0, "prop_density": 0.3, "prop_distance": 130.0,
 		"pixel_budget": 900000, "base_scale": 0.75, "textures": false,
 	},
 	Quality.MEDIUM: {
 		"name": "Media", "shadows": true, "shadow_distance": 35.0, "msaa": 0, "fxaa": true,
-		"glow": false, "tonemap": true, "far": 1200.0, "lod": 2.0, "particles": 0.5,
+		"glow": false, "tonemap": true, "far": 1200.0, "lod": 2.0, "particles": 0.5, "fx_level": 1,
 			"terrain_cell": 7.0, "terrain_distance": 480.0, "prop_density": 0.65, "prop_distance": 230.0,
 		"pixel_budget": 1600000, "base_scale": 0.9, "textures": true,
 	},
 	Quality.HIGH: {
 		"name": "Alta", "shadows": true, "shadow_distance": 90.0, "msaa": 2, "fxaa": true,
-		"glow": true, "tonemap": true, "far": 1500.0, "lod": 1.0, "particles": 1.0,
+		"glow": true, "tonemap": true, "far": 1500.0, "lod": 1.0, "particles": 1.0, "fx_level": 2,
 			"terrain_cell": 6.0, "terrain_distance": 800.0, "prop_density": 1.0, "prop_distance": 400.0,
 		"pixel_budget": 0, "base_scale": 1.0, "textures": true,
 	},
@@ -172,6 +172,9 @@ func apply_to_scene(root: Node) -> void:
 		var env: Environment = (n as WorldEnvironment).environment
 		if env != null:
 			env.glow_enabled = p["glow"]
+			env.glow_intensity = 0.7
+			env.glow_bloom = 0.08
+			env.glow_hdr_threshold = 0.95
 			env.tonemap_mode = Environment.TONE_MAPPER_FILMIC if p["tonemap"] else Environment.TONE_MAPPER_LINEAR
 	for n in root.find_children("*", "DirectionalLight3D", true, false):
 		var sun := n as DirectionalLight3D

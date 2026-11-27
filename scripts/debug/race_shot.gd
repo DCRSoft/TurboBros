@@ -71,6 +71,20 @@ func _run() -> void:
 		hk.fx.add(EffectLibrary.get_effect(&"invert"))
 		hk.fx.add(EffectLibrary.get_effect(&"guard"))
 		await get_tree().create_timer(0.6).timeout
+	if args.has("--fx"):   # fuerza los efectos para la captura: chispas, humo, polvo y llama del turbo
+		var hk2: Kart = race.human_karts[0]
+		hk2.fx.add(EffectLibrary.get_effect(&"boost"), 6.0)
+		var vf: KartFx = hk2.get_node("Model/KartFx")
+		for p in vf._spark:
+			p.emitting = true
+			p.color = Color(1.0, 0.6, 0.1)
+		for p in vf._smoke:
+			p.emitting = true
+		await get_tree().create_timer(0.7).timeout
+		for p in vf._spark:
+			p.emitting = true
+		for p in vf._smoke:
+			p.emitting = true
 	if args.has("--pause"):
 		race.pause_menu.open()
 		await get_tree().create_timer(0.3).timeout

@@ -140,7 +140,8 @@ func cone(center: Vector3, radius: float, height: float, col: Color, segs := 8) 
 
 # --- Resultado --------------------------------------------------------------------
 
-func build() -> ArrayMesh:
+## outline = true: guarda en CUSTOM0 la normal suavizada de cada vértice (para el contorno de KartMaterials).
+func build(outline := false) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if _v.is_empty():
 		return mesh
@@ -149,7 +150,23 @@ func build() -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = _v
 	arrays[Mesh.ARRAY_NORMAL] = _n
 	arrays[Mesh.ARRAY_COLOR] = _c
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var flags := 0
+	if outline:
+		var sums := {}
+		for i in _v.size():
+			var key := Vector3i(roundi(_v[i].x * 500.0), roundi(_v[i].y * 500.0), roundi(_v[i].z * 500.0))
+			sums[key] = sums.get(key, Vector3.ZERO) + _n[i]
+		var smooth := PackedFloat32Array()
+		smooth.resize(_v.size() * 3)
+		for i in _v.size():
+			var key := Vector3i(roundi(_v[i].x * 500.0), roundi(_v[i].y * 500.0), roundi(_v[i].z * 500.0))
+			var nrm: Vector3 = (sums[key] as Vector3).normalized()
+			smooth[i * 3] = nrm.x
+			smooth[i * 3 + 1] = nrm.y
+			smooth[i * 3 + 2] = nrm.z
+		arrays[Mesh.ARRAY_CUSTOM0] = smooth
+		flags = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	mesh.surface_set_material(0, material())
 	return mesh
 

@@ -13,6 +13,7 @@ var _warn: Label
 var _ink: Control
 var _item_hud: ItemHud
 var _minimap: Minimap
+var _speed_lines: SpeedLines
 
 
 func _ready() -> void:
@@ -64,6 +65,10 @@ func _ready() -> void:
 	add_child(_item_hud)
 	_minimap = Minimap.new()
 	add_child(_minimap)
+	if int(GraphicsSettings.get_value("fx_level")) >= 1:
+		_speed_lines = SpeedLines.new()
+		add_child(_speed_lines)
+		move_child(_speed_lines, 0)   # detrás del resto del HUD
 
 
 func _process(_delta: float) -> void:
@@ -89,6 +94,8 @@ func _process(_delta: float) -> void:
 	if kart.team >= 0:
 		lines.append("Equipo %s" % GameSession.TEAM_NAMES[kart.team])
 	_minimap.kart = kart
+	if _speed_lines != null:
+		_speed_lines.kart = kart
 	_minimap.manager = race
 	_item_hud.kart = kart   # el ítem y los efectos se dibujan en ItemHud (iconos), ya no como texto
 	_ink.visible = kart.fx.mods.ink

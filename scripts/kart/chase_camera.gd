@@ -33,6 +33,7 @@ func _exit_tree() -> void:
 
 
 func _apply_quality() -> void:
+	camera.near = 0.15   # menos "z-fighting" lejos (marcas viales y decorado a poca altura)
 	camera.far = float(GraphicsSettings.get_value("far"))  # distancia de dibujado según la calidad
 
 

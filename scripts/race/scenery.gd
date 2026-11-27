@@ -36,6 +36,7 @@ var _heights := PackedFloat32Array()
 var _dist := PackedFloat32Array()
 var _noise: FastNoiseLite
 var _floating := false
+var _cloud_mat: StandardMaterial3D
 var _rp := PackedVector3Array()   ## puntos de TODAS las carreteras (principal + atajos) para aplanar el terreno y despejar el decorado
 var _hash := {}              ## Vector2i -> PackedInt32Array (índices de muestras)
 var _region := {}            ## Vector2i -> anillo (0 = junto a la carretera)
@@ -72,7 +73,49 @@ func build(c: Circuit, t: ThemeData) -> void:
 		_build_props()
 	_build_trackside()
 	_build_arch()
+	_build_clouds()
 	build_ms = Time.get_ticks_msec() - t0
+
+
+## Capa de nubes a gran altura (plano con ruido; se desplaza despacio). Calidad Media y Alta.
+func _build_clouds() -> void:
+	if theme.cloud.a <= 0.01 or theme.floating or int(preset.get("fx_level", 0)) < 1:
+		return
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.fractal_octaves = 4
+	n.frequency = 0.018
+	n.seed = int(hash(String(theme.id)) & 0x7fffffff) % 9999
+	var img := n.get_seamless_image(256, 256, false, false, 0.2, true)
+	img.convert(Image.FORMAT_L8)
+	var rgba := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for y in 256:
+		for x in 256:
+			var a := smoothstep(0.52, 0.8, img.get_pixel(x, y).r) * theme.cloud.a
+			rgba.set_pixel(x, y, Color(theme.cloud.r, theme.cloud.g, theme.cloud.b, a))
+	rgba.generate_mipmaps()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(3600.0, 3600.0)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = ImageTexture.create_from_image(rgba)
+	mat.uv1_scale = Vector3(2.4, 2.4, 1.0)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_cloud_mat = mat
+	var mi := MeshInstance3D.new()
+	mi.name = "Clouds"
+	mi.mesh = plane
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3((_min.x + _max.x) * 0.5, mean_y + 260.0, (_min.y + _max.y) * 0.5)
+	add_child(mi)
+
+
+func _process(delta: float) -> void:
+	if _cloud_mat != null:
+		_cloud_mat.uv1_offset.x += delta * 0.004
 
 
 ## Cielo, niebla y sol del tema (la niebla se ajusta a la distancia de dibujado de la calidad).
@@ -247,6 +290,8 @@ func _build_terrain() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
+	if GraphicsSettings.get_value("textures"):
+		TextureLibrary.apply(mat, "ground", 0.09)   # motas en hierba / arena / nieve
 	var cx_n := ceili((_nx - 1.0) / CHUNK_CELLS)
 	var cz_n := ceili((_nz - 1.0) / CHUNK_CELLS)
 	for cz in cz_n:

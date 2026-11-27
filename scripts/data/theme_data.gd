@@ -9,6 +9,10 @@ extends Resource
 ## Pista en el espacio: sin terreno ni montañas; la carretera flota sobre plataformas, entre rocas, planetas y estrellas,
 ## y es un arcoíris.
 @export var floating := false
+## Polvo / nieve que levantan las ruedas (alfa 0 = nada).
+@export var dust := Color(0.8, 0.8, 0.8, 0.0)
+## Capa de nubes (alfa = cantidad; 0 = sin nubes). Solo calidad Media y Alta.
+@export var cloud := Color(1.0, 1.0, 1.0, 0.0)
 
 @export_group("Cielo y luz")
 @export var sky_top := Color(0.35, 0.55, 0.9)

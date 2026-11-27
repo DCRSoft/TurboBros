@@ -311,6 +311,36 @@ func _wall_gap(i: int, side: float) -> bool:
 	return false
 
 
+## Marcas viales: línea central discontinua y líneas de borde (solo visual, sobre el asfalto; no en puentes ni en el espacio).
+func _build_markings(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray) -> void:
+	if theme.floating:
+		return
+	var up := Vector3.UP
+	var lift := up * 0.07
+	var white := Color(0.92, 0.92, 0.9)
+	var center_col := Color(0.95, 0.85, 0.3) if theme.id == &"circuito" or theme.id == &"industrial" else white
+	var hw := road_half_width
+	var edge := hw - 1.7
+	for i in count:
+		if bridge_hazard_at(i) != "":
+			continue
+		var j := (i + 1) % count
+		# Bordes (continuos)
+		for side in [-1.0, 1.0]:
+			var a: Vector3 = points[i] + rights[i] * side * edge + lift
+			var b: Vector3 = points[j] + rights[j] * side * edge + lift
+			var wa: Vector3 = rights[i] * 0.2
+			var wb: Vector3 = rights[j] * 0.2
+			_quad(verts, norms, cols, a - wa, a + wa, b + wb, b - wb, up, white)
+		# Central: 2 muestras de raya y 3 de hueco
+		if i % 5 < 2:
+			var ca: Vector3 = points[i] + lift
+			var cb: Vector3 = points[j] + lift
+			var wc: Vector3 = rights[i] * 0.2
+			var wd: Vector3 = rights[j] * 0.2
+			_quad(verts, norms, cols, ca - wc, ca + wc, cb + wd, cb - wd, up, center_col)
+
+
 func _build_alt_geometry(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray,
 		faces: PackedVector3Array) -> void:
 	var hw := road_half_width
@@ -402,6 +432,7 @@ func _build_geometry() -> void:
 			var color := Color.WHITE if (cx + row) % 2 == 0 else Color.BLACK
 			_quad(verts, norms, cols, base, base + rights[0] * cw, base + rights[0] * cw + t0, base + t0, up, color)
 
+	_build_markings(verts, norms, cols)
 	_build_alt_geometry(verts, norms, cols, faces)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -413,6 +444,8 @@ func _build_geometry() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if GraphicsSettings.get_value("textures"):
+		TextureLibrary.apply(mat, "asphalt", 0.35)   # grano y manchas en el asfalto
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat

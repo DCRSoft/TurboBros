@@ -98,4 +98,4 @@ static func build_mesh(v: VehicleData, body_color: Color) -> ArrayMesh:
 	# Asientos (comunes)
 	b.box(SEAT_DRIVER + Vector3(0, -0.12, 0.1), Vector3(0.5, 0.12, 0.45), dark)
 	b.box(SEAT_GUNNER + Vector3(0, -0.12, 0.1), Vector3(0.44, 0.10, 0.4), dark)
-	return b.build()
+	return b.build(true)

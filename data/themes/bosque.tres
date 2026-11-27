@@ -6,6 +6,8 @@
 script = ExtResource("1_8lk87")
 id = &"bosque"
 display_name = "Bosque"
+dust = Color(0.5, 0.45, 0.33, 0.3)
+cloud = Color(1, 1, 1, 0.8)
 sky_top = Color(0.33, 0.55, 0.92, 1)
 sky_horizon = Color(0.78, 0.88, 0.96, 1)
 ground_horizon = Color(0.55, 0.7, 0.6, 1)

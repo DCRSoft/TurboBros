@@ -85,6 +85,7 @@ func _build_track() -> void:
 		id = StringName(NetSession.spec.get("track", "")) if _online else GameSession.track_id
 	track = DataCatalog.track(id)
 	var theme := DataCatalog.theme(track.theme)
+	KartFx.dust_color = theme.dust
 	circuit = Circuit.new()
 	circuit.name = "Circuit"
 	circuit.track = track

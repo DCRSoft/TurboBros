@@ -187,3 +187,12 @@ Además: el orden de personajes en la selección es DranCr primero y el resto al
 
 ## Pista flotante (Gran Premio Fantasía)
 Tema `floating` (`ThemeData.floating`): sin terreno ni montañas; la carretera es un arcoíris que flota en el espacio sobre 6 plataformas circulares (disco, anillo luminoso, base de roca y cristales), con rocas flotantes, 4 planetas con anillos y ~700 estrellas. Caer fuera de la carretera hace reaparecer como siempre. Código en `scenery.gd` (`_build_floating`) y `circuit.gd` (colores arcoíris); modelos `float_rock` y `planet` en `prop_models.gd`.
+
+## Gráficos: efectos, texturas, estilo cómic y atmósfera
+Todo por código y escalado por calidad (`fx_level` y `textures` en `GraphicsSettings`: Baja = 0, Media = 1, Alta = 2):
+- **Efectos de kart** (`scripts/kart/kart_fx.gd`, partículas de CPU): chispas del color del nivel de derrape y humo al derrapar, polvo / nieve de las ruedas con el color de la pista (`ThemeData.dust`), polvo de aterrizaje, llama del turbo y estallido al recibir un golpe. Los bots usan la mitad. En Baja solo las chispas (a 1/4).
+- **Líneas de velocidad** en los bordes de la pantalla con velocidad alta y turbo (`speed_lines.gd`; Media y Alta).
+- **Carretera**: marcas viales (línea central discontinua, amarilla en circuito e industrial, y bordes) en todas las calidades, y **grano de asfalto** triplanar (`texture_library.gd`); el terreno lleva motas de hierba/arena/nieve. Las texturas son procedurales (ruido sin costuras), sin descargas.
+- **Karts y personajes** (`kart_materials.gd`): sombreado "cel" de bandas (Media y Alta) y **contorno de cómic** (Alta), con la normal suavizada guardada en `CUSTOM0` por `MeshBuilder.build(true)`.
+- **Atmósfera**: capa de **nubes** que se desplaza (`ThemeData.cloud`, Media y Alta; no en la pista flotante), brillo (glow) más marcado en Alta y cámara con `near` de 0,15 para evitar parpadeos lejos.
+- Capturas: `docs/art/carrera_*.png`; `race_shot.tscn -- --fx` fuerza chispas, humo y turbo para la captura.

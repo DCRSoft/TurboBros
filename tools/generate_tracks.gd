@@ -144,6 +144,8 @@ func _p(kind: String, density: float, smin: float, smax: float, tint := Color.WH
 
 func _themes() -> void:
 	_theme("bosque", "Bosque", {
+		"cloud": Color(1.0, 1.0, 1.0, 0.8),
+		"dust": Color(0.5, 0.45, 0.33, 0.3),
 		"sky_top": Color(0.33, 0.55, 0.92), "sky_horizon": Color(0.78, 0.88, 0.96), "ground_horizon": Color(0.55, 0.7, 0.6),
 		"ambient": Color(0.62, 0.66, 0.7), "fog_color": Color(0.72, 0.82, 0.9), "fog_density": 0.0016,
 		"sun_color": Color(1.0, 0.96, 0.86), "sun_energy": 1.0, "sun_rotation": Vector3(-48, 35, 0),
@@ -156,6 +158,8 @@ func _themes() -> void:
 		"banner_color": Color(0.9, 0.2, 0.2),
 	})
 	_theme("desierto", "Desierto", {
+		"cloud": Color(1.0, 0.95, 0.85, 0.45),
+		"dust": Color(0.88, 0.74, 0.5, 0.55),
 		"sky_top": Color(0.45, 0.62, 0.85), "sky_horizon": Color(0.98, 0.86, 0.66), "ground_horizon": Color(0.9, 0.75, 0.55),
 		"ambient": Color(0.75, 0.68, 0.6), "fog_color": Color(0.95, 0.83, 0.65), "fog_density": 0.0022,
 		"sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 1.15, "sun_rotation": Vector3(-42, 50, 0),
@@ -168,6 +172,8 @@ func _themes() -> void:
 		"banner_color": Color(0.95, 0.55, 0.1),
 	})
 	_theme("nieve", "Nieve", {
+		"cloud": Color(0.95, 0.97, 1.0, 0.8),
+		"dust": Color(1.0, 1.0, 1.0, 0.65),
 		"sky_top": Color(0.55, 0.68, 0.85), "sky_horizon": Color(0.9, 0.94, 0.98), "ground_horizon": Color(0.85, 0.9, 0.95),
 		"ambient": Color(0.72, 0.76, 0.84), "fog_color": Color(0.88, 0.92, 0.97), "fog_density": 0.0026,
 		"sun_color": Color(0.95, 0.96, 1.0), "sun_energy": 0.95, "sun_rotation": Vector3(-38, 20, 0),
@@ -180,6 +186,8 @@ func _themes() -> void:
 		"banner_color": Color(0.2, 0.5, 0.95),
 	})
 	_theme("volcan", "Volcán", {
+		"cloud": Color(0.3, 0.2, 0.2, 0.85),
+		"dust": Color(0.4, 0.33, 0.32, 0.5),
 		"sky_top": Color(0.22, 0.12, 0.18), "sky_horizon": Color(0.95, 0.45, 0.2), "ground_horizon": Color(0.5, 0.2, 0.12),
 		"ambient": Color(0.5, 0.36, 0.34), "fog_color": Color(0.55, 0.25, 0.15), "fog_density": 0.0028,
 		"sun_color": Color(1.0, 0.6, 0.35), "sun_energy": 1.05, "sun_rotation": Vector3(-30, 60, 0),
@@ -193,6 +201,7 @@ func _themes() -> void:
 		"banner_color": Color(1.0, 0.4, 0.1),
 	})
 	_theme("alien", "Fantasía", {
+		"dust": Color(0.6, 0.5, 1.0, 0.3),
 		"floating": true,
 		"sky_top": Color(0.02, 0.01, 0.1), "sky_horizon": Color(0.16, 0.09, 0.4), "ground_horizon": Color(0.16, 0.09, 0.4),
 		"ambient": Color(0.6, 0.55, 0.8), "fog_color": Color(0.16, 0.09, 0.4), "fog_density": 0.0007,
@@ -207,6 +216,8 @@ func _themes() -> void:
 		"banner_color": Color(0.9, 0.3, 0.85),
 	})
 	_theme("costa", "Costa tropical", {
+		"cloud": Color(1.0, 1.0, 1.0, 0.85),
+		"dust": Color(0.95, 0.88, 0.62, 0.45),
 		"sky_top": Color(0.2, 0.55, 0.95), "sky_horizon": Color(0.7, 0.92, 0.98), "ground_horizon": Color(0.6, 0.85, 0.85),
 		"ambient": Color(0.7, 0.74, 0.78), "fog_color": Color(0.7, 0.9, 0.95), "fog_density": 0.0016,
 		"sun_color": Color(1.0, 0.95, 0.82), "sun_energy": 0.85, "sun_rotation": Vector3(-55, 25, 0),
@@ -219,6 +230,8 @@ func _themes() -> void:
 		"banner_color": Color(0.1, 0.7, 0.85),
 	})
 	_theme("neon", "Ciudad neón", {
+		"cloud": Color(0.75, 0.3, 0.85, 0.45),
+		"dust": Color(0.6, 0.4, 1.0, 0.25),
 		"sky_top": Color(0.04, 0.02, 0.2), "sky_horizon": Color(0.6, 0.15, 0.65), "ground_horizon": Color(0.25, 0.1, 0.4),
 		"ambient": Color(0.5, 0.42, 0.75), "fog_color": Color(0.28, 0.1, 0.42), "fog_density": 0.0024,
 		"sun_color": Color(0.6, 0.65, 1.0), "sun_energy": 0.75, "sun_rotation": Vector3(-35, -40, 0),
@@ -231,6 +244,8 @@ func _themes() -> void:
 		"banner_color": Color(1.0, 0.25, 0.85),
 	})
 	_theme("circuito", "Circuito", {
+		"cloud": Color(1.0, 1.0, 1.0, 0.85),
+		"dust": Color(0.75, 0.75, 0.75, 0.2),
 		"sky_top": Color(0.28, 0.55, 0.95), "sky_horizon": Color(0.82, 0.9, 0.97), "ground_horizon": Color(0.55, 0.72, 0.55),
 		"ambient": Color(0.68, 0.7, 0.75), "fog_color": Color(0.78, 0.86, 0.94), "fog_density": 0.0014,
 		"sun_color": Color(1.0, 0.97, 0.9), "sun_energy": 0.85, "sun_rotation": Vector3(-50, 30, 0),
@@ -242,6 +257,8 @@ func _themes() -> void:
 		"banner_color": Color(0.95, 0.75, 0.1),
 	})
 	_theme("industrial", "Ciudad industrial", {
+		"cloud": Color(0.55, 0.52, 0.5, 0.8),
+		"dust": Color(0.55, 0.5, 0.45, 0.4),
 		"sky_top": Color(0.45, 0.5, 0.58), "sky_horizon": Color(0.85, 0.7, 0.55), "ground_horizon": Color(0.5, 0.45, 0.4),
 		"ambient": Color(0.6, 0.58, 0.58), "fog_color": Color(0.66, 0.58, 0.5), "fog_density": 0.0026,
 		"sun_color": Color(1.0, 0.85, 0.7), "sun_energy": 0.95, "sun_rotation": Vector3(-38, 55, 0),
