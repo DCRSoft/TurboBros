@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_0708i"]
+
+[resource]
+script = ExtResource("1_0708i")
+id = &"21_garganta"
+display_name = "Garganta Musical"
+description = "Curvas con ritmo sobre un teclado gigante, saltos y columnas."
+theme = &"musical"
+control_points = PackedVector3Array(-124.8, 0, 252.7, -65.5, 2.0336833, 289.6, -6.1, 3.7157242, 353.7, 65.1, 4.7552824, 377.7, 126.8, 4.9726095, 340.9, 162.4, 4.3301272, 257.5, 150.6, 2.9389262, 164.6, 110.2, 1.0395584, 113.3, 100.7, -1.0395584, 55.6, 126.8, -2.9389262, 1.1, 171.9, -4.3301272, -47, 189.7, -4.9726095, -127.1, 181.4, -4.7552824, -223.2, 148.2, -3.7157242, -280.9, 106.6, -2.0336833, -322.6, 50.8, -5.6654985e-15, -329, -3.8, 2.0336833, -308.2, -53.6, 3.7157242, -303.4, -82.1, 4.7552824, -260.1, -59.6, 4.9726095, -216.8, -0.2, 4.3301272, -212, 31.9, 2.9389262, -168.8, 5.7, 1.0395584, -114.3, -59.6, -1.0395584, -72.6, -139.1, -2.9389262, -27.7, -219.8, -4.3301272, 33.2, -264.9, -4.9726095, 108.5, -260.2, -4.7552824, 183.8, -217.4, -3.7157242, 236.7, -172.3, -2.0336833, 244.7)
+features = Array[Dictionary]([{
+"f": 0.32,
+"hazard": "void",
+"len": 55.0,
+"type": "bridge"
+}, {
+"f": 0.6,
+"kind": "conveyor",
+"len": 60.0,
+"push": 9.0,
+"type": "zone"
+}, {
+"f": 0.1686,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.5429,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8557,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0529,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.3729,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6443,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9086,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.0871,
+"kind": "pillar",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.28,
+"kind": "cart",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4171,
+"kind": "pillar",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5671,
+"kind": "pillar",
+"lat": -0.55,
+"period": 3.0,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.7686,
+"kind": "cart",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.9306,
+"kind": "pillar",
+"lat": -0.55,
+"period": 3.0,
+"phase": 0.85,
+"type": "obstacle"
+}])

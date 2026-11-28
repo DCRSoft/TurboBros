@@ -68,7 +68,7 @@ var _by_kart := {}
 
 func setup(c: Circuit, karts: Array[Kart], total_laps: int) -> void:
 	circuit = c
-	laps = total_laps
+	laps = 1 if c.open else total_laps   # de A a B se corre una sola vez
 	net_client = NetSession.online and not NetSession.is_host()
 	racers.clear()
 	_by_kart.clear()
@@ -132,6 +132,11 @@ func _apply_launch(r: Racer) -> void:
 		var f := r.launch_factor
 		var eff := EffectLibrary.get_effect(&"launch_boost")
 		r.kart.fx.add(eff, lerpf(LAUNCH_BOOST_MIN, LAUNCH_BOOST_MAX, f), lerpf(1.1, eff.speed_mult, f))
+
+
+## Distancia total de la carrera: las vueltas, o de A a B en los recorridos abiertos.
+func race_distance() -> float:
+	return circuit.course_length() if circuit.open else laps * circuit.length
 
 
 func get_racer(kart: Kart) -> Racer:
@@ -314,7 +319,7 @@ func _update_progress(r: Racer, delta: float) -> void:
 		r.wrong_t = 0.0
 	r.wrong_way = r.wrong_t > 1.0
 
-	if r.progress >= laps * circuit.length and not net_client:
+	if r.progress >= race_distance() and not net_client:
 		_finish(r)
 
 

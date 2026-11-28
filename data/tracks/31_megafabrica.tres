@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_2j6g5"]
+
+[resource]
+script = ExtResource("1_2j6g5")
+id = &"31_megafabrica"
+display_name = "Megafábrica Automotriz"
+description = "Cintas transportadoras, láseres, engranajes y vagonetas."
+theme = &"fabrica"
+control_points = PackedVector3Array(-253.1, 0, -56.5, -248.6, 0.8975984, 33.3, -222, 1.6042464, 103.1, -142.2, 1.9696155, 119.1, -83.1, 1.915979, 179, -100.8, 1.4547473, 254.8, -174.7, 0.6840403, 282.7, -186.5, -0.23218583, 350.6, -136.3, -1.099018, 386.5, -23.9, -1.7320508, 394.5, 123.9, -1.9966164, 382.5, 200.8, -1.8364322, 322.6, 245.1, -1.2855753, 222.9, 271.7, -0.46123174, 119.1, 268.8, 0.46123174, 3.3, 221.5, 1.2855753, -56.5, 162.3, 1.8364322, -100.5, 156.4, 1.9966164, -192.3, 224.4, 1.7320508, -240.2, 224.4, 1.099018, -316, 153.5, 0.23218583, -347.9, 64.8, -0.6840403, -316, -21, -1.4547473, -324, -83.1, -1.915979, -379.9, -171.8, -1.9696155, -359.9, -222, -1.6042464, -292, -248.6, -0.8975984, -172.3)
+features = Array[Dictionary]([{
+"f": 0.4,
+"hazard": "",
+"len": 85.0,
+"type": "tunnel"
+}, {
+"f": 0.08,
+"kind": "conveyor",
+"len": 80.0,
+"push": 10.0,
+"type": "zone"
+}, {
+"f": 0.27,
+"kind": "conveyor",
+"len": 60.0,
+"push": -5.0,
+"type": "zone"
+}, {
+"f": 0.56,
+"kind": "conveyor",
+"len": 80.0,
+"push": 11.0,
+"type": "zone"
+}, {
+"f": 0.8,
+"kind": "conveyor",
+"len": 60.0,
+"push": -5.0,
+"type": "zone"
+}, {
+"f": 0.1825,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.904,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0504,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.3253,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6459,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.94,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 3.2,
+"f": 0.1116,
+"kind": "laser",
+"lat": 0.55,
+"period": 3.8,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.2045,
+"kind": "cart",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 4.0,
+"f": 0.3049,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.6,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.431,
+"kind": "vent",
+"lat": -0.3,
+"period": 3.6,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 3.2,
+"f": 0.497,
+"kind": "laser",
+"lat": 0.55,
+"period": 3.8,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.6074,
+"kind": "cart",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 4.0,
+"f": 0.7383,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.6,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8151,
+"kind": "vent",
+"lat": -0.3,
+"period": 3.6,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 3.2,
+"f": 0.955,
+"kind": "laser",
+"lat": 0.55,
+"period": 3.8,
+"phase": 0.96,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.52821,
+"fb": 0.67227,
+"pts": PackedVector3Array(271, 0, 5.2, 277.3, 0, -18.2, 281, 0, -41.7, 282.4, 0, -65.2, 281.7, 0, -88.7, 279.1, 0, -112.2, 274.9, 0, -135.6, 269.2, 0, -159, 262.3, 0, -182.3, 254.4, 0, -205.5, 245.8, 0, -228.6, 236.5, 0, -251.6)
+}])

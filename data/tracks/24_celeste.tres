@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_u0luv"]
+
+[resource]
+script = ExtResource("1_u0luv")
+id = &"24_celeste"
+display_name = "Ruta Celeste"
+description = "Puentes sobre las nubes con ráfagas de viento que te empujan."
+theme = &"celeste"
+control_points = PackedVector3Array(-230.6, 2.33651, 76.7, -233.2, 4.7098465, 185, -207.7, 5.91803, 274.4, -141.5, 5.662172, 319, -74, 4.005568, 325.9, -4, 1.3580401, 322.5, 123.3, -1.6254487, 308.7, 199.7, -4.206823, 264, 214.9, -5.7474856, 188.4, 176.8, -5.8662972, 130, 100.4, -4.533865, 116.2, 41.8, -2.0798154, 71.6, 34.2, 0.88875294, -17.8, 62.2, 3.6374557, -100.3, 125.8, 5.4863005, -138.1, 202.2, 5.9779077, -169, 232.8, 4.9906607, -244.7, 202.2, 2.7687905, -304.8, 100.4, -0.13804111, -330.6, -4, -3.0107234, -337.5, -103.3, -5.1385927, -330.6, -172.1, -5.995243, -289.3, -202.6, -5.36875, -206.9, -217.9, -3.4141004, -103.7, -225.5, -0.6148477, -9.2)
+features = Array[Dictionary]([{
+"f": 0.2,
+"hazard": "void",
+"len": 60.0,
+"type": "bridge"
+}, {
+"f": 0.7,
+"hazard": "void",
+"len": 60.0,
+"type": "bridge"
+}, {
+"f": 0.14,
+"kind": "wind",
+"len": 100.0,
+"push": 10.0,
+"type": "zone"
+}, {
+"f": 0.4,
+"kind": "wind",
+"len": 90.0,
+"push": -11.0,
+"type": "zone"
+}, {
+"f": 0.62,
+"kind": "wind",
+"len": 80.0,
+"push": 11.0,
+"type": "zone"
+}, {
+"f": 0.84,
+"kind": "lowgrav",
+"len": 80.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.2282,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.9045,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.06,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.3738,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6644,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9427,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1173,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.2555,
+"kind": "floatie",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.3999,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5334,
+"kind": "barrel",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.7372,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.7585,
+"kind": "floatie",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.955,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.34379,
+"fb": 0.51978,
+"pts": PackedVector3Array(201, 0, 151, 199.8, 0, 127.6, 193.5, 0, 105.4, 183, 0, 84, 169.4, 0, 63.4, 153.8, 0, 43.3, 137.1, 0, 23.6, 120.5, 0, 3.9, 105, 0, -15.9, 91.6, 0, -35.9, 81.3, 0, -56.5, 75.3, 0, -77.8, 74.6, 0, -100)
+}])

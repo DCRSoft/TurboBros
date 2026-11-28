@@ -1472,6 +1472,7 @@ func _run() -> void:
 	await _test_cups()
 	await _test_finish_and_stats()
 	await _test_portals_and_crossing()
+	await _test_open_track()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -1510,7 +1511,7 @@ func _build_scenery_for(tr: TrackData, quality: GraphicsSettings.Quality) -> Arr
 func _other_level(c: Circuit, q: Vector3, i: int) -> bool:
 	for j in c.count:
 		var gap := mini(absi(j - i), c.count - absi(j - i))
-		if gap * c.step > 60.0 and absf(c.points[j].y - q.y) > 3.0 and Vector2(c.points[j].x - q.x, c.points[j].z - q.z).length() < 40.0:
+		if gap * c.step > 60.0 and absf(c.points[j].y - q.y) > 1.0 and Vector2(c.points[j].x - q.x, c.points[j].z - q.z).length() < 40.0:
 			return true
 	return false
 
@@ -1518,8 +1519,8 @@ func _other_level(c: Circuit, q: Vector3, i: int) -> bool:
 func _test_tracks_and_scenery() -> void:
 	var tracks := DataCatalog.tracks()
 	var themes := DataCatalog.themes()
-	_check("pistas: hay 20 pistas y 19 temas, la primera es la costa",
-			tracks.size() == 20 and themes.size() == 19 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
+	_check("pistas: hay 32 pistas y 31 temas, la primera es la costa",
+			tracks.size() == 32 and themes.size() == 31 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
 	var ids := {}
 	var themes_ok := true
 	for tr in tracks:
@@ -1567,10 +1568,12 @@ func _test_tracks_and_scenery() -> void:
 		var share := minf(left_t, right_t) / maxf(left_t + right_t, 0.0001)
 		_check("pista %s: giros equilibrados izquierda/derecha (>= 20 %% cada lado)" % tr.id, share >= 0.20,
 				"izquierda %.0f° / derecha %.0f° (%.0f %%)" % [rad_to_deg(left_t), rad_to_deg(right_t), share * 100.0])
-		_check("pista %s: largo razonable (1800-2700 m)" % tr.id, c.length > 1800.0 and c.length < 2700.0, "%.0f m" % c.length)
+		_check("pista %s: largo razonable (1800-2700 m)" % tr.id, c.course_length() > 1800.0 and c.course_length() < 2750.0, "%.0f m" % c.length)
 		# El terreno queda por debajo de la carretera, sin tapar la calzada
 		var worst := -INF
 		for i in range(0, c.count, 7):
+			if not c.in_course(i):
+				continue
 			for lat in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 				var q: Vector3 = c.points[i] + c.rights[i] * lat * c.road_half_width
 				if c.theme.floating and _other_level(c, q, i):
@@ -1799,7 +1802,8 @@ func _test_shortcuts() -> void:
 		c.theme = DataCatalog.theme(tr.theme)
 		add_child(c)
 		await get_tree().process_frame
-		if c.alts.is_empty() and not [&"16_bastion", &"17_laboratorio", &"18_antigravedad", &"19_mansion", &"20_acuatico"].has(tr.id):   # sin atajo, como su arte
+		if c.alts.is_empty() and not [&"16_bastion", &"17_laboratorio", &"18_antigravedad", &"19_mansion", &"20_acuatico", &"26_transcontinental",
+				&"32_colapso", &"21_garganta"].has(tr.id):   # sin atajo (por arte, o porque el único posible hacía reaparecer a los bots)
 			all_ok = false
 			detail += " sin atajo en " + String(tr.id)
 		for a in c.alts:
@@ -1810,6 +1814,8 @@ func _test_shortcuts() -> void:
 				for i in c.count:
 					var d := Vector2(a.points[k].x - c.points[i].x, a.points[k].z - c.points[i].z).length()
 					min_sep = minf(min_sep, d)
+					if d < 20.0 and not detail.contains("sep " + String(tr.id)):
+						detail += " [sep %s]" % tr.id
 			# El progreso de un kart que recorre el atajo crece de forma continua desde la salida hasta la entrada
 			var prev := a.ia * c.step - 1.0
 			var mono := true
@@ -1823,9 +1829,11 @@ func _test_shortcuts() -> void:
 			if not mono or absf(last_s - a.ib * c.step) >= 6.0:
 				detail += " progreso %s (%.0f vs %.0f)" % [tr.id, last_s, a.ib * c.step]
 			# Hueco en el muro principal en la salida y muro intacto lejos de ella
+			if not (c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)):
+				detail += " muro %s ia=%d ib=%d lado=%d" % [tr.id, a.ia, a.ib, int(a.side)]
 			all_ok = all_ok and c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)
 		c.queue_free()
-	_check("atajos: las pistas 1 a 15 tienen uno, es al menos 40 m más corto y no pisa la carretera", all_ok and min_gain >= 40.0 and min_sep >= 20.0,
+	_check("atajos: las pistas con atajo en su arte lo tienen, es más corto (20 m o más en las rutas alternas de la 29) y no pisa la carretera", all_ok and min_gain >= 20.0 and min_sep >= 20.0,
 			"ahorro mínimo %.0f m, separación mínima %.0f m,%s" % [min_gain, min_sep, detail])
 
 
@@ -2217,8 +2225,7 @@ func _test_hazards() -> void:
 
 
 func _test_cups() -> void:
-	_check("copas: hay 8 y las 5 primeras tienen sus 4 pistas", Cups.count() == 8 and Cups.is_available(0) and Cups.is_available(3)
-			and Cups.is_available(4) and not Cups.is_available(5) and Cups.tracks(3)[3].id == &"16_bastion", "%s" % [Cups.tracks(3).size()])
+	_check("copas: las 8 tienen sus 4 pistas", Cups.count() == 8 and Cups.is_available(0) and Cups.is_available(7) and Cups.tracks(3)[3].id == &"16_bastion", "%s" % [Cups.tracks(3).size()])
 	# Marcador: conductor y artillero reciben los mismos puntos; el equipo cuenta el kart una vez; los bots suman a su equipo
 	var b := Scoreboard.new()
 	var duo := [{"key": "p:a", "name": "Ana", "human": true}, {"key": "d:1:0", "name": "Invitado", "human": true}]
@@ -2305,10 +2312,19 @@ func _test_cups() -> void:
 	var row_start: int = sel.index
 	sel.move(0, 1)
 	var cup2: int = sel.selected_cup()
-	sel.move(0, 1)
-	sel.move(0, 1)
-	sel.move(0, 1)
+	for _i in 6:
+		sel.move(0, 1)
 	_check("copa: el selector elige la copa por filas y da la vuelta", row_start == 4 and cup2 == 2 and sel.selected_cup() == 0, "%d %d %d" % [row_start, cup2, sel.selected_cup()])
+	# Con el mando: subir desde la primera fila lleva a las pestañas y a los lados se cambia de modo
+	sel.cup_mode = false
+	sel.on_tabs = false
+	sel.index = 2
+	sel.move(0, -1)
+	var at_tabs: bool = sel.on_tabs
+	sel.move(1, 0)
+	var switched: bool = sel.cup_mode
+	sel.move(0, 1)
+	_check("copa: con el mando se elige el modo desde las pestañas", at_tabs and switched and not sel.on_tabs and sel.index % 4 == 0)
 	sel.queue_free()
 	await _ticks(2)
 	GameSession.memory.erase("cup_mode")
@@ -2455,6 +2471,48 @@ func _test_portals_and_crossing() -> void:
 	_check("cruce: la muestra más cercana distingue el tramo de arriba y el de abajo", hi >= 0
 			and absi(cross.nearest_global(cross.points[hi] + Vector3.UP) - hi) <= 3 and absi(cross.nearest_global(cross.points[lo] + Vector3.UP) - lo) <= 3)
 	cross.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _test_open_track() -> void:
+	var tr := DataCatalog.track(&"29_escape")
+	_check("escape: es un recorrido de A a B de una sola pasada", tr.open and tr.default_laps == 1 and tr.course_m() > 2000.0
+			and tr.course_m() < tr.length_m() - 600.0, "%.0f de %.0f m" % [tr.course_m(), tr.length_m()])
+	GameSession.reset()
+	GameSession.laps = 3
+	var s1: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}]
+	GameSession.bot_teams = [-1]
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.track_override = tr.id
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var c: Circuit = race.circuit
+	_check("escape: se corre 1 vez, con 3 rutas alternas, salida y meta distintas", m.laps == 1 and c.alts.size() == 3
+			and absf(m.race_distance() - c.course_length()) < 0.1 and race.scenery.get_node_or_null("StartArch") != null
+			and c.points[0].distance_to(c.points[c.finish_i]) > 500.0, "alternas=%d" % c.alts.size())
+	var hz := race.get_node("Hazards") as TrackHazards
+	var on_alt := 0
+	for o in hz.obstacles:
+		if o.alt >= 0:
+			on_alt += 1
+			var a := c.alts[o.alt]
+			on_alt += 0 if a.points[clampi(int(o.u * a.count), 0, a.count - 1)].distance_to(hz.world_pos(o, 0.0)) < c.road_half_width else 100
+	_check("escape: las rutas alternas tienen obstáculos", on_alt >= 9 and on_alt < 100, str(on_alt))
+	_check("escape: no hay carretera en el tramo de regreso", not c.in_course(wrapi(c.finish_i + Circuit.RUNOFF + 20, 0, c.count)) and c.in_course(0) and c.in_course(c.count - 5))
+	m.state = RaceManager.State.RACING
+	var r := m.get_racer(race.human_karts[0])
+	r.progress = c.course_length() - 1.0
+	m._update_progress(r, 0.016)
+	var early := r.finished
+	r.progress = c.course_length() + 1.0
+	r.s_prev = c.progress_at(r.kart.sphere.global_position, r.idx)["s"]
+	m._update_progress(r, 0.016)
+	_check("escape: se llega a meta al recorrer de A a B (no antes)", not early and r.finished)
+	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
 

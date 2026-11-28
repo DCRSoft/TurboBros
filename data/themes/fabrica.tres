@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_lv6hm"]
+
+[resource]
+script = ExtResource("1_lv6hm")
+id = &"fabrica"
+display_name = "Megafábrica"
+dust = Color(0.45, 0.45, 0.5, 0.3)
+sky_top = Color(0.07, 0.08, 0.1, 1)
+sky_horizon = Color(0.24, 0.28, 0.34, 1)
+ground_horizon = Color(0.12, 0.13, 0.16, 1)
+ambient = Color(0.58, 0.6, 0.66, 1)
+fog_color = Color(0.16, 0.18, 0.22, 1)
+fog_density = 0.0034
+sun_color = Color(1, 0.9, 0.72, 1)
+sun_rotation = Vector3(-62, -10, 0)
+ground_low = Color(0.16, 0.18, 0.2, 1)
+ground_high = Color(0.24, 0.26, 0.3, 1)
+rock = Color(0.34, 0.36, 0.4, 1)
+accent = Color(1, 0.75, 0.1, 1)
+amplitude = 8.0
+feature_size = 90.0
+road_a = Color(0.19, 0.2, 0.23, 1)
+road_b = Color(0.24, 0.25, 0.29, 1)
+curb_a = Color(1, 0.76, 0.08, 1)
+curb_b = Color(0.1, 0.1, 0.12, 1)
+wall = Color(0.4, 0.43, 0.48, 1)
+mountain = Color(0.14, 0.15, 0.18, 1)
+mountain_cap = Color(0.3, 0.33, 0.4, 1)
+mountain_count = 30
+props = Array[Dictionary]([{
+"density": 3.2,
+"kind": "tank",
+"max": 2.0,
+"min": 0.9,
+"tint": Color(0.8, 0.82, 0.9, 1)
+}, {
+"density": 2.4,
+"kind": "chimney",
+"max": 1.5,
+"min": 0.8,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 0.6,
+"kind": "tower",
+"max": 1.2,
+"min": 0.8,
+"tint": Color(0.7, 0.72, 0.8, 1)
+}, {
+"density": 2.5,
+"kind": "lamp",
+"max": 1.5,
+"min": 1.0,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 1.5,
+"kind": "tires",
+"max": 1.4,
+"min": 0.8,
+"tint": Color(1, 1, 1, 1)
+}])
+banner_color = Color(1, 0.72, 0.08, 1)

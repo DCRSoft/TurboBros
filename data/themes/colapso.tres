@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_b2t0k"]
+
+[resource]
+script = ExtResource("1_b2t0k")
+id = &"colapso"
+display_name = "Colapso arcoíris"
+floating = true
+sky_top = Color(0.05, 0, 0.1, 1)
+sky_horizon = Color(0.34, 0.08, 0.42, 1)
+ground_horizon = Color(0.14, 0.03, 0.2, 1)
+ambient = Color(0.66, 0.58, 0.85, 1)
+fog_color = Color(0.2, 0.05, 0.28, 1)
+fog_density = 0.0009
+sun_color = Color(0.95, 0.8, 1, 1)
+sun_rotation = Vector3(-48, 40, 0)
+ground_low = Color(0.3, 0.2, 0.45, 1)
+ground_high = Color(0.45, 0.3, 0.6, 1)
+rock = Color(0.38, 0.26, 0.46, 1)
+accent = Color(1, 0.4, 0.8, 1)
+amplitude = 18.0
+feature_size = 100.0
+road_a = Color(0.25, 0.2, 0.35, 1)
+road_b = Color(0.3, 0.25, 0.4, 1)
+curb_a = Color(1, 0.95, 0.4, 1)
+curb_b = Color(1, 0.35, 0.8, 1)
+wall = Color(0.6, 0.4, 0.85, 1)
+mountain = Color(0.2, 0.1, 0.3, 1)
+mountain_cap = Color(0.7, 0.4, 0.9, 1)
+mountain_count = 0
+banner_color = Color(1, 0.4, 0.8, 1)

@@ -97,7 +97,12 @@ func _draw_position(at: Vector2, s: float, lap: int) -> void:
 	var p2 := at + Vector2(0, h + 8.0 * s)
 	var h2 := 58.0 * s
 	UiKit.draw_plate(self, Rect2(p2, Vector2(w, h2)), STEEL, 12.0 * s)
-	_text(p2 + Vector2(14.0 * s, 24.0 * s), "VUELTA %d/%d" % [lap, manager.laps], int(20.0 * s), Color(1.0, 0.85, 0.4))
+	var head := "VUELTA %d/%d" % [lap, manager.laps]
+	if manager.circuit.open:   # de A a B: porcentaje recorrido
+		var me := manager.get_racer(kart)
+		var frac := clampf(me.progress / manager.race_distance(), 0.0, 1.0) if me != null else 0.0
+		head = "RECORRIDO %d%%" % int(frac * 100.0)
+	_text(p2 + Vector2(14.0 * s, 24.0 * s), head, int(20.0 * s), Color(1.0, 0.85, 0.4))
 	var r := manager.get_racer(kart)
 	var done := r != null and r.finished and r.finish_time >= 0.0
 	_text(p2 + Vector2(14.0 * s, 48.0 * s), manager.format_time(shown_time()), int(19.0 * s), Color(1.0, 0.85, 0.3) if done else Color(0.85, 0.9, 1.0))

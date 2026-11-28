@@ -10,6 +10,10 @@ extends Resource
 @export var control_points := PackedVector3Array()
 @export var road_half_width := 8.0
 @export var default_laps := 3
+## Recorrido abierto de un punto A (índice 0) a un punto B (fracción finish_f de la curva): se corre una sola vez. El resto
+## de la curva (el "regreso") no se construye.
+@export var open := false
+@export_range(0.1, 1.0) var finish_f := 1.0
 ## Elementos del trazado: [{"type": "turbo"|"ramp"|"bridge"|"tunnel", "f": 0..1 (posición de inicio como fracción de la
 ## vuelta), "len": metros (puente/túnel/rampa), "lat": -1..1 (lado, solo turbo/rampa), "hazard": "water"|"lava"|"void" (puente)}]
 @export var features: Array[Dictionary] = []
@@ -23,7 +27,12 @@ var _dense := PackedVector3Array()
 var _cum := PackedFloat32Array()
 
 
-## Largo aproximado del circuito en metros (suma de la curva Catmull-Rom por los puntos de control).
+## Largo aproximado en metros (suma de la curva Catmull-Rom por los puntos de control); en recorridos abiertos, de A a B.
+func course_m() -> float:
+	return length_m() * (finish_f if open else 1.0)
+
+
+## Largo de la curva completa.
 func length_m() -> float:
 	if _length >= 0.0:
 		return _length

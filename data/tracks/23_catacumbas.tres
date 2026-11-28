@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_s1kd2"]
+
+[resource]
+script = ExtResource("1_s1kd2")
+id = &"23_catacumbas"
+display_name = "Catacumbas de Arena"
+description = "Pasadizos a oscuras, chorros ocultos y engranajes antiguos."
+theme = &"catacumbas"
+control_points = PackedVector3Array(-218.6, 0, 158.4, -210.3, 3.4227355, 270, -160.7, 4.990134, 351.8, -69.8, 3.8525662, 374.1, 23.9, 0.6266662, 336.9, 109.3, -2.9389262, 297.9, 172.7, -4.911436, 232.8, 156.2, -4.2216396, 158.4, 87.3, -1.2434494, 117.5, 68, 2.4087684, 46.8, 120.4, 4.7552824, -9, 216.8, 4.524135, -27.6, 288.4, 1.8406228, -83.4, 293.9, -1.8406228, -176.4, 227.8, -4.524135, -239.6, 120.4, -4.7552824, -265.7, 12.9, -2.4087684, -321.5, -83.5, 1.2434494, -358.7, -166.2, 4.2216396, -336.3, -207.5, 4.911436, -254.5, -177.2, 2.9389262, -176.4, -108.3, -0.6266662, -124.3, -113.9, -3.8525662, -46.2, -171.7, -4.990134, 5.9, -210.3, -3.4227355, 69.1)
+features = Array[Dictionary]([{
+"f": 0.24,
+"hazard": "",
+"len": 90.0,
+"type": "tunnel"
+}, {
+"f": 0.66,
+"hazard": "",
+"len": 80.0,
+"type": "tunnel"
+}, {
+"f": 0.46,
+"hazard": "void",
+"len": 55.0,
+"type": "bridge"
+}, {
+"f": 0.22,
+"kind": "dark",
+"len": 150.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.64,
+"kind": "dark",
+"len": 140.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.1617,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8814,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.06,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.4967,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9413,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1173,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.1954,
+"kind": "vent",
+"lat": -0.35,
+"period": 3.4,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.2735,
+"kind": "gear",
+"lat": 0.0,
+"period": 4.6,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.3103,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4159,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5158,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5463,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6349,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6934,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.96,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.7653,
+"kind": "gear",
+"lat": 0.0,
+"period": 4.6,
+"phase": 0.33,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8396,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.7,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.955,
+"kind": "vent",
+"lat": -0.35,
+"period": 3.4,
+"phase": 0.07,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.72099,
+"fb": 0.8618,
+"pts": PackedVector3Array(-121.3, 0, -354.5, -131.9, 0, -334.7, -135.7, 0, -313.3, -134.2, 0, -290.7, -129, 0, -267.2, -121.5, 0, -243, -113.4, 0, -218.5, -106.2, 0, -193.8, -101.4, 0, -169.3, -100.5, 0, -145.2, -105.1, 0, -121.8)
+}])

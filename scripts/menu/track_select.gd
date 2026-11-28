@@ -1,7 +1,8 @@
 extends Control
 ## Elección de pista tras elegir personajes: cuadrícula con el mapa de cada pista y su ficha (nombre, descripción,
 ## largo, tema y vueltas). Cualquier jugador mueve la selección; confirmar o Start arranca la carrera.
-## Dos modos (Y / C / Tab): carrera libre (una pista) o copa (se elige una fila: 4 pistas seguidas).
+## Dos modos: carrera libre (una pista) o copa (se elige una fila: 4 pistas seguidas). Se cambia con Y, X o Select del
+## mando (C / Tab en teclado), o subiendo desde la primera fila hasta las pestañas y moviendo a los lados.
 
 const RACE := "res://scenes/race/race.tscn"
 const SELECT := "res://scenes/menu/select.tscn"
@@ -13,6 +14,7 @@ var index := 0
 var laps := 3
 var difficulty := 2
 var cup_mode := false
+var on_tabs := false   ## el cursor está en las pestañas de modo
 var _tabs: Array[Label] = []
 var _input := MenuInput.new()
 var _title: Label
@@ -128,8 +130,13 @@ func _process(_delta: float) -> void:
 			"rb": set_laps(laps + 1)
 			"lt": cycle_difficulty(-1)
 			"rt": cycle_difficulty(1)
-			"confirm", "start": start_race()
-			"swap": toggle_mode()
+			"confirm":
+				if on_tabs:
+					on_tabs = false
+				else:
+					start_race()
+			"start": start_race()
+			"swap", "track", "select": toggle_mode()
 			"back": go_back()
 	_refresh()
 
@@ -147,6 +154,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Mueve la selección por la cuadrícula (se envuelve por los bordes).
 func move(dx: int, dy: int) -> void:
+	if on_tabs:   # en las pestañas: a los lados cambia de modo, abajo (o arriba) vuelve a las pistas
+		if dx != 0:
+			toggle_mode()
+		if dy != 0:
+			on_tabs = false
+		return
+	if dy < 0 and index / COLUMNS == 0:   # arriba desde la primera fila: pestañas de modo
+		on_tabs = true
+		return
 	if cup_mode:   # en copa se elige una fila entera
 		var cups := ceili(float(tracks.size()) / COLUMNS)
 		index = posmod(index / COLUMNS + dy + dx, cups) * COLUMNS
@@ -217,12 +233,15 @@ func _refresh() -> void:
 		var active := (i == 1) == cup_mode
 		_tabs[i].add_theme_stylebox_override("normal", UiKit.item_style(active))
 		_tabs[i].modulate = Color.WHITE if active else Color(0.7, 0.72, 0.8)
+		var label: String = ["CARRERA LIBRE", "COPA (4 pistas)"][i]
+		_tabs[i].text = "◀ %s ▶" % label if (active and on_tabs) else label
 	var t := tracks[index]
 	_big.texture = ArtLibrary.track(t.id)
 	_name.text = t.display_name
 	_desc.text = t.description
 	var theme := DataCatalog.theme(t.theme)
-	_facts.text = "Largo: %.1f km  ·  Vueltas: %d  ·  Ambiente: %s\nBots: %s" % [t.length_m() / 1000.0, laps, theme.display_name, BotProfile.level_name(difficulty)]
+	var laps_text := "Recorrido de A a B (una sola pasada)" if t.open else "Vueltas: %d" % laps
+	_facts.text = "Largo: %.1f km  ·  %s\nAmbiente: %s  ·  Bots: %s" % [t.course_m() / 1000.0, laps_text, theme.display_name, BotProfile.level_name(difficulty)]
 	if cup_mode:
 		var ci := selected_cup()
 		var names := PackedStringArray()
@@ -233,4 +252,4 @@ func _refresh() -> void:
 		_facts.text = ("%d vueltas por carrera  ·  Bots: %s\nGana quien sume más puntos en las 4 carreras" % [laps, BotProfile.level_name(difficulty)]) \
 				if Cups.is_available(ci) else "Próximamente: faltan pistas de esta copa"
 		_title.text = "Elige la copa"
-	_help.text = "Y / C: modo  ·  Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"
+	_help.text = "Modo: Y / X / Select / C, o sube a las pestañas  ·  Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"

@@ -60,7 +60,13 @@ func build(c: Circuit, t: ThemeData) -> void:
 	for i in circuit.count:
 		mean_y += circuit.points[i].y
 	mean_y /= maxf(circuit.count, 1)
-	_rp = circuit.points.duplicate()
+	if circuit.open:   # de A a B: solo cuenta la carretera que se construye
+		_rp = PackedVector3Array()
+		for i in circuit.count:
+			if circuit.in_course(i):
+				_rp.append(circuit.points[i])
+	else:
+		_rp = circuit.points.duplicate()
 	for a in circuit.alts:
 		_rp.append_array(a.points)
 	_index_road()
@@ -73,7 +79,11 @@ func build(c: Circuit, t: ThemeData) -> void:
 		_build_mountains()
 		_build_props()
 	_build_trackside()
-	_build_arch()
+	if circuit.open:
+		_build_arch(0, "SALIDA", "StartArch")
+		_build_arch(circuit.finish_i, "META", "FinishArch")
+	else:
+		_build_arch()
 	_build_clouds()
 	build_ms = Time.get_ticks_msec() - t0
 
@@ -459,7 +469,11 @@ func _build_mountains() -> void:
 
 func _build_floating() -> void:
 	var center := Vector3((_min.x + _max.x) * 0.5, mean_y, (_min.y + _max.y) * 0.5)
-	_build_stars(center)
+	if theme.stars:
+		_build_stars(center)
+	if theme.cloudscape:
+		_build_cloudscape(center)
+		return
 	if theme.skyline:
 		_build_skyline(center)
 		return
@@ -569,6 +583,42 @@ func _road_below(p: Vector3, radius: float) -> bool:
 		if q.y < p.y - 3.0 and Vector2(q.x - p.x, q.z - p.z).length() < radius:
 			return true
 	return false
+
+
+## Mar de nubes bajo la pista, nubes sueltas alrededor y dirigibles.
+func _build_cloudscape(center: Vector3) -> void:
+	var puffs := MeshBuilder.new()
+	var ships := MeshBuilder.new()
+	var wanted := int(150 * clampf(float(preset.get("prop_density", 1.0)), 0.45, 1.0))
+	var made := 0
+	for _try in wanted * 4:
+		if made >= wanted:
+			break
+		var pos := center + Vector3(_rng.randf_range(-480.0, 480.0), 0.0, _rng.randf_range(-480.0, 480.0))
+		pos.y = circuit.min_y - _rng.randf_range(18.0, 70.0)
+		var r := _rng.randf_range(9.0, 26.0)
+		var v := _rng.randf_range(0.9, 1.0)
+		for k in 3:
+			puffs.cylinder(pos + Vector3((k - 1) * r * 0.9, (k % 2) * r * 0.25, 0), r * (0.7 if k != 1 else 1.0), r * 0.55, r * 0.55, Color(v, v, minf(v + 0.04, 1.0)), 9)
+		prop_positions.append(Vector3(pos.x + 1000.0, pos.y, pos.z))   # lejos de la carretera (muy por debajo)
+		prop_instances += 1
+		made += 1
+	for k in 5:
+		var i := int((k + 0.4) / 5.0 * circuit.count) % circuit.count
+		var side := -1.0 if k % 2 == 0 else 1.0
+		var pos: Vector3 = circuit.points[i] + circuit.rights[i] * side * _rng.randf_range(55.0, 120.0) + Vector3.UP * _rng.randf_range(8.0, 30.0)
+		if road_distance(pos.x, pos.z) < circuit.road_half_width + 30.0:
+			continue
+		ships.push(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, PI * 0.5), pos))
+		ships.cylinder(Vector3(0, 0, 0), 5.0, 5.0, 14.0, Color(0.92, 0.9, 0.85), 10)
+		ships.cone(Vector3(0, 10.0, 0), 5.0, 6.0, Color(0.95, 0.75, 0.2), 10)
+		ships.pop()
+		ships.box(pos + Vector3(0, -7.0, 0), Vector3(7.0, 2.2, 3.0), Color(0.5, 0.32, 0.18))
+	for pair in [["CloudSea", puffs], ["Airships", ships]]:
+		var mi: MeshInstance3D = (pair[1] as MeshBuilder).build_instance()
+		mi.name = pair[0]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 
 ## Rascacielos que suben desde el vacío alrededor de la autopista, con franjas de ventanas encendidas.
@@ -687,7 +737,7 @@ func _build_trackside() -> void:
 	var hw := circuit.road_half_width
 	var k := 0
 	var s := 18.0
-	while s < circuit.length - 10.0:
+	while s < circuit.course_length() - 10.0:
 		var kind: String = theme.trackside[k % theme.trackside.size()]
 		var side := -1.0 if k % 2 == 0 else 1.0
 		var t := circuit.tangent_at(s)
@@ -711,9 +761,9 @@ func _build_trackside() -> void:
 		_add_multimesh("Trackside_%s" % kind, kind, xfs, cls, float(preset.get("prop_distance", 300.0)) + 80.0)
 
 
-func _build_arch() -> void:
+func _build_arch(at := 0, text := "META", node_name := "FinishArch") -> void:
 	var hw := circuit.road_half_width
-	var t := circuit.tangent_at(0.0)
+	var t := circuit.tangent_at(at * circuit.step)
 	var flat := Vector3(t.x, 0.0, t.z).normalized()
 	var b := MeshBuilder.new()
 	var post := Color(0.85, 0.85, 0.9)
@@ -730,12 +780,12 @@ func _build_arch() -> void:
 			var x := -hw - 2.2 + cw * (i + 0.5)
 			b.box(Vector3(x, top + 0.2 + (row - 0.5) * 0.6, 0.0), Vector3(cw, 0.6, 0.76), c)
 	var mi := b.build_instance()
-	mi.name = "FinishArch"
-	var ground := circuit.points[0]
+	mi.name = node_name
+	var ground := circuit.points[at]
 	mi.transform = Transform3D(Basis.looking_at(flat, Vector3.UP), Vector3(ground.x, ground.y, ground.z))
 	add_child(mi)
 	var label := Label3D.new()
-	label.text = "META"
+	label.text = text
 	label.font_size = 96
 	label.pixel_size = 0.02
 	label.outline_size = 16

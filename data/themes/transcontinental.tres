@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_f2hjd"]
+
+[resource]
+script = ExtResource("1_f2hjd")
+id = &"transcontinental"
+display_name = "Costa urbana"
+cloud = Color(1, 1, 1, 0.7)
+sky_top = Color(0.24, 0.55, 0.92, 1)
+sky_horizon = Color(0.82, 0.93, 0.98, 1)
+ground_horizon = Color(0.4, 0.66, 0.76, 1)
+ambient = Color(0.66, 0.72, 0.74, 1)
+fog_color = Color(0.76, 0.88, 0.94, 1)
+fog_density = 0.0012
+sun_color = Color(1, 0.95, 0.84, 1)
+sun_rotation = Vector3(-48, -35, 0)
+ground_low = Color(0.1, 0.45, 0.68, 1)
+ground_high = Color(0.3, 0.62, 0.34, 1)
+rock = Color(0.62, 0.6, 0.56, 1)
+accent = Color(0.95, 0.9, 0.72, 1)
+amplitude = 12.0
+feature_size = 150.0
+road_a = Color(0.2, 0.21, 0.24, 1)
+road_b = Color(0.25, 0.26, 0.3, 1)
+curb_a = Color(0.95, 0.75, 0.1, 1)
+curb_b = Color(0.92, 0.94, 0.96, 1)
+wall = Color(0.7, 0.73, 0.76, 1)
+mountain = Color(0.32, 0.55, 0.5, 1)
+mountain_cap = Color(0.8, 0.86, 0.9, 1)
+mountain_count = 14
+props = Array[Dictionary]([{
+"density": 1.4,
+"kind": "tower",
+"max": 2.0,
+"min": 0.9,
+"tint": Color(0.85, 0.9, 1, 1)
+}, {
+"density": 9.0,
+"kind": "palm",
+"max": 1.5,
+"min": 0.9,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 12.0,
+"kind": "bush",
+"max": 1.4,
+"min": 0.8,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 0.1,
+"kind": "lighthouse",
+"max": 1.4,
+"min": 1.0,
+"tint": Color(1, 1, 1, 1)
+}])
+banner_color = Color(0.15, 0.6, 0.3, 1)

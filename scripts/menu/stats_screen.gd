@@ -4,7 +4,7 @@ extends Control
 ## B / Esc volver.
 
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
-const TRACKS_PER_PAGE := 16
+const TRACKS_PER_PAGE := 16   ## dos columnas de 8
 
 var index := 0
 var page := 0

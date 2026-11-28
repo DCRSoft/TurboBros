@@ -49,7 +49,7 @@ func _run() -> void:
 				taken += bc.shortcuts_taken
 		var slowest := INF   # los karts lentos (tanque + personaje pesado) pueden quedarse fuera del plazo de gracia: basta con que avancen
 		for r in m.racers:
-			slowest = minf(slowest, r.progress / m.circuit.length)
+			slowest = minf(slowest, r.progress / (m.circuit.course_length() if m.circuit.open else m.circuit.length))
 		var ok := m.state == RaceManager.State.FINISHED and fin >= 1 and slowest > 0.85 and resp <= 2
 		failures += 0 if ok else 1
 		print("%s %s: %.0f m, paisaje %d ms, trozos=%d tris=%d props=%d | 1 vuelta: ganador %.1f s, llegaron %d/4, reapariciones %d, atajos tomados %d" % [

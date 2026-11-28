@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_ap2qx"]
+
+[resource]
+script = ExtResource("1_ap2qx")
+id = &"25_mecanico"
+display_name = "Castillo Mecánico"
+description = "Engranajes móviles, láseres, cintas y puentes sobre lava."
+theme = &"mecanico"
+control_points = PackedVector3Array(-336.1, 0, 7.1, -291.7, 4.3301272, -129.9, -212.3, 4.3301272, -244.2, -101.3, 6.123032e-16, -307, 25.6, -4.3301272, -329.8, 112.9, -4.3301272, -278.4, 139.9, -1.2246064e-15, -169.9, 203.3, 4.3301272, -95.7, 282.7, 4.3301272, -44.3, 308, 1.8369095e-15, 87.1, 263.6, -4.3301272, 229.9, 168.4, -4.3301272, 278.4, 89.1, -2.4492127e-15, 201.3, 25.6, 4.3301272, 98.5, -53.7, 4.3301272, 115.7, -117.1, 3.0615159e-15, 201.3, -212.3, -4.3301272, 229.9, -294.8, -4.3301272, 149.9)
+features = Array[Dictionary]([{
+"f": 0.55,
+"hazard": "lava",
+"len": 55.0,
+"type": "bridge"
+}, {
+"f": 0.28,
+"hazard": "",
+"len": 75.0,
+"type": "tunnel"
+}, {
+"f": 0.7,
+"kind": "conveyor",
+"len": 60.0,
+"push": -7.0,
+"type": "zone"
+}, {
+"f": 0.1827,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.5272,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.9024,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.06,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.4895,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9484,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 4.4,
+"f": 0.0973,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.2,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.2075,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.2399,
+"kind": "laser",
+"lat": 0.5,
+"period": 3.6,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.3305,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.2,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4184,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.5712,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.2,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5896,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.6695,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.2,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.7657,
+"kind": "laser",
+"lat": 0.5,
+"period": 3.6,
+"phase": 0.96,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.841,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.33,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.955,
+"kind": "gear",
+"lat": 0.05,
+"period": 4.2,
+"phase": 0.7,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.63738,
+"fb": 0.80474,
+"pts": PackedVector3Array(148.9, 0, 272.2, 125.7, 0, 271.2, 103.7, 0, 264, 82.5, 0, 252.1, 62, 0, 236.9, 42, 0, 219.9, 22.1, 0, 202.5, 2.3, 0, 186.1, -17.7, 0, 172.3, -38.1, 0, 162.4, -59.2, 0, 157.9, -81.2, 0, 160.2)
+}])

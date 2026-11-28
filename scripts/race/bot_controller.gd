@@ -110,6 +110,13 @@ func _think(dt: float) -> void:
 	_revenge_t = maxf(_revenge_t - dt, 0.0)
 	if _revenge_t <= 0.0:
 		_revenge = null
+	if circuit.open and manager != null:
+		var me := manager.get_racer(kart)
+		if me != null and me.finished:   # pasada la meta se frena (la carretera se acaba)
+			_controls.throttle = 0.0
+			_controls.brake = 1.0 if kart.forward_speed > 1.0 else 0.0
+			_controls.steer = 0.0
+			return
 	_update_shortcut(pos)
 	_update_rubber(dt)
 

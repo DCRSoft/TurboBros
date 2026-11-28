@@ -14,9 +14,9 @@ const BASE_GRAVITY := 2.0
 const SOLID_BOUNCE := 0.45
 const SOLID_KEEP := 0.7      ## fracción de velocidad que queda tras chocar
 const RADIUS := {"rock": 1.5, "barrel": 1.0, "pillar": 1.15, "crystal": 1.2, "cart": 1.7, "gear": 0.9, "vent": 2.0, "laser": 0.5,
-		"ghost": 1.5, "floatie": 1.5}
-const DANGER: Array[String] = ["laser", "vent"]
-const MOVERS: Array[String] = ["cart", "ghost", "floatie"]   ## van y vienen de lado a lado
+		"ghost": 1.5, "floatie": 1.5, "wreck": 1.8, "animal": 1.6, "buggy": 1.8, "meteor": 2.2}
+const DANGER: Array[String] = ["laser", "vent", "meteor"]
+const MOVERS: Array[String] = ["cart", "ghost", "floatie", "animal", "buggy"]   ## van y vienen de lado a lado
 const PORTAL_R := 3.4
 
 class Obstacle:
@@ -28,6 +28,8 @@ class Obstacle:
 	var phase := 0.0      ## 0..1
 	var node: Node3D
 	var beam: Node3D      ## parte intermitente (láser / chorro)
+	var alt := -1         ## >= 0: está en la ruta alterna de ese índice, en la fracción u
+	var u := 0.5
 
 
 var circuit: Circuit
@@ -53,6 +55,10 @@ func setup(c: Circuit, m: RaceManager) -> void:
 		o.amp = float(d.get("amp", 0.0))
 		o.period = maxf(float(d.get("period", 3.0)), 0.5)
 		o.phase = float(d.get("phase", 0.0))
+		o.alt = int(d.get("alt", -1))
+		o.u = float(d.get("u", 0.5))
+		if o.alt >= c.alts.size():
+			continue
 		o.node = _build_obstacle(o)
 		add_child(o.node)
 		obstacles.append(o)
@@ -83,14 +89,33 @@ func is_active(o: Obstacle, t: float) -> bool:
 	return fposmod(t / o.period + o.phase, 1.0) < 0.45
 
 
+## Sentido de la marcha y derecha de la carretera donde está el obstáculo (principal o ruta alterna).
+func forward_of(o: Obstacle) -> Vector3:
+	if o.alt >= 0:
+		var a := circuit.alts[o.alt]
+		return a.tangents[clampi(int(o.u * a.count), 0, a.count - 1)]
+	return circuit.tangent_at(o.s)
+
+
+func right_of(o: Obstacle) -> Vector3:
+	if o.alt >= 0:
+		var a := circuit.alts[o.alt]
+		return a.rights[clampi(int(o.u * a.count), 0, a.count - 1)]
+	return circuit.right_at(o.s)
+
+
 func world_pos(o: Obstacle, t: float) -> Vector3:
-	return circuit.point_at(o.s) + circuit.right_at(o.s) * lateral_at(o, t)
+	var base := circuit.point_at(o.s)
+	if o.alt >= 0:
+		var a := circuit.alts[o.alt]
+		base = a.points[clampi(int(o.u * a.count), 0, a.count - 1)]
+	return base + right_of(o) * lateral_at(o, t)
 
 
 ## Extremos del brazo giratorio (gear) en el instante t.
 func arm_ends(o: Obstacle, t: float) -> Array[Vector3]:
 	var a := TAU * (t / o.period + o.phase)
-	var dir := circuit.right_at(o.s) * cos(a) + circuit.tangent_at(o.s) * sin(a)
+	var dir := right_of(o) * cos(a) + forward_of(o) * sin(a)
 	var c := world_pos(o, t)
 	return [c - dir * o.amp, c + dir * o.amp]
 
@@ -98,7 +123,7 @@ func arm_ends(o: Obstacle, t: float) -> Array[Vector3]:
 func _place_all(t: float) -> void:
 	for o in obstacles:
 		var p := world_pos(o, t)
-		var fwd := circuit.tangent_at(o.s)
+		var fwd := forward_of(o)
 		fwd.y = 0.0
 		o.node.global_transform = Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), p)
 		if o.kind == "gear":
@@ -148,11 +173,11 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 		if not is_active(o, _t) or _cd.has(key):
 			return
 		var hit := false
-		if o.kind == "vent":
-			hit = Vector2(p.x - base.x, p.z - base.z).length() < float(RADIUS["vent"])
+		if o.kind == "vent" or o.kind == "meteor":
+			hit = Vector2(p.x - base.x, p.z - base.z).length() < float(RADIUS[o.kind])
 		else:   # láser: barrera a lo ancho de semiancho amp
 			var rel := p - base
-			hit = absf(rel.dot(circuit.tangent_at(o.s))) < 1.1 and absf(rel.dot(circuit.right_at(o.s))) < o.amp + 0.4
+			hit = absf(rel.dot(forward_of(o))) < 1.1 and absf(rel.dot(right_of(o))) < o.amp + 0.4
 		if hit:
 			_cd[key] = 5.0   # no encadenar trompos en el mismo sitio
 			kart.take_hit(null, EffectLibrary.get_effect(&"spin"))
@@ -173,7 +198,7 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 	var dist := n.length()
 	if dist >= rad + KART_R:
 		return
-	n = n / dist if dist > 0.01 else -circuit.tangent_at(o.s)
+	n = n / dist if dist > 0.01 else -forward_of(o)
 	var v := kart.sphere.linear_velocity
 	var vn := v.dot(n)
 	var nv := v
@@ -183,7 +208,7 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 		_cd[key] = 0.45
 		nv = Vector3(nv.x * SOLID_KEEP, nv.y, nv.z * SOLID_KEEP)
 		kart.bump_t = Kart.BUMP_TIME
-		if o.kind == "cart" or o.kind == "gear" or o.kind == "floatie":
+		if MOVERS.has(o.kind) or o.kind == "gear":
 			nv += n * 5.0   # lo que se mueve además empuja
 	nv += n * (rad + KART_R - dist) * 4.0   # separar para que no se atraviese
 	kart.sphere.apply_central_impulse((nv - v) * kart.sphere.mass)
@@ -280,6 +305,8 @@ func upcoming(s: float, ahead: float, speed: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in obstacles.size():
 		var o := obstacles[i]
+		if o.alt >= 0:
+			continue
 		var along := fposmod(o.s - s, circuit.length)
 		if along < 2.0 or along > ahead:
 			continue
@@ -403,6 +430,43 @@ func _build_obstacle(o: Obstacle) -> Node3D:
 			for k in 4:
 				var a := TAU * k / 4.0
 				_part(n, _box(Vector3(0.55, 0.95, 0.55)), Color(1.0, 0.92, 0.3), Vector3(cos(a) * 1.15, 0.55, sin(a) * 1.15), Vector3(0, -a, 0))
+		"wreck":
+			var rust := Color(0.45, 0.24, 0.12)
+			_part(n, _box(Vector3(3.0, 0.9, 1.9)), rust, Vector3(0, 0.75, 0), Vector3(0.06, 0.5, 0.12))
+			_part(n, _box(Vector3(1.4, 0.8, 1.6)), rust.darkened(0.35), Vector3(-0.3, 1.5, 0), Vector3(0.1, 0.5, 0.2))
+			for w in [Vector3(1.0, 0.35, 1.0), Vector3(-1.1, 0.35, -0.9), Vector3(1.4, 0.2, -1.2)]:
+				_part(n, _cyl(0.42, 0.42, 0.3), dark, w, Vector3(PI * 0.5, 0.4, 0))
+			_part(n, _cyl(0.06, 0.06, 2.2, 5), Color(0.6, 0.6, 0.62), Vector3(0.9, 1.9, -0.3), Vector3(0, 0, -0.5))
+		"buggy":
+			var paint := Color(0.55, 0.12, 0.08)
+			_part(n, _box(Vector3(2.7, 0.8, 1.7)), paint, Vector3(0, 0.95, 0))
+			_part(n, _box(Vector3(1.0, 0.7, 1.4)), dark, Vector3(-0.2, 1.65, 0))
+			for k in 4:
+				_part(n, _cyl(0.0, 0.22, 0.8, 5), Color(0.7, 0.7, 0.72), Vector3(-1.0 + k * 0.65, 1.7, 0.9), Vector3(0.7, 0, 0))
+			for x in [-1.0, 1.0]:
+				for z in [-0.95, 0.95]:
+					_part(n, _cyl(0.55, 0.55, 0.38), dark, Vector3(x, 0.55, z), Vector3(PI * 0.5, 0, 0))
+		"animal":
+			var hide := Color(0.42, 0.4, 0.38)
+			_part(n, _box(Vector3(2.4, 1.3, 1.3)), hide, Vector3(0, 1.35, 0))
+			_part(n, _box(Vector3(0.9, 0.9, 1.0)), hide.darkened(0.1), Vector3(1.55, 1.35, 0))
+			_part(n, _cyl(0.0, 0.18, 0.75, 6), Color(0.95, 0.92, 0.8), Vector3(2.05, 1.85, 0), Vector3(0, 0, -0.7))
+			for x in [-0.85, 0.85]:
+				for z in [-0.42, 0.42]:
+					_part(n, _box(Vector3(0.36, 0.75, 0.36)), hide.darkened(0.25), Vector3(x, 0.37, z))
+		"meteor":
+			_part(n, _cyl(2.3, 2.5, 0.1, 14), Color(0.2, 0.05, 0.05), Vector3(0, 0.06, 0), Vector3.ZERO, true, 0.65)
+			_part(n, _cyl(1.5, 1.5, 0.12, 14), Color(1.0, 0.35, 0.1), Vector3(0, 0.08, 0), Vector3.ZERO, true, 0.7)
+			var fall := Node3D.new()
+			n.add_child(fall)
+			var stone := SphereMesh.new()
+			stone.radius = 1.4
+			stone.height = 2.5
+			stone.radial_segments = 7
+			stone.rings = 3
+			_part(fall, stone, Color(0.35, 0.18, 0.14), Vector3(0, 1.5, 0), Vector3(0.4, 0.2, 0.1))
+			_part(fall, _cyl(0.2, 1.3, 5.0, 8), Color(1.0, 0.6, 0.15), Vector3(0, 4.6, 0), Vector3.ZERO, true, 0.5)
+			o.beam = fall
 		"vent":
 			_part(n, _cyl(2.2, 2.4, 0.18, 14), dark, Vector3(0, 0.09, 0))
 			_part(n, _cyl(1.6, 1.6, 0.2, 14), yellow.darkened(0.2), Vector3(0, 0.11, 0))

@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_3f8i2"]
+
+[resource]
+script = ExtResource("1_3f8i2")
+id = &"22_alpino"
+display_name = "Descenso Alpino"
+description = "Hielo resbaladizo, rocas y animales en un descenso veloz."
+theme = &"alpino"
+control_points = PackedVector3Array(177.6, 13.048547, 345.1, 193.5, 13.787518, 265.5, 164, 13.996642, 189, 96, 13.667883, 155.4, 32.5, 12.813875, 138.5, 9.8, 11.467437, 85, 41.6, 9.680311, 11.5, 111.9, 7.5211773, -37.4, 157.2, 5.0730085, -101.7, 141.3, 2.4298868, -167.5, 75.6, -0.30661404, -196.6, -1.5, -3.031332, -193.5, -58.2, -5.6395574, -228.7, -42.3, -8.031058, -274.6, 21.2, -10.11393, -297.6, 32.5, -11.808128, -346.6, -31, -13.048547, -380.2, -112.6, -13.787518, -361.9, -164.7, -13.996642, -300.6, -157.9, -13.667883, -228.7, -105.8, -12.813875, -175.2, -42.3, -11.467437, -129.3, -26.4, -9.680311, -52.7, -60.4, -7.5211773, 11.5, -126.2, -5.0730085, 60.5, -178.3, -2.4298868, 133.9, -178.3, 0.30661404, 225.8, -133, 3.031332, 299.2, -60.4, 5.6395574, 348.2, 9.8, 8.031058, 366.5, 73.3, 10.11393, 415.5, 141.3, 11.808128, 421.6)
+features = Array[Dictionary]([{
+"f": 0.62,
+"hazard": "",
+"len": 85.0,
+"type": "tunnel"
+}, {
+"f": 0.86,
+"hazard": "water",
+"len": 50.0,
+"type": "bridge"
+}, {
+"f": 0.12,
+"kind": "ice",
+"len": 90.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.34,
+"kind": "ice",
+"len": 80.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.5,
+"kind": "ice",
+"len": 70.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.76,
+"kind": "ice",
+"len": 70.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.1677,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8837,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0845,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.3244,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6584,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9192,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1224,
+"kind": "rock",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.202,
+"kind": "rock",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.3464,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4039,
+"kind": "rock",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4884,
+"kind": "rock",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6902,
+"kind": "rock",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.7381,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8262,
+"kind": "rock",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.9412,
+"kind": "rock",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.96,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.2142,
+"fb": 0.31334,
+"pts": PackedVector3Array(104.6, 0, -33.6, 108.6, 0, -58, 110.2, 0, -82.8, 108.9, 0, -107.6, 104.6, 0, -131.6, 96.8, 0, -154.3, 85.5, 0, -175.1, 70.2, 0, -193.4)
+}])

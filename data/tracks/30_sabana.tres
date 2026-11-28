@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_im6pe"]
+
+[resource]
+script = ExtResource("1_im6pe")
+id = &"30_sabana"
+display_name = "Sabana Salvaje"
+description = "Tierra suelta, saltos y manadas que cruzan."
+theme = &"sabana"
+control_points = PackedVector3Array(-247.6, 0, 79.3, -221.2, 4.9497476, 0.8, -155.1, 7, -52.7, -155.1, 4.9497476, -138.4, -115.4, 8.5722445e-16, -209.8, -36.1, -4.9497476, -252.6, 40.5, -7, -290.1, 82.8, -4.9497476, -356.1, 162.2, -1.7144489e-15, -366.8, 207.1, 4.9497476, -302.6, 167.4, 7, -227.6, 85.5, 4.9497476, -174.1, 67, 2.5716733e-15, -102.7, 135.7, -4.9497476, -67, 201.8, -7, -9.9, 201.8, -4.9497476, 93.6, 148.9, -3.4288978e-15, 165, 45.8, 4.9497476, 186.4, -7.1, 7, 254.2, 14.1, 4.9497476, 343.5, -25.6, 1.672062e-14, 407.7, -128.7, -4.9497476, 418.4, -210.6, -7, 361.3, -258.2, -4.9497476, 240)
+features = Array[Dictionary]([{
+"f": 0.5,
+"hazard": "water",
+"len": 50.0,
+"type": "bridge"
+}, {
+"f": 0.28,
+"kind": "toxic",
+"len": 40.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.1787,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.3973,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.6387,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8907,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.056,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.5233,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9493,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.096,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.2007,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.234,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.28,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.418,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.454,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5453,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.578,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6607,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.96,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.7227,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.33,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8013,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.7,
+"type": "obstacle"
+}, {
+"amp": 5.0,
+"f": 0.9187,
+"kind": "animal",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.07,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.955,
+"kind": "rock",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.44,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.69333,
+"fb": 0.83333,
+"pts": PackedVector3Array(-4, 0, 238.1, -23.5, 0, 251.6, -39.5, 0, 269.1, -52.8, 0, 289.4, -64.6, 0, 311.4, -75.7, 0, 333.9, -87.2, 0, 355.9, -100, 0, 376, -115.2, 0, 393.3, -133.8, 0, 406.4)
+}])

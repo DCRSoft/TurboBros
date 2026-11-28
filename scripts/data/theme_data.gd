@@ -10,6 +10,8 @@ extends Resource
 ## y es un arcoíris.
 @export var floating := false
 @export var rainbow := true    ## pista flotante con carretera arcoíris (si no, asfalto normal con marcas)
+@export var stars := true      ## pista flotante: cielo estrellado
+@export var cloudscape := false ## pista flotante sobre un mar de nubes con dirigibles (en vez de rocas y planetas)
 @export var skyline := false   ## pista flotante entre rascacielos (en vez de rocas y planetas)
 ## Polvo / nieve que levantan las ruedas (alfa 0 = nada).
 @export var dust := Color(0.8, 0.8, 0.8, 0.0)

@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_psmyv"]
+
+[resource]
+script = ExtResource("1_psmyv")
+id = &"28_archipielago"
+display_name = "Archipiélago Volcánico"
+description = "De isla en isla entre puentes, vapor y calles concurridas."
+theme = &"archipielago"
+control_points = PackedVector3Array(-220.6, 4.3041368, 229.7, -233.6, 5.911793, 123.8, -194.4, 2.6455934, 35.6, -116, -2.8017118, -20.9, -40.1, -5.9392033, -88, -79.4, -4.18024, -176.2, -113.4, 1.0250361, -264.5, -50.6, 5.3852425, -321, 40.9, 5.305696, -329.8, 119.4, 0.8519774, -285.7, 135.1, -4.3041368, -197.4, 74.9, -5.911793, -123.3, 51.4, -2.6455934, -49.2, 108.9, 2.8017118, -3.3, 195.2, 5.9392033, 32, 226.6, 4.18024, 141.5, 187.4, -1.0250361, 261.5, 82.8, -5.3852425, 335.6, -34.9, -5.305696, 363.9, -139.5, -0.8519774, 335.6)
+features = Array[Dictionary]([{
+"f": 0.18,
+"hazard": "water",
+"len": 65.0,
+"type": "bridge"
+}, {
+"f": 0.48,
+"hazard": "lava",
+"len": 60.0,
+"type": "bridge"
+}, {
+"f": 0.76,
+"hazard": "water",
+"len": 60.0,
+"type": "bridge"
+}, {
+"f": 0.6,
+"kind": "water",
+"len": 60.0,
+"push": -6.0,
+"type": "zone"
+}, {
+"f": 0.1596,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8551,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0512,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.5183,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9488,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1245,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.208,
+"kind": "vent",
+"lat": -0.35,
+"period": 3.4,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.2621,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.3572,
+"kind": "barrel",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4026,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.5403,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.0,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5813,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6735,
+"kind": "vent",
+"lat": -0.35,
+"period": 3.4,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 4.4,
+"f": 0.7306,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.0,
+"phase": 0.96,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8155,
+"kind": "barrel",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.33,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8946,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.7,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.27526,
+"fb": 0.45095,
+"pts": PackedVector3Array(-105.5, 0, -232.5, -95.7, 0, -251.1, -81, 0, -265.5, -62.1, 0, -275.8, -40, 0, -282.4, -15.5, 0, -285.5, 10.4, 0, -285.3, 36.9, 0, -281.9, 63, 0, -275.8, 87.9, 0, -267, 110.7, 0, -255.9, 130.4, 0, -242.6)
+}])

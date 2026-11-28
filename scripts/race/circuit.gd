@@ -20,6 +20,10 @@ var count := 0
 var step := 3.0
 var length := 0.0
 var min_y := 0.0
+var open := false          ## recorrido de A a B
+var finish_i := 0          ## muestra de la meta (recorrido abierto)
+const RUNOFF := 40         ## muestras de carretera después de la meta
+const LEADIN := 28         ## muestras de carretera antes de la salida (parrilla)
 var pads: Array[Dictionary] = []      ## zonas de turbo: {"pos": Vector3, "radius": float, "i": int}
 var ramps: Array[Dictionary] = []     ## rampas: {"i": int, "len": float, "lat": float}
 var bridges: Array[Dictionary] = []   ## puentes: {"i0": int, "i1": int, "hazard": String}
@@ -60,6 +64,8 @@ func _ready() -> void:
 	_curb_colors = [theme.curb_a, theme.curb_b]
 	_wall_color = theme.wall
 	_generate_path()
+	open = track.open
+	finish_i = clampi(int(track.finish_f * count), 10, count - 1) if open else count - 1
 	_generate_alts()
 	CircuitFeatures.collect(self)
 	_build_geometry()
@@ -67,6 +73,16 @@ func _ready() -> void:
 
 
 # --- API -------------------------------------------------------------------
+
+## ¿La muestra i tiene carretera? (en los recorridos abiertos solo de la parrilla hasta poco después de la meta)
+func in_course(i: int) -> bool:
+	return not open or i <= finish_i + RUNOFF or i >= count - LEADIN
+
+
+## Distancia de carrera por vuelta: la curva entera, o de A a B.
+func course_length() -> float:
+	return finish_i * step if open else length
+
 
 ## Peligro bajo el puente en la muestra i ("water", "lava", "void") o "" si la carretera no está en un puente.
 func bridge_hazard_at(i: int) -> String:
@@ -173,7 +189,7 @@ func item_box_positions() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var rows := 6
 	for r in rows:
-		var s := (r + 0.5) * length / rows + 20.0
+		var s := (r + 0.5) * (course_length() - 40.0 if open else length) / rows + 20.0
 		for lat in [-0.45, 0.0, 0.45]:
 			out.append(point_at(s) + right_at(s) * lat * road_half_width)
 	return out
@@ -332,7 +348,7 @@ func _build_markings(verts: PackedVector3Array, norms: PackedVector3Array, cols:
 	var hw := road_half_width
 	var edge := hw - 1.7
 	for i in count:
-		if bridge_hazard_at(i) != "":
+		if bridge_hazard_at(i) != "" or not in_course(i):
 			continue
 		var j := (i + 1) % count
 		# Bordes (continuos)
@@ -409,6 +425,8 @@ func _build_geometry() -> void:
 	var up := Vector3.UP
 	for i in count:
 		var j := (i + 1) % count
+		if not in_course(i) or not in_course(j):
+			continue
 		var li := points[i] - rights[i] * hw
 		var ri := points[i] + rights[i] * hw
 		var lj := points[j] - rights[j] * hw
@@ -432,15 +450,21 @@ func _build_geometry() -> void:
 			var inward: Vector3 = -rights[i] * side
 			_quad(verts, norms, cols, bi, bi + up * wall_height, bj + up * wall_height, bj, inward,
 					_wall_color, faces, true)
-	# Línea de meta a cuadros
-	var t0 := Vector3(tangents[0].x, 0.0, tangents[0].z).normalized()
+	# Línea de meta a cuadros (y la de llegada en los recorridos abiertos)
 	var cells := 10
 	var cw := hw * 2.0 / cells
-	for cx in cells:
-		for row in 2:
-			var base := points[0] - rights[0] * hw + rights[0] * cw * cx + t0 * (row - 1.0) + up * 0.05
-			var color := Color.WHITE if (cx + row) % 2 == 0 else Color.BLACK
-			_quad(verts, norms, cols, base, base + rights[0] * cw, base + rights[0] * cw + t0, base + t0, up, color)
+	for at in ([0, finish_i] if open else [0]):
+		var t0 := Vector3(tangents[at].x, 0.0, tangents[at].z).normalized()
+		for cx in cells:
+			for row in 2:
+				var base: Vector3 = points[at] - rights[at] * hw + rights[at] * cw * cx + t0 * (row - 1.0) + up * 0.05
+				var color := Color.WHITE if (cx + row) % 2 == 0 else Color.BLACK
+				_quad(verts, norms, cols, base, base + rights[at] * cw, base + rights[at] * cw + t0, base + t0, up, color)
+	if open:   # muros de cierre en los dos extremos
+		for at in [wrap_index(finish_i + RUNOFF), wrap_index(count - LEADIN)]:
+			var a: Vector3 = points[at] - rights[at] * (hw + 0.3)
+			var b: Vector3 = points[at] + rights[at] * (hw + 0.3)
+			_quad(verts, norms, cols, a, a + up * wall_height * 1.6, b + up * wall_height * 1.6, b, tangents[at], _wall_color, faces, true)
 
 	_build_markings(verts, norms, cols)
 	_build_alt_geometry(verts, norms, cols, faces)

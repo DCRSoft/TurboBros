@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_ydggv"]
+
+[resource]
+script = ExtResource("1_ydggv")
+id = &"26_transcontinental"
+display_name = "Autopista Transcontinental"
+description = "Rectas larguísimas, túneles de alta velocidad y tráfico."
+theme = &"transcontinental"
+control_points = PackedVector3Array(-334.1, 0, -134.4, -198.2, 1.6899601, -134.4, -78.7, 2.7926211, -74.6, 40.9, 2.9247837, -69.2, 155, 2.0405183, -139.8, 274.5, 0.4471268, -156.1, 399.5, -1.3016512, -123.5, 508.2, -2.598076, -85.5, 551.7, -2.9916115, 17.8, 486.5, -2.3454945, 117.7, 366.9, -0.88426554, 131.9, 252.8, 0.88426554, 72.1, 133.3, 2.3454945, 55.8, 19.1, 2.9916115, 121, -100.4, 2.598076, 175.3, -219.9, 1.3016512, 137.3, -323.2, -0.4471268, 83, -437.3, -2.0405183, 131.9, -535.1, -2.9247837, 55.8, -518.8, -2.7926211, -58.3, -442.7, -1.6899601, -123.5)
+road_half_width = 9.5
+features = Array[Dictionary]([{
+"f": 0.1,
+"hazard": "",
+"len": 100.0,
+"type": "tunnel"
+}, {
+"f": 0.58,
+"hazard": "",
+"len": 100.0,
+"type": "tunnel"
+}, {
+"f": 0.36,
+"hazard": "water",
+"len": 65.0,
+"type": "bridge"
+}, {
+"f": 0.12,
+"kind": "conveyor",
+"len": 90.0,
+"push": 12.0,
+"type": "zone"
+}, {
+"f": 0.6,
+"kind": "conveyor",
+"len": 90.0,
+"push": 12.0,
+"type": "zone"
+}, {
+"f": 0.1776,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.9031,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0784,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.2364,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.4118,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6055,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.7486,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9274,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1247,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 5.2,
+"f": 0.2008,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.2837,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 5.2,
+"f": 0.3206,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4361,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 5.2,
+"f": 0.5098,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6321,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 5.2,
+"f": 0.6714,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.7706,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.96,
+"type": "obstacle"
+}, {
+"amp": 5.2,
+"f": 0.8478,
+"kind": "buggy",
+"lat": 0.0,
+"period": 4.2,
+"phase": 0.33,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.9494,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.7,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.78085,
+"fb": 0.88466,
+"pts": PackedVector3Array(-340.6, 0, 84, -364.4, 0, 76.6, -389.1, 0, 72.1, -414.1, 0, 69.2, -439, 0, 66.8, -463.3, 0, 63.7, -486.5, 0, 58.7, -508.1, 0, 50.8, -527.6, 0, 38.6)
+}])

@@ -132,4 +132,4 @@ func refresh() -> void:
 	_big.texture = ArtLibrary.track(t.id)
 	_name.text = t.display_name
 	_desc.text = t.description
-	_facts.text = "Largo: %.1f km  ·  Ambiente: %s" % [t.length_m() / 1000.0, DataCatalog.theme(t.theme).display_name]
+	_facts.text = "Largo: %.1f km  ·  Ambiente: %s" % [t.course_m() / 1000.0, DataCatalog.theme(t.theme).display_name]

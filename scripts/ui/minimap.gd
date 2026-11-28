@@ -29,15 +29,21 @@ func _build(c: Circuit) -> void:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for i in c.count:
+		if not c.in_course(i):
+			continue
 		lo = Vector2(minf(lo.x, c.points[i].x), minf(lo.y, c.points[i].z))
 		hi = Vector2(maxf(hi.x, c.points[i].x), maxf(hi.y, c.points[i].z))
 	var span := maxf(hi.x - lo.x, hi.y - lo.y)
 	_scale = 0.88 / maxf(span, 1.0)
 	_min = lo - Vector2(span - (hi.x - lo.x), span - (hi.y - lo.y)) * 0.5 - Vector2(span, span) * 0.06
 	_line = PackedVector2Array()
-	for i in range(0, c.count, 2):
-		_line.append(_norm(Vector3(c.points[i].x, 0.0, c.points[i].z)))
-	_line.append(_line[0])
+	if c.open:   # de A a B: solo el recorrido, y la meta es el punto B
+		for i in range(0, c.finish_i + 1, 2):
+			_line.append(_norm(Vector3(c.points[i].x, 0.0, c.points[i].z)))
+	else:
+		for i in range(0, c.count, 2):
+			_line.append(_norm(Vector3(c.points[i].x, 0.0, c.points[i].z)))
+		_line.append(_line[0])
 	_alts.clear()
 	for a in c.alts:
 		var line := PackedVector2Array()
@@ -45,8 +51,9 @@ func _build(c: Circuit) -> void:
 			line.append(_norm(a.points[k]))
 		line.append(_norm(a.points[a.count - 1]))
 		_alts.append(line)
-	var f := _norm(c.points[0])
-	var side := Vector2(c.rights[0].x, c.rights[0].z) * c.road_half_width * _scale * 1.6
+	var fi := c.finish_i if c.open else 0
+	var f := _norm(c.points[fi])
+	var side := Vector2(c.rights[fi].x, c.rights[fi].z) * c.road_half_width * _scale * 1.6
 	_flag = PackedVector2Array([f - side, f + side])
 
 

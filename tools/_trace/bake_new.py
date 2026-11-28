@@ -257,7 +257,7 @@ def min_radius(p):
     return best
 
 
-def shortcut(res, total, hw, feats, relax=False, avoid=()):
+def shortcut(res, total, hw, feats, relax=False, avoid=(), min_save=0):
     """Camino que sale de la carretera, ahorra 45-130 m y vuelve; sin zonas, rampas, puentes ni túneles en ese tramo ni
     obstáculos cerca de las bocas."""
     cnt = len(res)
@@ -298,7 +298,7 @@ def shortcut(res, total, hw, feats, relax=False, avoid=()):
                 path = hermite(A, B, ta, tb, m, n)
                 L = plen(path)
                 saving = arc * step - L
-                if not ((42 if relax else 45) <= saving <= (150 if relax else 130)) or L < 80 or min_radius(path) < (17 if relax else 18):
+                if not ((min_save or (42 if relax else 45)) <= saving <= (150 if relax else 130)) or L < 80 or min_radius(path) < (17 if relax else 18):
                     continue
                 mind = 1e9
                 for k, q in enumerate(path):
@@ -358,4 +358,5 @@ def main():
     open(path, 'w', encoding='utf-8').write(src)
 
 
-main()
+if __name__ == "__main__":
+    main()

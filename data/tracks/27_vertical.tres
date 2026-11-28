@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_oprdg"]
+
+[resource]
+script = ExtResource("1_oprdg")
+id = &"27_vertical"
+display_name = "Metrópolis Vertical"
+description = "Subidas empinadas y saltos entre rascacielos."
+theme = &"vertical"
+control_points = PackedVector3Array(-270.2, 0, 87.8, -193.2, 4.635255, 15, -153.1, 8.816779, -89, -174.7, 12.135255, -193, -137.7, 14.265848, -284.5, -39.1, 15, -321.9, 53.3, 14.265848, -400.9, 148.8, 12.135255, -405.1, 188.9, 8.816779, -313.6, 114.9, 4.635255, -230.4, 50.2, 1.8369095e-15, -126.4, 93.3, -4.635255, -39.1, 191.9, -8.816779, 48.2, 256.6, -12.135255, 181.3, 238.1, -14.265848, 326.9, 151.9, -15, 418.4, 44.1, -14.265848, 430.9, -79.2, -12.135255, 376.8, -193.2, -8.816779, 306.1, -291.8, -4.635255, 212.5)
+features = Array[Dictionary]([{
+"f": 0.44,
+"hazard": "",
+"len": 75.0,
+"type": "tunnel"
+}, {
+"f": 0.24,
+"kind": "lowgrav",
+"len": 90.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.68,
+"kind": "lowgrav",
+"len": 90.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.1487,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.5225,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.8975,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.06,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.375,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.6412,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.927,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 0.0,
+"f": 0.1138,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.2025,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.6,
+"phase": 0.37,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.2863,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.74,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.4163,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.6,
+"phase": 0.11,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5445,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.48,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.5863,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.6,
+"phase": 0.85,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.7113,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.22,
+"type": "obstacle"
+}, {
+"amp": 3.4,
+"f": 0.8225,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.6,
+"phase": 0.59,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.955,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.96,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.2975,
+"fb": 0.40625,
+"pts": PackedVector3Array(112.1, 0, -412, 125.5, 0, -394.8, 131.6, 0, -374.6, 132.1, 0, -352.2, 128.7, 0, -328.1, 123.4, 0, -303, 117.7, 0, -277.4, 113.6, 0, -252)
+}])

@@ -227,7 +227,7 @@ Las pistas pueden traer obstáculos fijos (rocas, barriles, columnas, cristales:
 
 ## Copas y marcadores
 
-Tras elegir personajes, en la pantalla de pista se alterna con Y / C / Tab entre **carrera libre** y **copa**. Hay 5 copas jugables (Chispa, Pistón, Nitro, Titán y Vórtice), de 4 pistas seguidas, con los mismos bots y equipos y puntos 15, 12, 10, 8, 6, 4, 3, 2. Tras cada carrera se ve la clasificación (personas y equipos) y al final el campeón. Con 2 o más personas, o jugando por equipos, además se lleva un marcador de la sesión que se borra al cerrar el juego. Los perfiles guardan copas ganadas, victorias por equipo y por pista, y personaje y kart usados. Las copas son solo para juego local.
+Tras elegir personajes, en la pantalla de pista se alterna con Y / X / Select (o subiendo a las pestañas), C o Tab entre **carrera libre** y **copa**. Hay 8 copas (Chispa, Pistón, Nitro, Titán, Vórtice, Trueno, Apocalipsis y Leyenda), de 4 pistas seguidas, con los mismos bots y equipos y puntos 15, 12, 10, 8, 6, 4, 3, 2. Tras cada carrera se ve la clasificación (personas y equipos) y al final el campeón. Con 2 o más personas, o jugando por equipos, además se lleva un marcador de la sesión que se borra al cerrar el juego. Los perfiles guardan copas ganadas, victorias por equipo y por pista, y personaje y kart usados. Las copas son solo para juego local.
 
 Pistas nuevas 15 y 16: Alcantarillas Tóxicas y Bastión Tenebroso.
 
@@ -236,4 +236,10 @@ Pistas nuevas 15 y 16: Alcantarillas Tóxicas y Bastión Tenebroso.
 Al acabar la cuarta carrera de una copa hay una premiación animada: podio 3D con los karts ganadores (o los equipos), trofeo, confeti y fuegos artificiales. En el menú principal, **Estadísticas** muestra por perfil las carreras, victorias, podios, puntos, victorias en equipo, copas ganadas, personaje y kart más usados y el mejor tiempo y victorias de cada pista. Al cruzar la meta, el cronómetro de tu vista se detiene en tu tiempo final.
 
 Pistas 17 a 20: Laboratorio Orbital (gravedad baja, portales y láseres), Autopista Antigravedad 8 (un ocho con un tramo sobre otro), Mansión Retorcida (oscuridad y fantasmas que ralentizan) y Parque Acuático (corrientes y flotadores).
+
+## Las 32 pistas
+
+21 a 32: Garganta Musical, Descenso Alpino, Catacumbas de Arena, Ruta Celeste, Castillo Mecánico, Autopista Transcontinental, Metrópolis Vertical, Archipiélago Volcánico, **Escape TurboBros**, Sabana Salvaje, Megafábrica Automotriz y Senda Arcoíris: El Colapso.
+
+**Escape TurboBros** (29) no es un circuito: se corre una sola vez de la ciudad A a la ciudad B por un yermo, con chatarra, vehículos que cruzan, meteoros y tres rutas alternas más cortas pero con obstáculos. El HUD muestra el porcentaje recorrido.
 
