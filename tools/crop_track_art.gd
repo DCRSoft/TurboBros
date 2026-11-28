@@ -12,6 +12,11 @@ const RECTS: Array[Rect2i] = [
 ]
 
 
+## [id, rectángulo en tracks_source2.jpg (2528x1696): título y mapa, sin los textos de longitud]
+var NEW_CARDS := [["11_cuarzo", Rect2i(4, 26, 486, 622)], ["12_engranajes", Rect2i(508, 26, 470, 622)],
+		["13_reactor", Rect2i(994, 26, 486, 622)], ["14_acueducto", Rect2i(1496, 26, 520, 622)]]
+
+
 func _init() -> void:
 	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/tracks_source.webp"))
 	if img == null:
@@ -23,4 +28,11 @@ func _init() -> void:
 		var c := img.get_region(RECTS[i])
 		var err := c.save_png(ProjectSettings.globalize_path("res://assets/art/tracks/%s.png" % IDS[i]))
 		print(IDS[i], " ", c.get_size(), " ", err)
+	# Pistas 11 en adelante: tarjetas de pistas2.jpg (copiada como tracks_source2.jpg)
+	var img2 := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/tracks_source2.jpg"))
+	if img2 != null:
+		for e in NEW_CARDS:
+			var c2 := img2.get_region(e[1])
+			c2.resize(c2.get_width() / 2, c2.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+			print(e[0], " ", c2.get_size(), " ", c2.save_png(ProjectSettings.globalize_path("res://assets/art/tracks/%s.png" % e[0])))
 	quit()

@@ -100,7 +100,7 @@ func attach_race(manager: RaceManager) -> void:
 	manager.countdown_beep.connect(func(_n: int) -> void: play(&"beep"))
 	manager.race_started.connect(func() -> void:
 		play(&"go")
-		play_music(StringName(manager.circuit.theme.id)))
+		play_music(MUSIC_ALIAS.get(manager.circuit.theme.id, manager.circuit.theme.id)))
 	manager.race_finished.connect(func(_r: Array) -> void: play_music(&"resultados", false))
 	manager.kart_bumped.connect(func(a: Kart, b: Kart, strength: float) -> void:
 		if _is_attached(a) or _is_attached(b):
@@ -120,6 +120,10 @@ func attach_race(manager: RaceManager) -> void:
 ## Volumen lineal que debe tener ahora la música.
 func _music_target() -> float:
 	return music_volume * MUSIC_GAIN * (0.35 if music_ducked else 1.0)
+
+
+## Temas sin bucle propio: usan el de un estilo parecido.
+const MUSIC_ALIAS := {&"mina": &"neon", &"templo": &"bosque", &"canon": &"desierto", &"acueducto": &"costa"}
 
 
 ## Pone la música "id" (assets/audio/music/<id>.wav u .ogg): baja la actual y entra la nueva con fundido.

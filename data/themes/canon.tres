@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_wnmyt"]
+
+[resource]
+script = ExtResource("1_wnmyt")
+id = &"canon"
+display_name = "Cañón"
+dust = Color(0.8, 0.5, 0.35, 0.55)
+cloud = Color(1, 0.9, 0.8, 0.35)
+sky_top = Color(0.35, 0.5, 0.82, 1)
+sky_horizon = Color(0.96, 0.72, 0.5, 1)
+ground_horizon = Color(0.65, 0.35, 0.22, 1)
+ambient = Color(0.7, 0.55, 0.48, 1)
+fog_color = Color(0.86, 0.55, 0.36, 1)
+fog_density = 0.0022
+sun_color = Color(1, 0.82, 0.62, 1)
+sun_energy = 1.15
+sun_rotation = Vector3(-38, 40, 0)
+ground_low = Color(0.55, 0.28, 0.17, 1)
+ground_high = Color(0.76, 0.45, 0.28, 1)
+rock = Color(0.66, 0.34, 0.2, 1)
+accent = Color(0.55, 1, 0.4, 1)
+amplitude = 38.0
+feature_size = 75.0
+road_a = Color(0.23, 0.22, 0.24, 1)
+road_b = Color(0.28, 0.27, 0.29, 1)
+curb_a = Color(0.85, 0.2, 0.12, 1)
+wall = Color(0.7, 0.38, 0.22, 1)
+mountain = Color(0.6, 0.3, 0.2, 1)
+mountain_cap = Color(0.85, 0.52, 0.34, 1)
+mountain_count = 26
+props = Array[Dictionary]([{
+"density": 18.0,
+"kind": "rock",
+"max": 3.6,
+"min": 1.0,
+"tint": Color(1, 0.75, 0.6, 1)
+}, {
+"density": 0.8,
+"kind": "tank",
+"max": 1.6,
+"min": 1.0,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 0.35,
+"kind": "chimney",
+"max": 1.5,
+"min": 1.0,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 2.0,
+"kind": "dead_tree",
+"max": 1.2,
+"min": 0.8,
+"tint": Color(1, 1, 1, 1)
+}, {
+"density": 2.0,
+"kind": "cactus",
+"max": 1.3,
+"min": 0.8,
+"tint": Color(1, 1, 1, 1)
+}])
+banner_color = Color(0.85, 0.25, 0.12, 1)

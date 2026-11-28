@@ -25,6 +25,7 @@ var terrain_chunks := 0
 var terrain_triangles := 0
 var prop_instances := 0
 var prop_counts := {}        ## tipo -> instancias
+var prop_positions := PackedVector3Array()   ## decorado alejado de la carretera (pruebas: sin render el MultiMesh no se puede leer)
 var mean_y := 0.0
 
 var _cell := 7.0
@@ -614,6 +615,8 @@ func _add_multimesh(node_name: String, kind: String, xfs: Array[Transform3D], cl
 	for i in xfs.size():
 		mm.set_instance_transform(i, xfs[i])
 		mm.set_instance_color(i, cls[i])
+		if not node_name.begins_with("Trackside_"):
+			prop_positions.append(xfs[i].origin)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm

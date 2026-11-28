@@ -24,6 +24,8 @@ var pads: Array[Dictionary] = []      ## zonas de turbo: {"pos": Vector3, "radiu
 var ramps: Array[Dictionary] = []     ## rampas: {"i": int, "len": float, "lat": float}
 var bridges: Array[Dictionary] = []   ## puentes: {"i0": int, "i1": int, "hazard": String}
 var tunnels: Array[Dictionary] = []   ## túneles: {"i0": int, "i1": int}
+var obstacle_defs: Array[Dictionary] = []   ## obstáculos (TrackHazards): {"kind", "f", "lat", "amp", "period", "phase"}
+var zone_defs: Array[Dictionary] = []       ## zonas especiales: {"kind", "i0", "i1", "push"}
 
 ## Atajo (ruta alterna): sale de la carretera principal en la muestra ia y vuelve a ella en ib.
 class Alt:

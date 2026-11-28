@@ -11,6 +11,7 @@ var _label: Label
 var _center: Label
 var _warn: Label
 var _ink: InkOverlay
+var _dark: TextureRect
 var _item_hud: ItemHud
 var _minimap: Minimap
 var _events: Label
@@ -29,6 +30,22 @@ func _ready() -> void:
 	_label.add_theme_constant_override("outline_size", 6)
 	add_child(_label)
 	# Manchas de tinta (se muestran cuando el kart tiene un efecto con tinta)
+	_dark = TextureRect.new()   # oscuridad de las zonas "dark": solo se ve alrededor del centro
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.0))
+	g.add_point(0.35, Color(0, 0, 0, 0.35))
+	g.set_color(g.get_point_count() - 1, Color(0.0, 0.0, 0.02, 0.97))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.55)
+	gt.fill_to = Vector2(1.0, 0.55)
+	_dark.texture = gt
+	_dark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.modulate.a = 0.0
+	add_child(_dark)
 	_ink = InkOverlay.new()
 	add_child(_ink)
 	move_child(_label, -1)
@@ -108,6 +125,7 @@ func _process(_delta: float) -> void:
 	_label.visible = debug_on
 	_item_hud.kart = kart   # el ítem y los efectos se dibujan en ItemHud (iconos), ya no como texto
 	_ink.active = kart.fx.mods.ink
+	_dark.modulate.a = move_toward(_dark.modulate.a, 1.0 if kart.zone_dark else 0.0, _delta * 2.5)
 	var warns := PackedStringArray()
 	if kart.fx.mods.steer_mult < 0.0:
 		warns.append("⇄ ¡CONTROLES INVERTIDOS!")

@@ -15,6 +15,7 @@ var manager: RaceManager
 var profile: BotProfile
 var skill := 0.95        ## fracción de la velocidad máxima que se atreve a usar (sale del perfil)
 var lane := 0.0          ## desplazamiento lateral base (m)
+var _seen_obstacles := {}   ## id de obstáculo -> si este bot lo esquiva
 var shortcut_chance := 0.6
 var shortcuts_taken := 0  ## veces que ha tomado un atajo (diagnóstico)
 var drifts_started := 0   ## derrapes que ha iniciado (diagnóstico)
@@ -428,6 +429,25 @@ func _dodge_lane(pos: Vector3) -> float:
 			var limit := circuit.road_half_width - 2.0
 			var side := lat_trap - width if lat_trap > 0.0 else lat_trap + width
 			best = clampf(side, -limit, limit)
+	# Obstáculos de la pista: cada bot los "ve" según su atención (los fáciles chocan más)
+	var hz := get_tree().get_first_node_in_group("track_hazards") as TrackHazards
+	if hz != null:
+		var spd := kart.sphere.linear_velocity.length()
+		for ob in hz.upcoming(circuit.raw_s(pos, _idx), 34.0, spd):
+			var oid: int = ob["id"]
+			if not _seen_obstacles.has(oid):
+				_seen_obstacles[oid] = _rng.randf() < clampf(0.35 + profile.aware * 0.65, 0.0, 1.0)
+			var along: float = ob["along"]
+			var olat: float = ob["lat"]
+			var owidth: float = ob["width"]
+			if not _seen_obstacles[oid] or along > best_along or absf(olat - _lane_eff) >= owidth:
+				continue
+			best_along = along
+			var lim := circuit.road_half_width - 2.0
+			var go := olat - owidth if olat > _lane_eff else olat + owidth
+			if absf(go) > lim:
+				go = olat + owidth if olat <= 0.0 else olat - owidth
+			best = clampf(go, -lim, lim)
 	return best
 
 

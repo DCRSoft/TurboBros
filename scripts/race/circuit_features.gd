@@ -22,6 +22,8 @@ static func collect(c: Circuit) -> void:
 	c.ramps.clear()
 	c.bridges.clear()
 	c.tunnels.clear()
+	c.obstacle_defs.clear()
+	c.zone_defs.clear()
 	for f in c.track.features:
 		var i0 := clampi(int(float(f["f"]) * c.count), 0, c.count - 1)
 		var span := int(float(f.get("len", 0.0)) / c.step)
@@ -35,6 +37,10 @@ static func collect(c: Circuit) -> void:
 				c.bridges.append({"i0": i0, "i1": mini(i0 + span, c.count - 1), "hazard": String(f.get("hazard", ""))})
 			"tunnel":
 				c.tunnels.append({"i0": i0, "i1": mini(i0 + span, c.count - 1)})
+			"obstacle":
+				c.obstacle_defs.append(f)
+			"zone":
+				c.zone_defs.append({"kind": String(f["kind"]), "i0": i0, "i1": mini(i0 + span, c.count - 1), "push": float(f.get("push", 0.0))})
 
 
 static func build(c: Circuit) -> void:

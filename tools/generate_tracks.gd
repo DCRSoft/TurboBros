@@ -63,6 +63,27 @@ const SHORTCUTS := {
 }
 
 
+# NUEVAS (generado) {
+const LAYOUT_CUARZO := [[178.5, 103.5], [178.5, 0.9], [177.4, -88.0], [170.4, -146.8], [143.0, -187.9], [99.4, -212.5], [56.9, -204.3], [28.5, -171.5], [1.2, -144.1], [-39.4, -130.4], [-90.0, -135.9], [-140.7, -159.2], [-178.2, -187.9], [-206.5, -178.3], [-210.6, -126.3], [-176.2, -108.5], [-130.6, -83.9], [-90.0, -42.9], [-44.4, -10.1], [6.2, 0.9], [56.9, -23.7], [95.4, -33.3], [119.7, -6.0], [107.5, 31.0], [61.9, 52.9], [-3.9, 58.3], [-74.8, 66.5], [-125.5, 89.8], [-153.9, 130.8], [-143.7, 181.4], [-100.2, 233.4], [-39.4, 288.1], [31.5, 323.7], [102.5, 326.4], [156.2, 288.1], [176.4, 206.0]]
+const LAYOUT_ENGRANAJES := [[-213.3, 119.6], [-212.0, 25.1], [-200.6, -78.0], [-173.9, -146.8], [-122.9, -182.8], [-59.3, -186.3], [-18.6, -210.3], [4.3, -261.9], [29.8, -304.8], [76.9, -322.0], [136.7, -301.4], [174.9, -237.8], [162.2, -169.1], [115.1, -134.7], [70.5, -100.4], [47.6, -38.5], [60.3, 30.2], [102.3, 81.8], [162.2, 123.0], [187.6, 196.9], [169.8, 277.7], [108.7, 339.5], [13.2, 373.9], [-75.9, 360.1], [-145.9, 313.7], [-190.4, 248.5], [-209.5, 184.9]]
+const LAYOUT_REACTOR := [[-201.1, 214.8], [-188.7, 152.6], [-147.6, 102.2], [-104.0, 50.1], [-84.1, -25.6], [-106.5, -104.6], [-151.3, -143.2], [-201.1, -173.5], [-224.8, -227.3], [-206.1, -286.1], [-153.8, -319.7], [-89.1, -324.8], [-39.3, -297.9], [0.6, -237.4], [39.2, -183.6], [97.7, -176.8], [159.9, -197.0], [222.2, -188.6], [272.0, -143.2], [289.4, -79.4], [263.3, -28.9], [204.8, -8.8], [157.4, 31.6], [145.0, 92.1], [169.9, 152.6], [172.4, 214.8], [141.3, 260.2], [82.7, 275.3], [20.5, 300.5], [-41.8, 340.9], [-114.0, 354.3], [-176.2, 327.4], [-208.6, 277.0]]
+const LAYOUT_ACUEDUCTO := [[-206.3, 63.7], [-206.3, -13.4], [-199.0, -73.6], [-161.7, -97.4], [-105.6, -93.2], [-64.1, -121.2], [-47.5, -185.7], [-29.9, -251.5], [11.6, -283.7], [79.1, -292.1], [141.3, -289.3], [176.6, -251.5], [180.8, -167.4], [182.8, -76.4], [205.7, -9.2], [229.5, 77.7], [224.3, 182.8], [184.9, 229.0], [125.8, 234.6], [81.1, 192.6], [70.8, 105.7], [47.9, 28.7], [-3.9, 4.9], [-55.8, 24.5], [-89.0, 77.7], [-92.1, 161.7], [-112.9, 224.8], [-159.6, 245.8], [-199.0, 210.8], [-209.4, 140.7]]
+
+const NEW_FEATURES := {
+	"11_cuarzo": [{"type": "tunnel", "f": 0.5314, "len": 333.0, "hazard": ""}, {"type": "zone", "f": 0.5114, "len": 417.0, "kind": "dark", "push": 0.0}, {"type": "turbo", "f": 0.0657, "lat": 0.0}, {"type": "turbo", "f": 0.5086, "lat": 0.0}, {"type": "turbo", "f": 0.9414, "lat": 0.0}, {"type": "ramp", "f": 0.7714, "lat": 0.0, "len": 9}, {"type": "obstacle", "f": 0.2086, "kind": "cart", "lat": 0.00, "amp": 5.0, "period": 3.6, "phase": 0.00}, {"type": "obstacle", "f": 0.4300, "kind": "cart", "lat": 0.00, "amp": 5.0, "period": 3.0, "phase": 0.40}, {"type": "obstacle", "f": 0.7686, "kind": "cart", "lat": 0.00, "amp": 4.6, "period": 4.2, "phase": 0.20}, {"type": "obstacle", "f": 0.0657, "kind": "crystal", "lat": 0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.2086, "kind": "crystal", "lat": -0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.2900, "kind": "crystal", "lat": 0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.3929, "kind": "crystal", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.6229, "kind": "crystal", "lat": 0.00, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.6371, "kind": "crystal", "lat": -0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.8186, "kind": "crystal", "lat": 0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}],
+	"12_engranajes": [{"type": "turbo", "f": 0.0615, "lat": 0.0}, {"type": "turbo", "f": 0.5708, "lat": 0.0}, {"type": "turbo", "f": 0.7754, "lat": 0.0}, {"type": "ramp", "f": 0.6000, "lat": 0.0, "len": 9}, {"type": "zone", "f": 0.2569, "len": 70.0, "kind": "conveyor", "push": -7.0}, {"type": "zone", "f": 0.7477, "len": 60.0, "kind": "conveyor", "push": 9.0}, {"type": "obstacle", "f": 0.1200, "kind": "gear", "lat": 0.00, "amp": 4.6, "period": 5.0, "phase": 0.00}, {"type": "obstacle", "f": 0.4492, "kind": "gear", "lat": 0.10, "amp": 4.4, "period": 4.0, "phase": 0.30}, {"type": "obstacle", "f": 0.6754, "kind": "gear", "lat": -0.10, "amp": 4.4, "period": 4.4, "phase": 0.60}, {"type": "obstacle", "f": 0.9200, "kind": "gear", "lat": 0.00, "amp": 4.2, "period": 3.6, "phase": 0.10}, {"type": "obstacle", "f": 0.2554, "kind": "laser", "lat": -0.50, "amp": 3.6, "period": 3.4, "phase": 0.00}, {"type": "obstacle", "f": 0.4508, "kind": "laser", "lat": 0.50, "amp": 3.6, "period": 3.0, "phase": 0.50}, {"type": "obstacle", "f": 0.3600, "kind": "pillar", "lat": 0.45, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.3631, "kind": "pillar", "lat": -0.45, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.7677, "kind": "pillar", "lat": 0.00, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.8769, "kind": "pillar", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}],
+	"13_reactor": [{"type": "ramp", "f": 0.1478, "lat": 0.0, "len": 10}, {"type": "ramp", "f": 0.8229, "lat": 0.0, "len": 10}, {"type": "ramp", "f": 0.4742, "lat": 0.0, "len": 9}, {"type": "turbo", "f": 0.0600, "lat": 0.0}, {"type": "turbo", "f": 0.4003, "lat": 0.0}, {"type": "turbo", "f": 0.7378, "lat": 0.0}, {"type": "zone", "f": 0.1528, "len": 70.0, "kind": "lowgrav", "push": 0.0}, {"type": "bridge", "f": 0.3877, "len": 55.0, "hazard": "void"}, {"type": "zone", "f": 0.6318, "len": 40.0, "kind": "toxic", "push": 0.0}, {"type": "obstacle", "f": 0.1967, "kind": "vent", "lat": -0.40, "amp": 0.0, "period": 3.2, "phase": 0.00}, {"type": "obstacle", "f": 0.1967, "kind": "vent", "lat": 0.40, "amp": 0.0, "period": 3.2, "phase": 0.50}, {"type": "obstacle", "f": 0.5370, "kind": "vent", "lat": 0.00, "amp": 0.0, "period": 3.2, "phase": 0.20}, {"type": "obstacle", "f": 0.5635, "kind": "vent", "lat": -0.45, "amp": 0.0, "period": 3.2, "phase": 0.70}, {"type": "obstacle", "f": 0.8884, "kind": "vent", "lat": 0.40, "amp": 0.0, "period": 3.2, "phase": 0.30}, {"type": "obstacle", "f": 0.0711, "kind": "barrel", "lat": 0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.3124, "kind": "barrel", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.3877, "kind": "barrel", "lat": 0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.6499, "kind": "barrel", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.6499, "kind": "barrel", "lat": 0.10, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.8229, "kind": "barrel", "lat": 0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}],
+	"14_acueducto": [{"type": "zone", "f": 0.1742, "len": 90.0, "kind": "water", "push": 10.0}, {"type": "zone", "f": 0.4568, "len": 80.0, "kind": "water", "push": -5.0}, {"type": "zone", "f": 0.6896, "len": 70.0, "kind": "water", "push": 11.0}, {"type": "tunnel", "f": 0.2679, "len": 85.0, "hazard": ""}, {"type": "tunnel", "f": 0.6559, "len": 75.0, "hazard": ""}, {"type": "bridge", "f": 0.3777, "len": 55.0, "hazard": "water"}, {"type": "bridge", "f": 0.8243, "len": 50.0, "hazard": "water"}, {"type": "turbo", "f": 0.0512, "lat": 0.0}, {"type": "turbo", "f": 0.5110, "lat": 0.0}, {"type": "turbo", "f": 0.9488, "lat": 0.0}, {"type": "ramp", "f": 0.4568, "lat": 0.0, "len": 9}, {"type": "obstacle", "f": 0.1757, "kind": "pillar", "lat": 0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.2665, "kind": "pillar", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.5037, "kind": "pillar", "lat": -0.55, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.5110, "kind": "pillar", "lat": 0.40, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.6867, "kind": "pillar", "lat": 0.00, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.8228, "kind": "pillar", "lat": -0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.9488, "kind": "pillar", "lat": 0.50, "amp": 0.0, "period": 3.0, "phase": 0.00}, {"type": "obstacle", "f": 0.3543, "kind": "cart", "lat": 0.00, "amp": 4.2, "period": 4.6, "phase": 0.00}, {"type": "obstacle", "f": 0.6559, "kind": "cart", "lat": 0.00, "amp": 4.2, "period": 4.2, "phase": 0.50}],
+}
+const NEW_SHORTCUTS := {
+	"11_cuarzo": [{"fa": 0.10286, "fb": 0.23571, "pts": [[174.4, -114.9], [157.7, -129.7], [137.9, -137.9], [115.5, -140.9], [91.2, -140.4], [65.7, -138.1], [39.7, -135.5], [13.9, -134.3], [-11.0, -136.1]]}],
+	"12_engranajes": [{"fa": 0.32000, "fb": 0.48154, "pts": [[96.3, -317.6], [106.5, -297.8], [109.8, -276.7], [107.6, -254.6], [101.5, -231.6], [93.0, -207.9], [83.7, -183.8], [75.0, -159.3], [68.7, -134.8], [66.1, -110.3]]}],
+	"13_reactor": [{"fa": 0.22455, "fb": 0.36681, "pts": [[-204.5, -180.6], [-199.9, -202.7], [-190.1, -223.3], [-175.9, -242.0], [-158.0, -258.6], [-137.3, -272.6], [-114.7, -283.7], [-90.9, -291.6], [-66.8, -296.0], [-43.1, -296.5]]}],
+	"14_acueducto": [{"fa": 0.52416, "fb": 0.63397, "pts": [[227.7, 151.7], [209.0, 167.5], [187.7, 181.1], [164.8, 191.6], [141.1, 198.1], [117.6, 199.7], [95.1, 195.4]]}],
+}
+# } NUEVAS
+
+
 func _points(layout: Array, amp: float, k: float, phase: float) -> PackedVector3Array:
 	var pts := PackedVector3Array()
 	var n := layout.size()
@@ -82,6 +103,8 @@ func _track(id: String, name: String, desc: String, theme: String, pts: PackedVe
 	t.road_half_width = half_width
 	t.default_laps = laps
 	var total := t.length_m()
+	for f in NEW_FEATURES.get(id, []):   # pistas nuevas: ya vienen por fracción de vuelta
+		t.features.append(f.duplicate())
 	for f in FEATURES.get(id, []):
 		var a: Array = f["a"]
 		var f0 := t.project_f(a[0], a[1])
@@ -99,7 +122,7 @@ func _track(id: String, name: String, desc: String, theme: String, pts: PackedVe
 			var is_bridge: bool = f["type"] == "bridge"   # puentes de unos 45-65 m y túneles de 70-100 m
 			var span := clampf((f1 - f0) * total, 45.0 if is_bridge else 70.0, 65.0 if is_bridge else 100.0)
 			t.features.append({"type": String(f["type"]), "f": f0, "len": span, "hazard": String(f["hazard"])})
-	for sc in SHORTCUTS.get(id, []):
+	for sc in SHORTCUTS.get(id, []) + NEW_SHORTCUTS.get(id, []):
 		var mid := PackedVector3Array()
 		for q in sc["pts"]:
 			mid.append(Vector3(q[0], 0.0, q[1]))
@@ -120,6 +143,10 @@ func _tracks() -> void:
 	_track("08_nieve", "Montaña Nevada", "Curvas de montaña entre pinos nevados y cristales de hielo.", "nieve", _points(LAYOUT_NIEVE, 9.0, 2.0, 0.0), 8.0)
 	_track("09_extremo", "Autódromo Extremo", "Un gran óvalo con un laberinto interior de curvas técnicas.", "circuito", _points(LAYOUT_EXTREMO, 3.5, 2.0, 1.0), 9.0)
 	_track("10_fantasia", "Gran Premio Fantasía", "Cristales y hongos gigantes bajo un cielo violeta.", "alien", _points(LAYOUT_FANTASIA, 6.0, 3.0, 0.0), 8.5)
+	_track("11_cuarzo", "Minas de Cuarzo", "Cavernas a oscuras, vagonetas que cruzan la vía y cristales afilados.", "mina", _points(LAYOUT_CUARZO, 4.0, 2.0, 0.0), 8.0)
+	_track("12_engranajes", "Templo de los Engranajes", "Engranajes que giran sobre la pista, láseres y cintas que tiran de ti.", "templo", _points(LAYOUT_ENGRANAJES, 2.0, 2.0, 0.6), 8.0)
+	_track("13_reactor", "Cañón del Reactor", "Saltos sobre el cañón, respiraderos de vapor y barriles.", "canon", _points(LAYOUT_REACTOR, 5.0, 2.0, 1.2), 8.0)
+	_track("14_acueducto", "Acueducto Titán", "Corrientes de agua que empujan, túneles de piedra y columnas en la vía.", "acueducto", _points(LAYOUT_ACUEDUCTO, 3.0, 3.0, 0.0), 8.0)
 
 
 # --- Temas ----------------------------------------------------------------------------------
@@ -143,6 +170,64 @@ func _p(kind: String, density: float, smin: float, smax: float, tint := Color.WH
 
 
 func _themes() -> void:
+	_theme("mina", "Mina", {
+		"dust": Color(0.45, 0.4, 0.6, 0.35),
+		"sky_top": Color(0.03, 0.02, 0.08), "sky_horizon": Color(0.14, 0.09, 0.26), "ground_horizon": Color(0.08, 0.05, 0.14),
+		"ambient": Color(0.46, 0.4, 0.66), "fog_color": Color(0.1, 0.06, 0.2), "fog_density": 0.0055,
+		"sun_color": Color(0.6, 0.7, 1.0), "sun_energy": 0.75, "sun_rotation": Vector3(-55, 20, 0),
+		"ground_low": Color(0.14, 0.1, 0.2), "ground_high": Color(0.24, 0.17, 0.32), "rock": Color(0.3, 0.22, 0.38),
+		"accent": Color(0.35, 0.85, 1.0), "amplitude": 34.0, "feature_size": 70.0, "snow_line": 0.0,
+		"road_a": Color(0.17, 0.16, 0.22), "road_b": Color(0.22, 0.2, 0.28), "curb_a": Color(0.7, 0.3, 0.95), "curb_b": Color(0.85, 0.9, 1.0),
+		"wall": Color(0.28, 0.2, 0.36),
+		"mountain": Color(0.12, 0.08, 0.2), "mountain_cap": Color(0.45, 0.3, 0.75), "mountain_count": 30,
+		"props": [_p("crystal", 14.0, 0.9, 2.6, Color(0.4, 0.85, 1.0)), _p("crystal", 8.0, 0.8, 2.2, Color(0.95, 0.45, 1.0)),
+				_p("rock", 16.0, 1.0, 3.2, Color(0.55, 0.45, 0.7))],
+		"banner_color": Color(0.6, 0.3, 0.95),
+	})
+	_theme("templo", "Templo", {
+		"cloud": Color(0.95, 1.0, 0.9, 0.5),
+		"dust": Color(0.55, 0.55, 0.35, 0.3),
+		"sky_top": Color(0.3, 0.52, 0.55), "sky_horizon": Color(0.78, 0.85, 0.62), "ground_horizon": Color(0.4, 0.52, 0.32),
+		"ambient": Color(0.6, 0.65, 0.5), "fog_color": Color(0.55, 0.68, 0.46), "fog_density": 0.0032,
+		"sun_color": Color(1.0, 0.9, 0.65), "sun_energy": 1.0, "sun_rotation": Vector3(-50, 55, 0),
+		"ground_low": Color(0.2, 0.38, 0.16), "ground_high": Color(0.34, 0.46, 0.2), "rock": Color(0.55, 0.52, 0.36),
+		"accent": Color(0.85, 0.65, 0.25), "amplitude": 20.0, "feature_size": 100.0, "snow_line": 0.0,
+		"road_a": Color(0.42, 0.4, 0.3), "road_b": Color(0.49, 0.46, 0.35), "curb_a": Color(0.82, 0.58, 0.18), "curb_b": Color(0.55, 0.52, 0.38),
+		"wall": Color(0.5, 0.47, 0.32),
+		"mountain": Color(0.25, 0.4, 0.3), "mountain_cap": Color(0.6, 0.7, 0.45), "mountain_count": 22,
+		"props": [_p("ruin_pillar", 6.0, 0.9, 2.0), _p("round_tree", 16.0, 1.0, 1.9, Color(0.75, 1.0, 0.6)), _p("palm", 8.0, 0.9, 1.5),
+				_p("bush", 24.0, 0.9, 1.8), _p("rock", 6.0, 0.8, 2.2, Color(0.9, 0.9, 0.7))],
+		"banner_color": Color(0.85, 0.6, 0.15),
+	})
+	_theme("canon", "Cañón", {
+		"cloud": Color(1.0, 0.9, 0.8, 0.35),
+		"dust": Color(0.8, 0.5, 0.35, 0.55),
+		"sky_top": Color(0.35, 0.5, 0.82), "sky_horizon": Color(0.96, 0.72, 0.5), "ground_horizon": Color(0.65, 0.35, 0.22),
+		"ambient": Color(0.7, 0.55, 0.48), "fog_color": Color(0.86, 0.55, 0.36), "fog_density": 0.0022,
+		"sun_color": Color(1.0, 0.82, 0.62), "sun_energy": 1.15, "sun_rotation": Vector3(-38, 40, 0),
+		"ground_low": Color(0.55, 0.28, 0.17), "ground_high": Color(0.76, 0.45, 0.28), "rock": Color(0.66, 0.34, 0.2),
+		"accent": Color(0.55, 1.0, 0.4), "amplitude": 38.0, "feature_size": 75.0, "snow_line": 0.0,
+		"road_a": Color(0.23, 0.22, 0.24), "road_b": Color(0.28, 0.27, 0.29), "curb_a": Color(0.85, 0.2, 0.12), "wall": Color(0.7, 0.38, 0.22),
+		"mountain": Color(0.6, 0.3, 0.2), "mountain_cap": Color(0.85, 0.52, 0.34), "mountain_count": 26,
+		"props": [_p("rock", 18.0, 1.0, 3.6, Color(1.0, 0.75, 0.6)), _p("tank", 0.8, 1.0, 1.6), _p("chimney", 0.35, 1.0, 1.5),
+				_p("dead_tree", 2.0, 0.8, 1.2), _p("cactus", 2.0, 0.8, 1.3)],
+		"banner_color": Color(0.85, 0.25, 0.12),
+	})
+	_theme("acueducto", "Acueducto", {
+		"cloud": Color(1.0, 1.0, 1.0, 0.7),
+		"dust": Color(0.7, 0.75, 0.7, 0.2),
+		"sky_top": Color(0.25, 0.58, 0.95), "sky_horizon": Color(0.75, 0.92, 0.95), "ground_horizon": Color(0.35, 0.65, 0.6),
+		"ambient": Color(0.65, 0.7, 0.68), "fog_color": Color(0.7, 0.86, 0.86), "fog_density": 0.0016,
+		"sun_color": Color(1.0, 0.95, 0.8), "sun_energy": 1.1, "sun_rotation": Vector3(-52, 25, 0),
+		"ground_low": Color(0.12, 0.42, 0.5), "ground_high": Color(0.26, 0.55, 0.28), "rock": Color(0.8, 0.68, 0.45),
+		"accent": Color(0.7, 0.92, 1.0), "amplitude": 14.0, "feature_size": 130.0, "snow_line": 0.0,
+		"road_a": Color(0.62, 0.52, 0.34), "road_b": Color(0.7, 0.59, 0.39), "curb_a": Color(0.1, 0.55, 0.75), "curb_b": Color(0.95, 0.85, 0.6),
+		"wall": Color(0.82, 0.68, 0.42),
+		"mountain": Color(0.22, 0.45, 0.35), "mountain_cap": Color(0.75, 0.65, 0.45), "mountain_count": 20,
+		"props": [_p("palm", 14.0, 1.0, 1.7), _p("ruin_pillar", 4.0, 1.0, 2.2, Color(1.0, 0.9, 0.65)), _p("bush", 18.0, 0.9, 1.6),
+				_p("round_tree", 7.0, 1.0, 1.6)],
+		"banner_color": Color(0.1, 0.6, 0.8),
+	})
 	_theme("bosque", "Bosque", {
 		"cloud": Color(1.0, 1.0, 1.0, 0.8),
 		"dust": Color(0.5, 0.45, 0.33, 0.3),

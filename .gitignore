@@ -35,3 +35,4 @@ Thumbs.db
 # Builds locales del juego y pruebas temporales
 /build/
 .tmp_updater_test/
+assets/art/tracks_source2.jpg*

@@ -220,3 +220,8 @@ La sala en línea usa ahora las mismas tarjetas con arte que el modo local: list
 ## Perfiles de jugador
 
 Cada jugador puede crear su alias: en el lobby, con el jugador ya unido, pulsa A / Espacio (o P en la sala en línea) para elegir, crear o borrar un perfil (Y / Supr borra). El alias se escribe con el teclado o con el mando (rejilla de letras). Se ve en la tarjeta del lobby, la tabla de posiciones, los resultados y la sala en línea, y cada perfil guarda sus carreras, victorias, puntos y mejor tiempo por pista en `user://profiles.json` (solo en esa PC).
+
+## Obstáculos y zonas especiales (pistas 11 en adelante)
+
+Las pistas pueden traer obstáculos fijos (rocas, barriles, columnas, cristales: frenan y rebotan), móviles (vagonetas y engranajes giratorios) y peligrosos (barreras láser y respiraderos intermitentes: hacen trompo). Estrella, fantasma y gigante los atraviesan y los bots los esquivan según su nivel. Hay zonas de agua y cintas (empujan), hielo, viento, tóxico, baja gravedad y oscuridad. Primera tanda: Minas de Cuarzo, Templo de los Engranajes, Cañón del Reactor y Acueducto Titán.
+

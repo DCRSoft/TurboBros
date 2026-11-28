@@ -1,0 +1,272 @@
+"""Pistas 11 en adelante: trazados en px de la hoja de tarjetas (pistas2.jpg ampliada, ver docstring de cada una) ->
+metros, con comprobación de separación y radio, y los elementos por fracción de vuelta. Escribe los bloques entre las marcas
+"# NUEVAS (generado)" de tools/generate_tracks.gd.
+    python tools/_trace/bake_new.py
+"""
+import json, math, os, re
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+YK = 1.35   # deshace la perspectiva de las tarjetas (el eje vertical está comprimido)
+
+# Cada pista: puntos (px) en orden de carrera; el primero es la meta.
+TRACKS = {
+    '11_cuarzo': dict(name='CUARZO', length=2100, hw=8.0, amp=(4.0, 2.0, 0.0), pts=[
+        (420, 405), (420, 330), (419, 265), (412, 222), (385, 192), (342, 174), (300, 180), (272, 204), (245, 224), (205, 234),
+        (155, 230), (105, 213), (68, 192), (40, 199), (36, 237), (70, 250), (115, 268), (155, 298), (200, 322), (250, 330),
+        (300, 312), (338, 305), (362, 325), (350, 352), (305, 368), (240, 372), (170, 378), (120, 395), (92, 425), (102, 462),
+        (145, 500), (205, 540), (275, 566), (345, 568), (398, 540), (418, 480)]),
+    '12_engranajes': dict(name='ENGRANAJES', length=1950, hw=8.0, amp=(2.0, 2.0, 0.6), pts=[
+        (567, 440), (568, 385), (577, 325), (598, 285), (638, 264), (688, 262), (720, 248), (738, 218), (758, 193), (795, 183),
+        (842, 195), (872, 232), (862, 272), (825, 292), (790, 312), (772, 348), (782, 388), (815, 418), (862, 442), (882, 485),
+        (868, 532), (820, 568), (745, 588), (675, 580), (620, 553), (585, 515), (570, 478)]),
+    '13_reactor': dict(name='REACTOR', length=2150, hw=8.0, amp=(5.0, 2.0, 1.2), pts=[
+        (1022, 495), (1032, 458), (1065, 428), (1100, 397), (1116, 352), (1098, 305), (1062, 282), (1022, 264), (1003, 232),
+        (1018, 197), (1060, 177), (1112, 174), (1152, 190), (1184, 226), (1215, 258), (1262, 262), (1312, 250), (1362, 255),
+        (1402, 282), (1416, 320), (1395, 350), (1348, 362), (1310, 386), (1300, 422), (1320, 458), (1322, 495), (1297, 522),
+        (1250, 531), (1200, 546), (1150, 570), (1092, 578), (1042, 562), (1016, 532)]),
+    '14_acueducto': dict(name='ACUEDUCTO', length=2050, hw=8.0, amp=(3.0, 3.0, 0.0), pts=[
+        (1515, 430), (1515, 375), (1522, 332), (1558, 315), (1612, 318), (1652, 298), (1668, 252), (1685, 205), (1725, 182),
+        (1790, 176), (1850, 178), (1884, 205), (1888, 265), (1890, 330), (1912, 378), (1935, 440), (1930, 515), (1892, 548),
+        (1835, 552), (1792, 522), (1782, 460), (1760, 405), (1710, 388), (1660, 402), (1628, 440), (1625, 500), (1605, 545),
+        (1560, 560), (1522, 535), (1512, 485)]),
+}
+
+
+def catmull(p0, p1, p2, p3, t):
+    t2, t3 = t * t, t * t * t
+    return tuple(0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                        + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1))
+
+
+def dense(P, sub=40):
+    n = len(P)
+    return [catmull(P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n], s / sub) for i in range(n) for s in range(sub)]
+
+
+def resample(d, step=3.0):
+    cum = [0.0]
+    for i in range(len(d)):
+        cum.append(cum[-1] + math.dist(d[i], d[(i + 1) % len(d)]))
+    total = cum[-1]
+    cnt = round(total / step)
+    out, seg = [], 0
+    for k in range(cnt):
+        t = k * total / cnt
+        while cum[seg + 1] < t:
+            seg += 1
+        f = (t - cum[seg]) / max(cum[seg + 1] - cum[seg], 1e-9)
+        a, b = d[seg % len(d)], d[(seg + 1) % len(d)]
+        out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
+    return out, total
+
+
+def check(res, total, hw):
+    n = len(res)
+    step = total / n
+    gap = 1e9
+    for i in range(0, n, 2):
+        for j in range(i + 2, n, 2):
+            arc = min(j - i, n - (j - i)) * step
+            if arc > 70:
+                gap = min(gap, math.dist(res[i], res[j]))
+    turn = []
+    for i in range(n):
+        a = math.atan2(res[i][1] - res[i - 1][1], res[i][0] - res[i - 1][0])
+        b = math.atan2(res[(i + 1) % n][1] - res[i][1], res[(i + 1) % n][0] - res[i][0])
+        turn.append((b - a + math.pi) % (2 * math.pi) - math.pi)
+    rad = min(5 * step / max(abs(sum(turn[(i + k) % n] for k in range(5))), 1e-6) for i in range(n))
+    return gap, rad, turn
+
+
+def calm(turn, f, win=0.012, search=0.05):
+    """Fracción cercana a f con la menor curvatura (para poner rampas y obstáculos en tramos rectos)."""
+    n = len(turn)
+    best, bf = 1e9, f
+    for k in range(-int(search * n), int(search * n) + 1):
+        i = (int(f * n) + k) % n
+        c = sum(abs(turn[(i + j) % n]) for j in range(-int(win * n), int(win * n) + 1)) + abs(k) * 0.002
+        if c < best and 0.05 < i / n < 0.95:
+            best, bf = c, i / n
+    return round(bf, 4)
+
+
+def near_f(res, p):
+    return min(range(len(res)), key=lambda i: math.dist(res[i], p)) / len(res)
+
+
+def ob(kind, f, lat, amp=0.0, period=3.0, phase=0.0):
+    return '{"type": "obstacle", "f": %.4f, "kind": "%s", "lat": %.2f, "amp": %.1f, "period": %.1f, "phase": %.2f}' % (f, kind, lat, amp, period, phase)
+
+
+def zone(kind, f, length, push=0.0):
+    return '{"type": "zone", "f": %.4f, "len": %.1f, "kind": "%s", "push": %.1f}' % (f, length, kind, push)
+
+
+def turbo(f, lat=0.0):
+    return '{"type": "turbo", "f": %.4f, "lat": %.1f}' % (f, lat)
+
+
+def ramp(f, length=9, lat=0.0):
+    return '{"type": "ramp", "f": %.4f, "lat": %.1f, "len": %d}' % (f, lat, length)
+
+
+def span(kind, f, length, hazard=''):
+    return '{"type": "%s", "f": %.4f, "len": %.1f, "hazard": "%s"}' % (kind, f, length, hazard)
+
+
+def features(tid, res, conv, turn):
+    c = lambda f: calm(turn, f)
+    at = lambda px: near_f(res, conv(px))
+    if tid == '11_cuarzo':
+        a, b = at((338, 305)), at((115, 400))   # el tramo oculto es un túnel a oscuras
+        total_len = len(res) * 3.0
+        out = [span('tunnel', a, (b - a) * total_len), zone('dark', a - 0.02, (b - a + 0.04) * total_len)]
+        out += [turbo(c(0.10)), turbo(c(0.50)), turbo(c(0.90)), ramp(c(0.82))]
+        out += [ob('cart', c(0.22), 0.0, 5.0, 3.6, 0.0), ob('cart', c(0.44), 0.0, 5.0, 3.0, 0.4), ob('cart', c(0.76), 0.0, 4.6, 4.2, 0.2)]
+        for f, lat in [(0.07, 0.55), (0.17, -0.55), (0.34, 0.5), (0.37, -0.5), (0.60, 0.0), (0.68, -0.55), (0.86, 0.55)]:
+            out.append(ob('crystal', c(f), lat))
+        return out
+    if tid == '12_engranajes':
+        out = [turbo(c(0.08)), turbo(c(0.55)), turbo(c(0.80)), ramp(c(0.62)), zone('conveyor', c(0.30), 70, -7.0), zone('conveyor', c(0.70), 60, 9.0)]
+        out += [ob('gear', c(0.17), 0.0, 4.6, 5.0, 0.0), ob('gear', c(0.43), 0.1, 4.4, 4.0, 0.3), ob('gear', c(0.66), -0.1, 4.4, 4.4, 0.6), ob('gear', c(0.90), 0.0, 4.2, 3.6, 0.1)]
+        out += [ob('laser', c(0.24), -0.5, 3.6, 3.4, 0.0), ob('laser', c(0.50), 0.5, 3.6, 3.0, 0.5)]
+        out += [ob('pillar', c(0.35), 0.45), ob('pillar', c(0.37), -0.45), ob('pillar', c(0.75), 0.0), ob('pillar', c(0.86), -0.5)]
+        return out
+    if tid == '13_reactor':
+        a = at((1116, 352)); b = at((1215, 535))
+        out = [ramp(c(a), 10), ramp(c(at((1250, 531))), 10), ramp(c(0.50), 9), turbo(c(0.07)), turbo(c(0.45)), turbo(c(0.73))]
+        out += [zone('lowgrav', c(a) + 0.005, 70), span('bridge', c(0.34), 55, 'void'), zone('toxic', c(0.61), 40)]
+        for f, ph, lat in [(0.18, 0.0, -0.4), (0.21, 0.5, 0.4), (0.55, 0.2, 0.0), (0.58, 0.7, -0.45), (0.92, 0.3, 0.4)]:
+            out.append(ob('vent', c(f), lat, 0.0, 3.2, ph))
+        for f, lat in [(0.12, 0.5), (0.28, -0.5), (0.40, 0.55), (0.66, -0.5), (0.68, 0.1), (0.80, 0.5)]:
+            out.append(ob('barrel', c(f), lat))
+        return out
+    if tid == '14_acueducto':
+        out = [zone('water', c(0.14), 90, 10.0), zone('water', c(0.47), 80, -5.0), zone('water', c(0.74), 70, 11.0)]
+        out += [span('tunnel', c(0.27), 85), span('tunnel', c(0.62), 75), span('bridge', c(0.37), 55, 'water'), span('bridge', c(0.84), 50, 'water')]
+        out += [turbo(c(0.06)), turbo(c(0.55)), turbo(c(0.93)), ramp(c(0.44))]
+        for f, lat in [(0.18, 0.5), (0.23, -0.5), (0.50, -0.55), (0.53, 0.4), (0.69, 0.0), (0.79, -0.5), (0.90, 0.5)]:
+            out.append(ob('pillar', c(f), lat))
+        out += [ob('cart', c(0.33), 0.0, 4.2, 4.6, 0.0), ob('cart', c(0.66), 0.0, 4.2, 4.2, 0.5)]
+        return out
+    return []
+
+
+def rot(v, a):
+    c, s = math.cos(a), math.sin(a)
+    return (v[0] * c - v[1] * s, v[0] * s + v[1] * c)
+
+
+def hermite(A, B, ta, tb, m, n):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        h = (2 * t**3 - 3 * t**2 + 1, t**3 - 2 * t**2 + t, -2 * t**3 + 3 * t**2, t**3 - t**2)
+        pts.append(tuple(h[0] * A[k] + h[1] * m * ta[k] + h[2] * B[k] + h[3] * m * tb[k] for k in (0, 1)))
+    return pts
+
+
+def plen(p):
+    return sum(math.dist(p[i], p[i + 1]) for i in range(len(p) - 1))
+
+
+def min_radius(p):
+    best = 1e9
+    for i in range(1, len(p) - 6):
+        a = math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0])
+        b = math.atan2(p[i + 6][1] - p[i + 5][1], p[i + 6][0] - p[i + 5][0])
+        d = abs((b - a + math.pi) % (2 * math.pi) - math.pi)
+        if d > 1e-4:
+            best = min(best, 15.0 / d)
+    return best
+
+
+def shortcut(res, total, hw, feats):
+    """Camino que sale de la carretera, ahorra 45-130 m y vuelve; sin zonas, rampas, puentes ni túneles en ese tramo ni
+    obstáculos cerca de las bocas."""
+    cnt = len(res)
+    tang = []
+    for i in range(cnt):
+        v = (res[(i + 1) % cnt][0] - res[i - 1][0], res[(i + 1) % cnt][1] - res[i - 1][1])
+        L = math.hypot(*v)
+        tang.append((v[0] / L, v[1] / L))
+    step = total / cnt
+    best = None
+    for ia in range(int(cnt * 0.08), int(cnt * 0.90), 2):
+        for arc in range(36, 140, 3):
+            ib = ia + arc
+            if ib >= cnt * 0.94:
+                continue
+            fa, fb = ia / cnt, ib / cnt
+            bad = False
+            for ft in feats:
+                f0 = ft['f']
+                f1 = f0 + ft.get('len', 12.0) / total
+                if ft['type'] in ('zone', 'tunnel', 'bridge', 'ramp'):
+                    bad = bad or (f1 > fa - 14 / cnt and f0 < fb + 14 / cnt)
+                else:
+                    bad = bad or abs(f0 - fa - 4 / cnt) < 12 / cnt or abs(f0 - fb + 4 / cnt) < 12 / cnt
+            if bad:
+                continue
+            A, B = res[ia], res[ib]
+            chord = (B[0] - A[0], B[1] - A[1])
+            s = 1.0 if tang[ia][0] * chord[1] - tang[ia][1] * chord[0] > 0 else -1.0
+            for ang in (24, 16, 32, 40):
+                ta = rot(tang[ia], s * math.radians(ang))
+                tb = rot(tang[ib], -s * math.radians(ang))
+                m = math.hypot(*chord) * 1.05
+                path = hermite(A, B, ta, tb, m, 60)
+                n = max(int(plen(path) / 3.0), 8)
+                path = hermite(A, B, ta, tb, m, n)
+                L = plen(path)
+                saving = arc * step - L
+                if not (45 <= saving <= 130) or L < 90 or min_radius(path) < 18:
+                    continue
+                mind = 1e9
+                for k, q in enumerate(path):
+                    along = k * L / n
+                    if 40 < along < L - 40:
+                        mind = min(mind, min(math.dist(q, c) for c in res))
+                if mind < 2 * hw + 9:
+                    continue
+                score = -abs(saving - 80) + mind * 0.05
+                if best is None or score > best[0]:
+                    best = (score, fa, fb, path[1:-1][::8], saving, mind)
+                break
+    return best
+
+
+def main():
+    layouts, feats, shorts = [], [], []
+    for tid, t in TRACKS.items():
+        P = [(x, y * YK) for x, y in t['pts']]
+        _, tot = resample(dense(P))
+        s = t['length'] / tot
+        P2 = [(x * s, y * s) for x, y in P]
+        cx = sum(p[0] for p in P2) / len(P2)
+        cy = sum(p[1] for p in P2) / len(P2)
+        P3 = [(x - cx, y - cy) for x, y in P2]
+        res, total = resample(dense(P3))
+        gap, rad, turn = check(res, total, t['hw'])
+        print('%s: largo %.0f m, separacion minima %.1f m, radio minimo %.1f m' % (tid, total, gap, rad))
+        conv = lambda q: (q[0] * s - cx, q[1] * YK * s - cy)
+        layouts.append('const LAYOUT_%s := [%s]' % (t['name'], ', '.join('[%.1f, %.1f]' % p for p in P3)))
+        fl = features(tid, res, conv, turn)
+        feats.append('\t"%s": [%s],' % (tid, ', '.join(fl)))
+        sc = shortcut(res, total, t['hw'], [json.loads(q) for q in fl])
+        if sc is None:
+            print('   sin atajo valido')
+        else:
+            print('   atajo: ahorro %.0f m, separacion %.0f m' % (sc[4], sc[5]))
+            shorts.append('\t"%s": [{"fa": %.5f, "fb": %.5f, "pts": [%s]}],' % (tid, sc[1], sc[2], ', '.join('[%.1f, %.1f]' % p for p in sc[3])))
+    block = '# NUEVAS (generado) {\n' + '\n'.join(layouts) + '\n\nconst NEW_FEATURES := {\n' + '\n'.join(feats) + '\n}\nconst NEW_SHORTCUTS := {\n' + '\n'.join(shorts) + '\n}\n# } NUEVAS'
+    path = os.path.join(ROOT, 'tools', 'generate_tracks.gd')
+    src = open(path, encoding='utf-8').read()
+    if '# NUEVAS (generado) {' in src:
+        src = re.sub(r'# NUEVAS \(generado\) \{.*?# \} NUEVAS', lambda m: block, src, flags=re.S)
+    else:
+        src = src.replace('\n\nfunc _points(', '\n\n' + block + '\n\n\nfunc _points(', 1)
+    open(path, 'w', encoding='utf-8').write(src)
+
+
+main()

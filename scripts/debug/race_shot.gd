@@ -109,7 +109,7 @@ func _run() -> void:
 	var suffix := ("_" + track_name) if track_name != "" else ""
 	suffix += "_aerea" if args.has("--aerial") else ("_lejos" if args.has("--far") else "")
 	if suffix == "":
-		suffix = "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_llamas" if args.has("--flame") else "_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
+		suffix = "_obstaculo" if feature.begins_with("obstacle") else "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_llamas" if args.has("--flame") else "_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
 	var path := "res://docs/art/carrera%s.png" % suffix
 	img.save_png(ProjectSettings.globalize_path(path))
 	print("Guardado: ", path, " ", img.get_size())
@@ -127,12 +127,15 @@ func _show_feature(race: Node3D, spec: String) -> void:
 		race.human_karts[0].respawn(c.respawn_transform(c.wrap_index(c.alts[0].ia - 8)))
 		await get_tree().create_timer(1.2).timeout
 		return
-	var list: Array = {"bridge": c.bridges, "tunnel": c.tunnels, "ramp": c.ramps, "turbo": c.pads}.get(kind, [])
+	var obst: Array = []
+	for d in c.obstacle_defs:
+		obst.append({"i": int(float(d["f"]) * c.count)})
+	var list: Array = {"bridge": c.bridges, "tunnel": c.tunnels, "ramp": c.ramps, "turbo": c.pads, "obstacle": obst}.get(kind, [])
 	if list.is_empty():
 		print("Sin elementos de tipo ", kind)
 		return
 	var e: Dictionary = list[mini(n, list.size() - 1)]
 	var i: int = e["i0"] if e.has("i0") else e["i"]
 	var k: Kart = race.human_karts[0]
-	k.respawn(c.respawn_transform(c.wrap_index(i - 8)))
+	k.respawn(c.respawn_transform(c.wrap_index(i - 10)))
 	await get_tree().create_timer(1.2).timeout

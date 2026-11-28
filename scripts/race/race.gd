@@ -56,6 +56,11 @@ func _ready() -> void:
 		AudioManager.attach_kart(hk)
 	AudioManager.attach_race(manager)
 	manager.setup(circuit, karts, laps)
+	if not circuit.obstacle_defs.is_empty() or not circuit.zone_defs.is_empty():
+		var hazards := TrackHazards.new()
+		hazards.name = "Hazards"
+		add_child(hazards)
+		hazards.setup(circuit, manager)
 	split.setup(human_karts, groups, manager)
 	manager.race_finished.connect(func(_r: Array) -> void: results.show_results(manager))
 	pause_menu = PauseMenu.new()

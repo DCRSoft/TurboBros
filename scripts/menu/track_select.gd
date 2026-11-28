@@ -4,13 +4,15 @@ extends Control
 
 const RACE := "res://scenes/race/race.tscn"
 const SELECT := "res://scenes/menu/select.tscn"
-const COLUMNS := 5
+const COLUMNS := 4
+const PAGE := 8   ## pistas por página (dos copas: una por fila)
 
 var tracks: Array[TrackData] = []
 var index := 0
 var laps := 3
 var difficulty := 2
 var _input := MenuInput.new()
+var _title: Label
 var _tiles: Array[PanelContainer] = []
 var _styles: Array[StyleBoxTexture] = []
 var _big: TextureRect
@@ -39,6 +41,7 @@ func _ready() -> void:
 	add_child(root)
 	var title := Label.new()
 	title.text = "Elige la pista"
+	_title = title
 	title.add_theme_font_size_override("font_size", 32)
 	root.add_child(title)
 	var body := HBoxContainer.new()
@@ -129,6 +132,8 @@ func move(dx: int, dy: int) -> void:
 	var rows := ceili(float(n) / COLUMNS)
 	var col := posmod(index % COLUMNS + dx, COLUMNS)
 	var row := posmod(index / COLUMNS + dy, rows)
+	if dx != 0:   # la última fila puede estar incompleta: se envuelve dentro de ella
+		col = posmod(index % COLUMNS + dx, mini(COLUMNS, n - row * COLUMNS))
 	index = clampi(row * COLUMNS + col, 0, n - 1)
 
 
@@ -162,6 +167,10 @@ func go_back() -> void:
 
 
 func _refresh() -> void:
+	for i in _tiles.size():   # solo se ve la página de la pista elegida
+		_tiles[i].visible = i / PAGE == index / PAGE
+	if _title != null and not tracks.is_empty():
+		_title.text = "Elige la pista   ·   página %d de %d" % [index / PAGE + 1, ceili(float(tracks.size()) / PAGE)]
 	for i in tracks.size():
 		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if i == index else Color(0.7, 0.72, 0.8)
 		_tiles[i].modulate = Color.WHITE if i == index else Color(0.75, 0.75, 0.8)

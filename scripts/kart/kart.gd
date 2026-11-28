@@ -81,6 +81,9 @@ var friendly_fire := false
 var frozen := false       ## cuenta atrás: no responde a los controles
 var is_bot := false
 var racer_name := ""
+var zone_grip := 1.0                 ## zonas de la pista (TrackHazards): agarre, velocidad máxima y oscuridad
+var zone_speed := 1.0
+var zone_dark := false
 var alias := ""                      ## alias del jugador (perfil); vacío = bots / invitados
 var profile_ids: Array[String] = []  ## perfiles locales que conducen este kart (para las estadísticas)
 
@@ -705,7 +708,7 @@ func _apply_drive(c: KartControls, delta: float) -> void:
 	var right := model.global_basis.x.normalized()
 	var vel := sphere.linear_velocity
 	var fspeed := forward_speed
-	var max_speed := stats.max_speed * m.speed_mult
+	var max_speed := stats.max_speed * m.speed_mult * zone_speed
 	var throttle := 1.0 if m.force_throttle else c.throttle
 	var dv := 0.0
 
@@ -723,7 +726,7 @@ func _apply_drive(c: KartControls, delta: float) -> void:
 	else:
 		dv = -signf(fspeed) * minf(stats.coast_drag * delta, absf(fspeed))
 
-	var grip := (stats.drift_grip if drifting else stats.grip) * m.grip_mult * lerpf(1.0, 0.3, clampf(bump_t / BUMP_TIME, 0.0, 1.0))
+	var grip := (stats.drift_grip if drifting else stats.grip) * m.grip_mult * zone_grip * lerpf(1.0, 0.3, clampf(bump_t / BUMP_TIME, 0.0, 1.0))
 	var dside := -vel.dot(right) * clampf(grip * delta, 0.0, 1.0)
 	var impulse := (fwd * dv + right * dside) * sphere.mass
 

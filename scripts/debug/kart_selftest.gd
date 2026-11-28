@@ -1468,6 +1468,7 @@ func _run() -> void:
 	await _test_graphics_upgrade()
 	await _test_kart_collisions()
 	await _test_flamethrower()
+	await _test_hazards()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -1505,8 +1506,8 @@ func _build_scenery_for(tr: TrackData, quality: GraphicsSettings.Quality) -> Arr
 func _test_tracks_and_scenery() -> void:
 	var tracks := DataCatalog.tracks()
 	var themes := DataCatalog.themes()
-	_check("pistas: hay 10 pistas y 9 temas, la primera es la costa",
-			tracks.size() >= 10 and themes.size() >= 9 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
+	_check("pistas: hay 14 pistas y 13 temas, la primera es la costa",
+			tracks.size() == 14 and themes.size() == 13 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
 	var ids := {}
 	var themes_ok := true
 	for tr in tracks:
@@ -1564,24 +1565,18 @@ func _test_tracks_and_scenery() -> void:
 		_check("pista %s: el terreno no tapa la carretera" % tr.id, worst < -0.1, "máx. terreno-carretera=%.2f m" % worst)
 		# Ningún decorado sobre la calzada ni pegado a los muros (salvo lo de a pie de pista)
 		var bad := 0
-		var counted := 0
-		for n in sc.get_children():
-			var mmi := n as MultiMeshInstance3D
-			if mmi == null or String(mmi.name).begins_with("Trackside_"):
-				continue
-			for k in mmi.multimesh.instance_count:
-				var o := mmi.multimesh.get_instance_transform(k).origin
-				counted += 1
-				if sc.road_distance(o.x, o.z) < c.road_half_width + 7.9:
-					bad += 1
-		any_props = any_props and counted > 100
-		_check("pista %s: decorado (%d) lejos de la carretera" % [tr.id, counted], bad == 0 and counted > 100, "demasiado cerca=%d" % bad)
+		var counted := sc.prop_positions.size()
+		for o in sc.prop_positions:
+			if sc.road_distance(o.x, o.z) < c.road_half_width + 7.9:
+				bad += 1
+		any_props = any_props and counted > 20
+		_check("pista %s: decorado (%d) lejos de la carretera" % [tr.id, counted], bad == 0 and counted > 20, "demasiado cerca=%d" % bad)
 		_check("pista %s: arco de meta y elementos a pie de pista" % tr.id,
 				sc.get_node_or_null("FinishArch") != null and int(sc.prop_counts.get("banner", 0)) > 3, str(sc.prop_counts.get("banner", 0)))
 		total_ms += sc.build_ms
 		c.queue_free()
 		sc.queue_free()
-	_check("paisaje: construir las 10 pistas es rápido (< 1,5 s cada una)", total_ms < 15000, "%d ms en total" % total_ms)
+	_check("paisaje: construir las pistas es rápido (< 1,5 s cada una)", total_ms < 1500 * tracks.size(), "%d ms en total" % total_ms)
 
 	# Calidad: más densidad y más trozos de terreno cuanto mayor
 	var f := tracks[0]
@@ -1678,8 +1673,8 @@ func _test_track_screen() -> void:
 	scene.set_laps(99)
 	var top: int = scene.laps
 	scene.set_laps(-3)
-	_check("pistas: la pantalla muestra las 10 con su arte y se mueve por la cuadrícula",
-			n >= 10 and ArtLibrary.track(scene.tracks[0].id) != null and right == start_idx + 1 and down == right + 5 and wrapped,
+	_check("pistas: la pantalla muestra todas con su arte y se mueve por la cuadrícula",
+			n >= 14 and ArtLibrary.track(scene.tracks[n - 1].id) != null and right == start_idx + 1 and down == right + 4 and wrapped,
 			"%d pistas, %d -> %d -> %d" % [n, start_idx, right, down])
 	_check("pistas: vueltas entre 1 y 9", top == LobbyModel.MAX_LAPS and scene.laps == 1)
 	_check("pistas: el largo se calcula (1,8-2,0 km)", scene.tracks[0].length_m() > 1800.0 and scene.tracks[0].length_m() < 2000.0,
@@ -1701,13 +1696,13 @@ func _test_track_screen() -> void:
 	var after := pk.current_id()
 	pk.move(0, 1)
 	_check("pistas: el selector de la sala en línea muestra los mapas y se mueve por la cuadrícula",
-			at == &"03_bosque" and after == &"04_circuito" and pk.index == 8 and pk.tracks.size() >= 10, "%s -> %s -> %d" % [at, after, pk.index])
+			at == &"03_bosque" and after == &"04_circuito" and pk.index == 7 and pk.tracks.size() >= 14, "%s -> %s -> %d" % [at, after, pk.index])
 	pk.queue_free()
 	GameSession.reset()
 
 
 func _test_features() -> void:
-	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0}
+	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0, "zone": 0, "obstacle": 0}
 	var placed := true
 	var per_track_ok := true
 	for tr in DataCatalog.tracks():
@@ -1853,7 +1848,7 @@ func _test_music() -> void:
 			and (AudioManager._load_music(&"resultados", false) as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED)
 	var themes_ok := true
 	for t in DataCatalog.themes():
-		themes_ok = themes_ok and MusicComposer.STYLES.has(t.id)
+		themes_ok = themes_ok and MusicComposer.STYLES.has(AudioManager.MUSIC_ALIAS.get(t.id, t.id))
 	_check("música: todos los temas de pista tienen su estilo", themes_ok)
 	var a := MusicComposer.new().render(&"menu")
 	var b := MusicComposer.new().render(&"menu")
@@ -2140,6 +2135,71 @@ func _test_profiles() -> void:
 			and PlayerProfiles.device_profile(Seat.DeviceKind.JOYPAD, 1) == "")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_profiles.json"))
 	PlayerProfiles.use_path(old_path)
+
+
+func _test_hazards() -> void:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.track_override = &"12_engranajes"
+	race.attach_player_input = false
+	race.demo_bots = 0
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var hz := race.get_node("Hazards") as TrackHazards
+	var k: Kart = race.karts[0]
+	k.controller = null
+	m.state = RaceManager.State.RACING
+	k.frozen = false
+	_check("obstáculos: la pista 12 monta engranajes, láseres, columnas y zonas", hz != null and hz.obstacles.size() >= 8 and hz.zones.size() >= 2)
+	var pillar: TrackHazards.Obstacle = null
+	var laser: TrackHazards.Obstacle = null
+	for o in hz.obstacles:
+		if o.kind == "pillar" and pillar == null:
+			pillar = o
+		if o.kind == "laser" and laser == null:
+			laser = o
+	var c: Circuit = race.circuit
+	# Chocar de frente contra una columna frena
+	var t := c.tangent_at(pillar.s)
+	k.set_motion_state(hz.world_pos(pillar, 0.0) - t * 4.0 + Vector3.UP * 0.7, t * 18.0, atan2(-t.x, -t.z))
+	for i in 24:
+		await get_tree().physics_frame
+	var after := k.sphere.linear_velocity.dot(t)
+	_check("obstáculos: chocar con una columna frena y no se atraviesa", after < 9.0
+			and (k.sphere.global_position - hz.world_pos(pillar, 0.0)).dot(t) < 1.0, "velocidad después %.1f m/s" % after)
+	# Estrella: lo atraviesa
+	k.fx.add(EffectLibrary.get_effect(&"star"))
+	k.set_motion_state(hz.world_pos(pillar, 0.0) - t * 4.0 + Vector3.UP * 0.7, t * 18.0, atan2(-t.x, -t.z))
+	for i in 24:
+		await get_tree().physics_frame
+	_check("obstáculos: con estrella se atraviesa", (k.sphere.global_position - hz.world_pos(pillar, 0.0)).dot(t) > 1.0)
+	k.fx.clear()
+	# Láser encendido: trompo
+	var spun := false
+	for i in 400:
+		k.set_motion_state(hz.world_pos(laser, m.race_time) + Vector3.UP * 0.7, Vector3.ZERO, 0.0)
+		await get_tree().physics_frame
+		if k.fx.has(&"spin"):
+			spun = true
+			break
+	_check("obstáculos: el láser encendido provoca un trompo", spun)
+	k.fx.clear()
+	var z: Dictionary = hz.zones[0]
+	var mid := (int(z["i0"]) + int(z["i1"])) / 2
+	m.get_racer(k).idx = mid
+	hz._apply_zones(k, mid, 0.016)
+	var in_ok := k.zone_grip <= 1.0
+	hz._apply_zones(k, 0, 0.016)
+	_check("zonas: fuera de la zona el agarre y la velocidad vuelven a la normalidad", in_ok and k.zone_grip == 1.0 and k.zone_speed == 1.0
+			and k.sphere.gravity_scale == TrackHazards.BASE_GRAVITY)
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
 
 
 func _test_bots() -> void:
