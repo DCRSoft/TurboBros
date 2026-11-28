@@ -114,7 +114,7 @@ func _test_roster_and_build() -> void:
 		ids[x.id] = true
 	for x in cs:
 		ids[x.id] = true
-	_check("datos: 6 vehículos y 16 personajes con ids únicos", vs.size() == 6 and cs.size() == 16 and ids.size() == 22,
+	_check("datos: 6 vehículos y 20 personajes con ids únicos", vs.size() == 6 and cs.size() == 20 and ids.size() == 26,
 			"vehículos=%d personajes=%d" % [vs.size(), cs.size()])
 	_check_new_characters(cs)
 	_test_character_order()
@@ -196,7 +196,7 @@ func _test_balance() -> void:
 			n_solo += 1
 		else:
 			n_duo += 1
-	_check("equilibrio: calcula todas las combinaciones (96 solo, 1440 con artillero)", n_solo == 96 and n_duo == 1440,
+	_check("equilibrio: calcula todas las combinaciones (120 solo, 2280 con artillero)", n_solo == 120 and n_duo == 2280,
 			"solo=%d duo=%d" % [n_solo, n_duo])
 	# Ningún personaje ni vehículo es mejor o peor que el resto por más de ~3 % de media
 	var by_char := {}
@@ -205,9 +205,9 @@ func _test_balance() -> void:
 	for e in res["entries"]:
 		if e["mode"] == "solo":
 			by_char[e["driver"].id] = by_char.get(e["driver"].id, 0.0) + e["index"] / 6.0
-			by_veh[e["vehicle"].id] = by_veh.get(e["vehicle"].id, 0.0) + e["index"] / 16.0
+			by_veh[e["vehicle"].id] = by_veh.get(e["vehicle"].id, 0.0) + e["index"] / float(DataCatalog.characters().size())
 			total += e["index"]
-	var mean := total / 96.0
+	var mean := total / maxi(n_solo, 1)
 	var worst_dev := 0.0
 	var who := ""
 	for k in by_char:
@@ -1707,7 +1707,7 @@ func _test_track_screen() -> void:
 		art_ok = art_ok and ArtLibrary.character(c.id) != null
 	for v in DataCatalog.vehicles():
 		art_ok = art_ok and ArtLibrary.vehicle(v.id) != null
-	_check("arte: los 16 personajes y 6 vehículos tienen su tarjeta", art_ok)
+	_check("arte: los 20 personajes y 6 vehículos tienen su tarjeta", art_ok)
 	var pk := TrackPicker.new()
 	add_child(pk)
 	await _ticks(2)

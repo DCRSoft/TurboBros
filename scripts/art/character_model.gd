@@ -92,8 +92,35 @@ static func _body(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 	b.box(Vector3(0, 0.04, -0.04), Vector3(0.42, 0.14, 0.32), outfit2)   # cadera
 	match sp:
 		"human":
-			b.box(Vector3(0, 0.30, 0), Vector3(0.46, 0.50, 0.30), outfit)
-			b.box(Vector3(0, 0.12, -0.01), Vector3(0.48, 0.07, 0.32), outfit2)  # cinturón
+			var wide := 0.46
+			if _has(L, "slim"):
+				wide = 0.36
+			elif _has(L, "chubby"):
+				wide = 0.58
+			elif _has(L, "muscle"):
+				wide = 0.54
+			b.box(Vector3(0, 0.30, 0), Vector3(wide, 0.50, 0.24 if _has(L, "slim") else 0.30), outfit)
+			b.box(Vector3(0, 0.12, -0.01), Vector3(wide + 0.02, 0.07, 0.32), outfit2)  # cinturón
+			if _has(L, "chubby"):
+				b.ellipsoid(Vector3(0, 0.26, -0.08), Vector3(0.30, 0.22, 0.20), outfit, 8, 5)   # barriga
+			if _has(L, "stripes"):
+				for sx in [-1.0, 1.0]:
+					b.box(Vector3(sx * 0.20, 0.38, -0.17), Vector3(0.05, 0.34, 0.06), outfit2)
+			if _has(L, "graffiti"):   # manchas de colores en la sudadera
+				var paint := [Color(1.0, 0.85, 0.1), Color(0.1, 0.8, 0.85), Color(1.0, 0.25, 0.55), Color(0.35, 0.9, 0.3), Color(1.0, 0.5, 0.1)]
+				for i in 14:
+					var px := -0.22 + (i % 5) * 0.11 + (i % 2) * 0.02
+					var py := 0.16 + (i / 5) * 0.13 + (i % 3) * 0.025
+					var depth := -0.29 + absf(px) * 0.35 + absf(py - 0.26) * 0.3
+					b.box(Vector3(px, py, depth), Vector3(0.09, 0.055 + (i % 3) * 0.015, 0.04), paint[i % paint.size()])
+				b.ellipsoid(Vector3(0, 0.57, -0.14), Vector3(0.22, 0.05, 0.09), outfit2, 7, 4)
+			if _has(L, "muscle"):   # peto de armadura y hombreras grandes
+				for sx in [-1.0, 1.0]:
+					b.box(Vector3(sx * 0.13, 0.44, -0.16), Vector3(0.23, 0.18, 0.08), outfit.lightened(0.3))
+					b.ellipsoid(Vector3(sx * 0.36, 0.57, 0), Vector3(0.18, 0.13, 0.19), outfit.lightened(0.2), 7, 4)
+					for i in 3:
+						b.box(Vector3(sx * 0.07, 0.29 - i * 0.07, -0.16), Vector3(0.12, 0.05, 0.05), outfit.lightened(0.15))
+				b.box(Vector3(0, 0.34, -0.14), Vector3(0.03, 0.4, 0.05), outfit2)
 			if _has(L, "pads"):
 				for sx in [-1.0, 1.0]:
 					b.ellipsoid(Vector3(sx * 0.31, 0.56, 0), Vector3(0.13, 0.09, 0.15), outfit2, 6, 4)
@@ -263,6 +290,30 @@ static func _head(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 		"visor_helmet":
 			b.ellipsoid(hc + Vector3(0, 0.03, 0), Vector3(hr * 1.14, hr * 1.05, hr * 1.14), outfit, 9, 5)
 			b.box(hc + Vector3(0, 0.02, -hr * 1.0), Vector3(hr * 1.3, 0.10, 0.03), Color(0.3, 0.95, 1.0))
+		"open_helmet":   # casco abierto con franja central
+			b.ellipsoid(hc + Vector3(0, 0.12, 0.03), Vector3(hr * 1.16, hr * 0.86, hr * 1.16), outfit, 9, 5)
+			b.box(hc + Vector3(0, 0.30, 0.0), Vector3(0.12, 0.09, hr * 1.7), outfit2)
+			b.box(hc + Vector3(0, 0.14, -hr * 0.98), Vector3(hr * 1.7, 0.05, 0.05), outfit2)
+			for sx in [-1.0, 1.0]:
+				b.ellipsoid(hc + Vector3(sx * hr * 0.98, -0.05, 0.04), Vector3(0.07, 0.16, 0.15), outfit, 6, 4)
+				b.box(hc + Vector3(sx * 0.10, 0.08, -hr * 0.94), Vector3(0.11, 0.03, 0.04), hair)   # cejas fruncidas
+		"headphones":
+			b.ellipsoid(hc + Vector3(0, 0.09, 0.03), Vector3(hr * 1.02, hr * 0.82, hr * 1.02), hair, 9, 5)
+			for sx in [-1.0, 1.0]:
+				b.ellipsoid(hc + Vector3(sx * (hr + 0.05), 0.0, 0), Vector3(0.09, 0.15, 0.14), outfit2, 7, 4)
+				b.sphere(hc + Vector3(sx * (hr + 0.12), 0.0, 0), 0.07, Color(1.0, 0.75, 0.1), 6, 4)
+				b.box(hc + Vector3(sx * hr * 0.72, hr * 0.78, 0), Vector3(0.14, 0.06, 0.08), outfit)
+			b.box(hc + Vector3(0, hr * 1.04, 0), Vector3(hr * 1.1, 0.06, 0.08), outfit)
+			b.box(hc + Vector3(0, -0.13, -hr * 0.92), Vector3(0.18, 0.06, 0.04), Color.WHITE)   # sonrisa
+		"cap":
+			b.ellipsoid(hc + Vector3(0, 0.05, 0.05), Vector3(hr * 1.03, hr * 0.9, hr * 1.02), hair, 9, 5)
+			b.ellipsoid(hc + Vector3(0, 0.17, 0.0), Vector3(hr * 1.1, hr * 0.68, hr * 1.1), outfit, 9, 5)
+			b.box(hc + Vector3(0, 0.14, -hr * 1.18), Vector3(hr * 1.25, 0.04, 0.22), outfit)    # visera
+		"bald":
+			for sx in [-1.0, 1.0]:
+				b.box(hc + Vector3(sx * 0.10, 0.085, -hr * 0.93), Vector3(0.13, 0.04, 0.06), skin.darkened(0.25))   # ceño
+				b.sphere(hc + Vector3(sx * hr * 0.98, -0.02, 0), 0.055, skin, 5, 3)
+			b.box(hc + Vector3(0, -0.13, -hr * 0.9), Vector3(0.15, 0.025, 0.04), skin.darkened(0.45))
 		"ponytail":
 			b.ellipsoid(hc + Vector3(0, 0.07, 0.02), Vector3(hr * 1.1, hr * 0.9, hr * 1.1), hair, 9, 5)
 			b.box(hc + Vector3(0, 0.12, -hr * 0.85), Vector3(hr * 1.4, 0.09, 0.07), hair)
@@ -398,6 +449,19 @@ static func _weapon(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 			b.push(MeshBuilder.rot_x(110.0))
 			b.cylinder(Vector3(0, -0.30, 0), 0.10, 0.04, 0.7, Color(0.45, 0.3, 0.18), 7)
 			b.pop()
+		"fists":   # guanteletes
+			for p in [Vector3(0.02, 0.0, -0.08), Vector3(-0.22, -0.06, -0.1)]:
+				b.ellipsoid(p, Vector3(0.14, 0.12, 0.15), dark, 7, 4)
+				b.box(p + Vector3(0, 0, 0.12), Vector3(0.16, 0.14, 0.08), Color(0.75, 0.77, 0.82))
+		"speaker":   # altavoz que lanza ondas de sonido
+			b.box(Vector3(-0.04, 0.0, -0.02), Vector3(0.30, 0.24, 0.26), dark)
+			b.push(MeshBuilder.rot_x(90.0))
+			b.cylinder(Vector3(-0.04, -0.17, 0), 0.10, 0.07, 0.06, metal, 10)
+			b.cylinder(Vector3(-0.04, -0.21, 0), 0.04, 0.04, 0.04, glow.lightened(0.3), 8)
+			b.pop()
+			b.box(Vector3(-0.04, 0.15, -0.02), Vector3(0.18, 0.04, 0.05), Color(1.0, 0.75, 0.1))
+		"none":
+			pass
 		"claws":
 			for i in 3:
 				b.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-90.0)), Vector3(-0.07 + i * 0.07, 0, -0.18)))

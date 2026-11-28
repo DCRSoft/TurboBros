@@ -1,6 +1,6 @@
 # Lista de arte (personajes y vehículos)
 
-> **Estado:** el arte de los 16 personajes y 6 vehículos ya existe (hoja `assets/art/roster_source.png`, recortada con
+> **Estado:** el arte de los 20 personajes y 6 vehículos ya existe (los 4 últimos en `roster_source2.jpg`, que no se sube) (hoja `assets/art/roster_source.png`, recortada con
 > `tools/crop_roster_art.gd` a `assets/art/characters|vehicles/<id>.png`) y las pistas salen de `assets/art/tracks_source.webp`
 > (`tools/crop_track_art.gd`). Esta lista sirve para regenerar o ampliar el arte: cualquier PNG con ese nombre sustituye al actual.
 

@@ -3,7 +3,8 @@ extends SceneTree
 ##   Godot_console.exe --headless --path . --script tools/generate_roster.gd
 ## Después de cambiar números, comprobar el equilibrio: tools/balance.gd (-- --write).
 ## Elenco: 6 personajes de la portada (DranCr, ClarStar, FerChaos, EnD, Agnelopolus, PoleWar) + 10 más
-## (ogro, gris alienígena, insectoide, cíclope, robot, esqueleto, slime, dragona, hongo y kraken).
+## (ogro, gris alienígena, insectoide, cíclope, robot, esqueleto, slime, dragona, hongo y kraken) + 4 de arte2
+## (parejas: iLLiDan+hit0m1, ChaneKill+ElCriS).
 
 const VEHICLE_DIR := "res://data/vehicles/"
 const CHARACTER_DIR := "res://data/characters/"
@@ -73,7 +74,7 @@ func _character(id: String, name: String, desc: String, gender: CharacterData.Ge
 func _characters() -> void:
 	# Quita los ficheros de personajes anteriores que ya no existen en el elenco
 	var keep := ["drancr", "clarstar", "ferchaos", "end", "agnelopolus", "polewar", "grunk", "zorp", "xyla", "ojon",
-			"tornillo", "huesos", "gloop", "brasa", "fungo", "kraki"]
+			"tornillo", "huesos", "gloop", "brasa", "fungo", "kraki", "illidan", "hit0m1", "chanekill", "elcris"]
 	for f in DirAccess.get_files_at(CHARACTER_DIR):
 		if f.ends_with(".tres") and not keep.has(f.get_basename()):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(CHARACTER_DIR + f))
@@ -110,6 +111,28 @@ func _characters() -> void:
 			{"species": "human", "skin": Color(0.95, 0.8, 0.75), "outfit": Color(0.5, 0.25, 0.75), "outfit2": Color(0.3, 0.12, 0.5),
 				"hair": Color(0.55, 0.3, 0.85), "eye": Color(0.5, 0.2, 0.7), "head": "ponytail", "extras": [], "weapon": "gatling"},
 			SD.make(0, -2, -2, 4, -1, 2, 30, -8), [&"tanque"], [&"relampago"], "agnelopolus")
+
+	# --- Segunda tanda (arte2) ---
+	_character("illidan", "iLLiDan", "Regordete, barbón y de pocas pulgas: su traje azul con blanco sale disparado de cada curva y reparte golpes sin pedir permiso.",
+			G.MALE, Color(0.12, 0.42, 0.85),
+			{"species": "human", "skin": Color(0.78, 0.55, 0.4), "outfit": Color(0.1, 0.36, 0.78), "outfit2": Color(0.92, 0.94, 0.97),
+				"hair": Color(0.38, 0.2, 0.1), "eye": Color(0.15, 0.2, 0.3), "head": "open_helmet", "extras": ["chubby", "stripes", "beard"], "weapon": "fists"},
+			SD.make(-1, 7, -2, 5, -4, 0, 16, -8), [&"azulon"], [&"escorpion"], "hit0m1")
+	_character("hit0m1", "hit0m1", "Grandote, risueño y de voz aguda: no se quita los audífonos, derrapa al ritmo de la música y mezcla los ítems como un DJ.",
+			G.MALE, Color(0.9, 0.15, 0.6),
+			{"species": "human", "skin": Color(0.24, 0.15, 0.11), "outfit": Color(0.55, 0.2, 0.7), "outfit2": Color(0.1, 0.75, 0.8),
+				"hair": Color(0.05, 0.04, 0.04), "eye": Color(0.08, 0.05, 0.04), "head": "headphones", "extras": ["chubby", "graffiti"], "weapon": "speaker", "scale": 1.08},
+			SD.make(-2, -4, -3, 7, 8, 0, 2, 12), [&"escorpion"], [&"relampago"], "illidan")
+	_character("chanekill", "ChaneKill", "Joven, delgado y de cara ingenua: parece que anda perdido, pero se cuela por cualquier curva y suelta los ítems antes de que lo veas venir.",
+			G.MALE, Color(0.15, 0.75, 0.55),
+			{"species": "human", "skin": Color(0.84, 0.82, 0.84), "outfit": Color(0.74, 0.82, 0.8), "outfit2": Color(0.48, 0.6, 0.6),
+				"hair": Color(0.62, 0.64, 0.68), "eye": Color(0.25, 0.65, 0.95), "head": "cap", "extras": ["slim"], "weapon": "none", "scale": 0.9},
+			SD.make(0, 2, 6, -9, 1, -2, -10, 18), [&"relampago"], [&"tanque"], "elcris")
+	_character("elcris", "ElCriS", "Se parece a ChaneKill, pero mucho más fornido: armadura blanca, ceño fruncido y una velocidad punta que pesa tanto como sus golpes.",
+			G.MALE, Color(0.95, 0.5, 0.1),
+			{"species": "human", "skin": Color(0.78, 0.76, 0.79), "outfit": Color(0.62, 0.62, 0.7), "outfit2": Color(0.24, 0.22, 0.3),
+				"hair": Color(0.7, 0.7, 0.72), "eye": Color(0.18, 0.18, 0.24), "head": "bald", "extras": ["muscle"], "weapon": "cannon", "scale": 1.1},
+			SD.make(5, -4, -4, 9, -2, 3, 14, -8), [&"chatarrero"], [&"cohete"], "chanekill")
 
 	# --- Monstruos, alienígenas y compañía ---
 	_character("grunk", "Grunk", "Ogro verde de colmillos y garrote. Casi nadie lo mueve y casi nadie lo gira.",

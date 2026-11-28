@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stat_delta.gd" id="1_mhtn5"]
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="2_e3yad"]
+
+[sub_resource type="Resource" id="Resource_ygh6k"]
+script = ExtResource("1_mhtn5")
+speed = -2.0
+acceleration = -2.0
+handling = -2.0
+
+[sub_resource type="Resource" id="Resource_41ray"]
+script = ExtResource("1_mhtn5")
+speed = 2.0
+acceleration = 2.0
+drift = 2.0
+
+[sub_resource type="Resource" id="Resource_vjdag"]
+script = ExtResource("1_mhtn5")
+acceleration = 2.0
+handling = 6.0
+weight = -9.0
+drift = 1.0
+offroad = -2.0
+hit_power = -10.0
+item_speed = 18.0
+
+[resource]
+script = ExtResource("2_e3yad")
+id = &"chanekill"
+display_name = "ChaneKill"
+description = "Joven, delgado y de cara ingenua: parece que anda perdido, pero se cuela por cualquier curva y suelta los ítems antes de que lo veas venir."
+color = Color(0.15, 0.75, 0.55, 1)
+look = {
+"extras": ["slim"],
+"eye": Color(0.25, 0.65, 0.95, 1),
+"hair": Color(0.62, 0.64, 0.68, 1),
+"head": "cap",
+"outfit": Color(0.74, 0.82, 0.8, 1),
+"outfit2": Color(0.48, 0.6, 0.6, 1),
+"scale": 0.9,
+"skin": Color(0.84, 0.82, 0.84, 1),
+"species": "human",
+"weapon": "none"
+}
+partner = &"elcris"
+stats = SubResource("Resource_vjdag")
+likes = Array[StringName]([&"relampago"])
+like_bonus = SubResource("Resource_41ray")
+dislikes = Array[StringName]([&"tanque"])
+dislike_penalty = SubResource("Resource_ygh6k")

@@ -3,6 +3,12 @@ extends SceneTree
 ##   Godot_console.exe --headless --path . --script tools/crop_roster_art.gd
 ## Imagen © DCRSoft (derechos reservados, ver LICENSE-ASSETS.md).
 
+## Segunda tanda: assets/art/roster_source2.jpg (no se sube al repositorio); las tarjetas se reducen a CARD2_W de ancho.
+const CARD2_W := 292
+const CARDS2 := {
+	"characters/illidan": Rect2i(60, 528, 584, 746), "characters/hit0m1": Rect2i(664, 518, 584, 756),
+	"characters/chanekill": Rect2i(1274, 507, 584, 767), "characters/elcris": Rect2i(1873, 521, 588, 753),
+}
 const CARDS := {
 	"characters/drancr": Rect2i(10, 118, 252, 218), "characters/clarstar": Rect2i(258, 118, 258, 218),
 	"characters/ferchaos": Rect2i(524, 118, 240, 218), "characters/end": Rect2i(768, 118, 244, 218),
@@ -28,5 +34,11 @@ func _init() -> void:
 	for k in CARDS:
 		var c := img.get_region(CARDS[k])
 		c.save_png(ProjectSettings.globalize_path("res://assets/art/%s.png" % k))
-	print("Recortes: ", CARDS.size())
+	var img2 := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/roster_source2.jpg"))
+	if img2 != null:
+		for k in CARDS2:
+			var c := img2.get_region(CARDS2[k])
+			c.resize(CARD2_W, c.get_height() * CARD2_W / c.get_width(), Image.INTERPOLATE_LANCZOS)
+			c.save_png(ProjectSettings.globalize_path("res://assets/art/%s.png" % k))
+	print("Recortes: ", CARDS.size() + (CARDS2.size() if img2 != null else 0))
 	quit()

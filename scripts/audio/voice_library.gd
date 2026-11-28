@@ -17,7 +17,8 @@ const VOICES := {
 	&"brasa": [215.0, 1.05, "rough"], &"fungo": [300.0, 1.3, "plain"], &"gloop": [192.0, 0.85, "wobble"],
 	&"grunk": [82.0, 0.74, "rough"], &"huesos": [122.0, 1.12, "rattle"], &"kraki": [102.0, 0.8, "wobble"],
 	&"ojon": [325.0, 1.35, "wobble"], &"tornillo": [156.0, 1.0, "robot"], &"xyla": [288.0, 1.22, "plain"],
-	&"zorp": [355.0, 1.42, "robot"],
+	&"zorp": [355.0, 1.42, "robot"], &"illidan": [118.0, 0.93, "rough"], &"hit0m1": [262.0, 1.04, "plain"],
+	&"chanekill": [305.0, 1.3, "plain"], &"elcris": [94.0, 0.86, "plain"],
 }
 const VOWELS := {"a": [800.0, 1250.0], "e": [500.0, 1900.0], "i": [320.0, 2350.0], "o": [480.0, 880.0], "u": [340.0, 720.0]}
 ## Cada sílaba: [vocal, duración (s), tono inicial, tono final] (multiplican el tono base).
