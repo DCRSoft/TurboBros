@@ -28,6 +28,7 @@ func add_race(entries: Array) -> void:
 			p["name"] = k["name"]
 			p["human"] = k["human"]
 			p["team"] = team
+			p["look"] = e.get("look", {})
 			p["points"] += pts
 			p["wins"] += 1 if int(e["place"]) == 1 else 0
 			p["races"] += 1
@@ -95,5 +96,5 @@ static func entries_from(results: Array) -> Array:
 		var kart: Kart = r.get("kart") if is_instance_valid(r.get("kart")) else null
 		if kart == null or kart.score_keys.is_empty():
 			continue
-		out.append({"keys": kart.score_keys, "team": int(r["team"]), "points": int(r["points"]), "place": int(r["place"])})
+		out.append({"keys": kart.score_keys, "team": int(r["team"]), "points": int(r["points"]), "place": int(r["place"]), "look": kart.look})
 	return out

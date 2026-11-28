@@ -231,3 +231,7 @@ Tras elegir personajes, en la pantalla de pista se alterna con Y / C / Tab entre
 
 Pistas nuevas 15 y 16: Alcantarillas Tóxicas y Bastión Tenebroso.
 
+## Premiación y estadísticas
+
+Al acabar la cuarta carrera de una copa hay una premiación animada: podio 3D con los karts ganadores (o los equipos), trofeo, confeti y fuegos artificiales. En el menú principal, **Estadísticas** muestra por perfil las carreras, victorias, podios, puntos, victorias en equipo, copas ganadas, personaje y kart más usados y el mejor tiempo y victorias de cada pista. Al cruzar la meta, el cronómetro de tu vista se detiene en tu tiempo final.
+

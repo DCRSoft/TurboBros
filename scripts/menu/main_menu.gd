@@ -38,7 +38,7 @@ func _ready() -> void:
 	_box.set_anchors_preset(Control.PRESET_CENTER_RIGHT if has_cover else Control.PRESET_CENTER)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_box.add_theme_constant_override("separation", 18)
+	_box.add_theme_constant_override("separation", 12)
 	if has_cover:
 		_box.anchor_left = 0.72
 		_box.anchor_right = 0.72
@@ -91,7 +91,7 @@ func _rebuild() -> void:
 		_ids.append(&"update")
 	elif _state == &"ready":
 		_ids.append(&"install")
-	_ids.append_array([&"play", &"online", &"options", &"quit"])
+	_ids.append_array([&"play", &"online", &"stats", &"options", &"quit"])
 	for id in _ids:
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 34)
@@ -108,6 +108,7 @@ func _text_for(id: StringName) -> String:
 		&"install": return "⟳ Instalar y reiniciar"
 		&"play": return "Jugar (local)"
 		&"online": return "En línea"
+		&"stats": return "Estadísticas"
 		&"options": return "Opciones"
 		&"quit": return "Salir"
 	return str(id)
@@ -180,6 +181,8 @@ func _activate() -> void:
 			get_tree().change_scene_to_file("res://scenes/menu/online_menu.tscn")
 		&"options":
 			get_tree().change_scene_to_file(OPTIONS)
+		&"stats":
+			get_tree().change_scene_to_file("res://scenes/menu/stats.tscn")
 		&"quit":
 			Updater.quit_game()
 		&"update":

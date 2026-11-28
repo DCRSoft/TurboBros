@@ -36,6 +36,23 @@ func _run() -> void:
 	race.results._activate(&"standings")
 	await get_tree().create_timer(0.6).timeout
 	_save("copa_clasificacion")
+	# Premiación (última carrera de la copa) y estadísticas
+	GameSession.cup.race_index = 3
+	GameSession.cup.recorded = 3
+	race.results._t0 = 0
+	race.results._build_page(2)
+	await get_tree().create_timer(4.6).timeout
+	_save("copa_premiacion")
+	race.queue_free()
+	for t in ["01_costa", "02_neon", "11_cuarzo"]:
+		PlayerProfiles.record_race(a, t, 1, 15, 81.0 + randf() * 20.0, {"character": &"drancr", "vehicle": &"azulon", "team_won": true})
+	PlayerProfiles.record_cup_win(a, "Copa Titán")
+	PlayerProfiles.assign(Seat.DeviceKind.KEYBOARD, 0, a)
+	PlayerProfiles.create("Dran")
+	var stats: Control = load("res://scenes/menu/stats.tscn").instantiate()
+	add_child(stats)
+	await get_tree().create_timer(0.6).timeout
+	_save("estadisticas")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://shot_cups.json"))
 	get_tree().quit()
 

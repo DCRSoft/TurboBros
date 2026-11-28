@@ -16,7 +16,7 @@ var _opts: Array[StringName] = []
 var _online := false
 var _t0 := 0
 var _manager: RaceManager
-var _page := 0               ## 0 = resultados de la carrera, 1 = clasificación (copa / sesión)
+var _page := 0               ## 0 = resultados de la carrera, 1 = clasificación (copa / sesión), 2 = premiación de copa
 var _standings := false      ## ¿hay clasificación que enseñar?
 var _hint: Label
 
@@ -111,6 +111,14 @@ func _build_page(page: int) -> void:
 		_standings_page(title, body)
 		_buttons_bar(root)
 		return
+	if page == 2 and cup != null:
+		title.text = "¡CAMPEONES DE LA %s!" % cup.title().to_upper()
+		title.add_theme_font_size_override("font_size", 52)
+		var ceremony := CupCeremony.new()
+		ceremony.setup(cup.board)
+		body.add_child(ceremony)
+		_buttons_bar(root)
+		return
 
 	# Podio (3 primeros) a la izquierda
 	var podium := HBoxContainer.new()
@@ -161,7 +169,11 @@ func _buttons_bar(root: VBoxContainer) -> void:
 	bar.add_theme_constant_override("separation", 20)
 	root.add_child(bar)
 	_opts.clear()
-	if _page == 0 and _standings:
+	if _page == 0 and cup != null and cup.finished():
+		_opts.append(&"ceremony")
+	elif _page == 2:
+		_opts.append(&"standings")
+	elif _page == 0 and _standings:
 		_opts.append(&"standings")
 		if cup == null:
 			_opts.append(&"lobby")
@@ -194,6 +206,7 @@ func _buttons_bar(root: VBoxContainer) -> void:
 func _option_text(id: StringName) -> String:
 	match id:
 		&"standings": return "Ver clasificación"
+		&"ceremony": return "¡A la premiación!"
 		&"next": return "Siguiente carrera"
 		&"main": return "Menú principal"
 	if _online:
@@ -398,7 +411,7 @@ func _move(d: int) -> void:
 
 ## B / Esc: de la clasificación vuelve a la carrera; en resultados va al menú (en copa no hace nada, para no abandonarla).
 func _go_back() -> void:
-	if _page == 1:
+	if _page != 0:
 		_activate(&"results")
 	elif GameSession.cup == null:
 		_activate(&"lobby" if _online else &"main")
@@ -407,9 +420,10 @@ func _go_back() -> void:
 func _activate(id: StringName) -> void:
 	if not _shown or Time.get_ticks_msec() - _t0 < 800:   # evita saltarla sin querer (se sigue pulsando A al acabar)
 		return
-	if id == &"standings" or id == &"results":   # cambio de página, sin salir
-		_build_page(1 if id == &"standings" else 0)
-		_t0 = Time.get_ticks_msec() - 500   # pequeña pausa para no encadenar pulsaciones
+	if id == &"standings" or id == &"results" or id == &"ceremony":   # cambio de página, sin salir
+		_build_page(1 if id == &"standings" else (2 if id == &"ceremony" else 0))
+		# pausa para no encadenar pulsaciones; la premiación se deja ver unos segundos antes de poder saltarla
+		_t0 = Time.get_ticks_msec() + (2200 if id == &"ceremony" else -500)
 		return
 	_shown = false
 	AudioManager.stop_engines()

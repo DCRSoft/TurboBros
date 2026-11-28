@@ -88,6 +88,7 @@ var alias := ""                      ## alias del jugador (perfil); vacío = bot
 var profile_ids: Array[String] = []  ## perfiles locales que conducen este kart (para las estadísticas)
 var score_keys: Array[Dictionary] = []  ## personas del kart para los marcadores (Scoreboard): {"key","name","human"}
 var vehicle_id: StringName = &""
+var look := {}                       ## {"vehicle","driver","gunner","color"} para la premiación de copa
 
 # Multijugador en línea (ver NetSession / NetSync). Offline: net_id = -1 y net_remote = false.
 var net_id := -1          ## índice del kart en la carrera (igual en todos los equipos)
@@ -320,6 +321,7 @@ func apply_look(vehicle: VehicleData, driver: CharacterData, gunner: CharacterDa
 	if _look != null:
 		_look.queue_free()
 	_look = KartVisual.build(vehicle, driver, gunner, body_color)
+	look = {"vehicle": vehicle.id, "driver": driver.id, "gunner": gunner.id if gunner != null else &"", "color": body_color}
 	body.add_child(_look)
 	var hitter := gunner if gunner != null else driver   # golpea el artillero; en karts solos, el conductor
 	if hitter != null and _glove_mat != null:

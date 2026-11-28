@@ -1470,6 +1470,7 @@ func _run() -> void:
 	await _test_flamethrower()
 	await _test_hazards()
 	await _test_cups()
+	await _test_finish_and_stats()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -2300,6 +2301,87 @@ func _test_cups() -> void:
 	GameSession.memory.erase("cup_mode")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_cups.json"))
 	PlayerProfiles.use_path(old_path)
+
+
+func _test_finish_and_stats() -> void:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}]
+	GameSession.bot_teams = [-1, -1]
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var k: Kart = race.human_karts[0]
+	var hud: RaceHud = race.split.cells[0].hud._race_hud
+	m.state = RaceManager.State.RACING
+	await _ticks(10)
+	hud.kart = k
+	hud.manager = m
+	var running := hud.shown_time()
+	var r := m.get_racer(k)
+	m._finish(r)
+	var final := hud.shown_time()
+	await _ticks(40)
+	_check("meta: el tiempo del HUD se detiene al cruzar la meta (la carrera de los demás sigue)",
+			running >= 0.0 and absf(hud.shown_time() - final) < 0.0001 and m.race_time > final + 0.4,
+			"final %.2f, carrera %.2f" % [final, m.race_time])
+	race.queue_free()
+	await get_tree().process_frame
+	# Podio de la copa: individual (conductor y artillero juntos) y por equipos
+	var look_a := {"vehicle": &"azulon", "driver": &"drancr", "gunner": &"clarstar", "color": Color.RED}
+	var look_b := {"vehicle": &"cohete", "driver": &"gloop", "gunner": &"", "color": Color.BLUE}
+	var b := Scoreboard.new()
+	b.add_race([{"keys": [{"key": "p:a", "name": "Ana", "human": true}, {"key": "p:b", "name": "Beto", "human": true}], "team": -1, "points": 15, "place": 1, "look": look_a},
+			{"keys": [{"key": "bot:g:1", "name": "Bot Gloop", "human": false}], "team": -1, "points": 12, "place": 2, "look": look_b}])
+	var c := CupCeremony.contenders_of(b)
+	_check("premiación: podio individual con conductor y artillero en el mismo escalón", c.size() == 2 and c[0]["title"] == "Ana + Beto"
+			and c[0]["points"] == 15 and c[1]["title"] == "Bot Gloop", str(c.map(func(x: Dictionary) -> String: return x["title"])))
+	var tb := Scoreboard.new()
+	tb.add_race([{"keys": [{"key": "p:a", "name": "Ana", "human": true}], "team": 1, "points": 15, "place": 1, "look": look_a},
+			{"keys": [{"key": "bot:g:1", "name": "Bot Gloop", "human": false}], "team": 0, "points": 12, "place": 2, "look": look_b}])
+	var tc := CupCeremony.contenders_of(tb)
+	_check("premiación: por equipos cada escalón es un equipo", tc.size() == 2 and tc[0]["title"] == "Equipo Azul" and tc[1]["title"] == "Equipo Rojo")
+	var show := CupCeremony.new()
+	show.setup(b)
+	add_child(show)
+	await _ticks(3)
+	show._process(4.0)
+	_check("premiación: monta el podio, los karts caen y aparece el trofeo", show._karts.size() == 2 and show._karts[0].visible
+			and show._trophy.visible and show._confetti.emitting and CupCeremony.drop_height(2.0) == 0.0 and CupCeremony.drop_height(0.0) == 1.0)
+	show.queue_free()
+	await _ticks(2)
+	# Pantalla de estadísticas
+	var old_path := PlayerProfiles.path
+	PlayerProfiles.use_path("user://test_stats.json")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_stats.json"))
+	PlayerProfiles.use_path("user://test_stats.json")
+	var empty: Control = load("res://scenes/menu/stats.tscn").instantiate()
+	add_child(empty)
+	await _ticks(2)
+	empty.move(1)
+	empty.queue_free()
+	var a := PlayerProfiles.create("Zeta")
+	var a2 := PlayerProfiles.create("Ypsi")
+	PlayerProfiles.record_race(a, "01_costa", 1, 15, 75.5, {"character": &"gloop", "vehicle": &"cohete", "team_won": true})
+	PlayerProfiles.record_cup_win(a, "Copa Chispa")
+	var screen: Control = load("res://scenes/menu/stats.tscn").instantiate()
+	add_child(screen)
+	await _ticks(2)
+	var start: int = screen.index
+	screen.move(1)
+	var other: int = screen.index
+	screen.move(1)
+	_check("estadísticas: lista los perfiles, navega y calcula lo más usado", screen._ids.size() == 2 and other != start and screen.index == start
+			and screen.most_used({"a": 1, "b": 3}) == "b" and screen.time_text(75.5) == "1:15.50" and screen.page_count() >= 1)
+	screen.queue_free()
+	await _ticks(2)
+	PlayerProfiles.delete(a2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_stats.json"))
+	PlayerProfiles.use_path(old_path)
+	GameSession.reset()
 
 
 func _test_bots() -> void:

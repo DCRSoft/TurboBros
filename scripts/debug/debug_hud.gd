@@ -111,7 +111,7 @@ func _process(_delta: float) -> void:
 	if race != null:
 		var r := race.get_racer(kart)
 		if r != null:
-			lines.append("Vuelta %d/%d   Tiempo %s" % [race.lap_of(r), race.laps, race.format_time(race.race_time)])
+			lines.append("Vuelta %d/%d   Tiempo %s" % [race.lap_of(r), race.laps, race.format_time(r.finish_time if r.finished and r.finish_time >= 0.0 else race.race_time)])
 		_center.text = race.center_text(kart)
 	if kart.team >= 0:
 		lines.append("Equipo %s" % GameSession.TEAM_NAMES[kart.team])

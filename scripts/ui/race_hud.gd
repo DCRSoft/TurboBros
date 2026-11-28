@@ -67,6 +67,14 @@ func _draw() -> void:
 	_draw_hint(view, s)
 
 
+## Tiempo que enseña esta vista: el de carrera y, tras cruzar la meta, el tiempo final de este kart (ya no avanza).
+func shown_time() -> float:
+	var r := manager.get_racer(kart)
+	if r != null and r.finished and r.finish_time >= 0.0:
+		return r.finish_time
+	return manager.race_time
+
+
 func _draw_position(at: Vector2, s: float, lap: int) -> void:
 	var pos := clampi(kart.race_position, 1, maxi(kart.race_total, 1))
 	var accent := place_color(pos)
@@ -90,7 +98,11 @@ func _draw_position(at: Vector2, s: float, lap: int) -> void:
 	var h2 := 58.0 * s
 	UiKit.draw_plate(self, Rect2(p2, Vector2(w, h2)), STEEL, 12.0 * s)
 	_text(p2 + Vector2(14.0 * s, 24.0 * s), "VUELTA %d/%d" % [lap, manager.laps], int(20.0 * s), Color(1.0, 0.85, 0.4))
-	_text(p2 + Vector2(14.0 * s, 48.0 * s), manager.format_time(manager.race_time), int(19.0 * s), Color(0.85, 0.9, 1.0))
+	var r := manager.get_racer(kart)
+	var done := r != null and r.finished and r.finish_time >= 0.0
+	_text(p2 + Vector2(14.0 * s, 48.0 * s), manager.format_time(shown_time()), int(19.0 * s), Color(1.0, 0.85, 0.3) if done else Color(0.85, 0.9, 1.0))
+	if done:
+		_text(p2 + Vector2(110.0 * s, 48.0 * s), "META", int(17.0 * s), Color(0.45, 1.0, 0.55))
 
 
 func _draw_speed(view: Vector2, s: float) -> void:
