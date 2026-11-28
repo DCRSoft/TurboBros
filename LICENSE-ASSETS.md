@@ -7,6 +7,7 @@ Copyright (c) 2026 DCRSoft. **Todos los derechos reservados / All rights reserve
 Esta licencia (de derechos reservados) se aplica a:
 
 - **Todas las imágenes** del juego y de su promoción: la portada y cualquier otro arte, ilustración, icono o textura propios (carpeta `assets/` y equivalentes).
+- **Las voces grabadas** de los personajes (carpeta `assets/audio/voices/`).
 - **Los personajes**: nombres, diseños, descripciones e historia de DranCr, Agnelopolus, EnD, ClarStar, PoleWar, FerChaos y del resto de la plantilla (carpeta `data/characters/`).
 
 This all-rights-reserved notice applies to all images of the game and its promotion, and to the characters (names, designs, descriptions and lore).
