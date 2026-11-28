@@ -43,10 +43,21 @@ func _run() -> void:
 		await get_tree().process_frame
 		var scene_o: Node = load("res://scenes/menu/online_lobby.tscn").instantiate()
 		add_child(scene_o)
+		var phase := "wait"
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--phase="):
+				phase = arg.get_slice("=", 1)
+		await get_tree().process_frame
+		if phase != "wait":
+			NetSession.set_host_phase("select")
+			scene_o.handle_action(0, 0, "swap")
+		if phase == "track":
+			NetSession.set_host_phase("track")
 		await get_tree().create_timer(2.0).timeout
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/art/sala_en_linea.png"))
-		print("Guardado: sala_en_linea.png")
+		var file := "sala_en_linea%s.png" % ("" if phase == "wait" else "_" + phase)
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/art/" + file))
+		print("Guardado: ", file)
 		NetSession.leave()
 		get_tree().quit()
 		return

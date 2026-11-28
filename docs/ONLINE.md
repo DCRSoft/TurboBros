@@ -6,11 +6,13 @@ Usa el **multijugador de alto nivel de Godot sobre ENet** (`ENetMultiplayerPeer`
 1. Menú principal → **En línea**.
 2. Un jugador elige **Crear partida** (anfitrión). La sala muestra su IP local.
 3. Los demás eligen **Unirse a una partida**, escriben la IP del anfitrión (hace falta teclado) y pulsan Enter.
-4. En la sala cada PC elige **vehículo y personaje** y se marca **listo** (A). Con **Y / E / ;** una PC pasa de 1 a 2 jugadores (conductor + artillero, con dos dispositivos); el artillero elige personaje con LB/RB o `,` `.`.
-5. El anfitrión ajusta bots (`-`/`+`), vueltas (`[` `]`) y fuego amigo (`F`) y da la salida con Enter/Start cuando todos están listos.
-6. Al terminar, resultados y vuelta a la sala sin perder la conexión.
+4. La sala avanza en **tres fases** que marca el anfitrión:
+   1. **Sala (esperando jugadores):** el anfitrión elige el **tipo de partida** (modo, bots, dificultad, vueltas, fuego amigo) con ▲ ▼ ◀ ▶ y todos ven quién se ha conectado. **Start / Enter** continúa.
+   2. **Personajes y karts:** cada PC elige personaje y kart y se marca **listo** (A). **Y** sube o baja un **acompañante** (un segundo personaje sin jugador; **LB/RB** lo cambian, `Z`/`X` en teclado). Un **segundo jugador** de la misma PC se sube como artillero pulsando **A** en su mando (B lo baja).
+   3. **Pista:** con todos listos, el anfitrión elige pista o copa (los demás la ven) y da la salida con **A**; **B** vuelve a la fase anterior.
+5. Al terminar, resultados y vuelta a la sala (fase 1) sin perder la conexión.
 
-Reglas: **1 o 2 jugadores por PC, una sola vista**; hasta **8 karts** entre humanos y bots (los bots los simula el anfitrión).
+Reglas: **1 o 2 jugadores por PC, una sola vista**; hasta **12 karts** entre humanos y bots (los bots los simula el anfitrión).
 Por Internet, el anfitrión debe abrir/redirigir el puerto **UDP 24680** en su router (o usar una VPN tipo Radmin/ZeroTier/Tailscale).
 
 ## Cómo funciona

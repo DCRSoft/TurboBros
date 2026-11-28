@@ -8,6 +8,7 @@ class Entry:
 	var seat: Seat
 	var char_idx := 0
 	var ready := false
+	var companion := -1   ## solo jugador solo: personaje que lo acompaña en el kart (-1 = va solo)
 
 var entries: Array[Entry] = []
 var kart_vehicle: Array[int] = []   ## índice de vehículo de cada kart
@@ -49,7 +50,13 @@ func _init(p_setups: Array[Dictionary], p_vehicles: Array[VehicleData] = [], p_c
 func restore_choices() -> void:
 	var chars: Dictionary = GameSession.memory.get("chars", {})
 	var vehs: Dictionary = GameSession.memory.get("vehicles", {})
+	var mates: Dictionary = GameSession.memory.get("companions", {})
 	for e in entries:
+		var mate: String = mates.get(_dev_key(e.seat), "")
+		if e.seat.role == Seat.Role.SOLO:
+			for ci in characters.size():
+				if String(characters[ci].id) == mate:
+					e.companion = ci
 		var cid: String = chars.get(_dev_key(e.seat), "")
 		for ci in characters.size():
 			if String(characters[ci].id) == cid:
@@ -76,6 +83,29 @@ func cycle_character(e: Entry, dir: int) -> void:
 	if e.ready:
 		return
 	e.char_idx = posmod(e.char_idx + dir, characters.size())
+
+
+## Jugador solo: sube o baja a un acompañante (empieza siendo su pareja de la portada). Devuelve true si cambió.
+func toggle_companion(e: Entry) -> bool:
+	if e.ready or e.seat.role != Seat.Role.SOLO:
+		return false
+	e.companion = -1 if e.companion >= 0 else default_companion(characters, e.char_idx)
+	return true
+
+
+func cycle_companion(e: Entry, dir: int) -> bool:
+	if e.ready or e.companion < 0:
+		return false
+	e.companion = posmod(e.companion + dir, characters.size())
+	return true
+
+
+static func default_companion(list: Array[CharacterData], driver: int) -> int:
+	var partner := list[driver].partner
+	for ci in list.size():
+		if partner != &"" and list[ci].id == partner:
+			return ci
+	return (driver + 1) % list.size()
 
 
 ## Solo el jugador solo o el conductor eligen vehículo. Devuelve true si cambió.
@@ -120,7 +150,10 @@ func driver_character(kart_index: int) -> CharacterData:
 
 func gunner_character(kart_index: int) -> CharacterData:
 	var e := _seat_entry(kart_index, true)
-	return characters[e.char_idx] if e else null
+	if e != null:
+		return characters[e.char_idx]
+	var solo := _seat_entry(kart_index, false)
+	return characters[solo.companion] if solo != null and solo.companion >= 0 else null
 
 
 func kart_delta(kart_index: int) -> StatDelta:
@@ -144,12 +177,20 @@ func synergy_text(kart_index: int) -> String:
 func apply() -> void:
 	var chars: Dictionary = GameSession.memory.get("chars", {})
 	var vehs: Dictionary = GameSession.memory.get("vehicles", {})
+	var mates: Dictionary = GameSession.memory.get("companions", {})
+	for i in setups.size():
+		setups[i]["companion"] = &""
 	for e in entries:
+		if e.seat.role == Seat.Role.SOLO:
+			var mate: StringName = characters[e.companion].id if e.companion >= 0 else &""
+			setups[e.kart_index]["companion"] = mate
+			mates[_dev_key(e.seat)] = String(mate)
 		e.seat.character_id = characters[e.char_idx].id
 		chars[_dev_key(e.seat)] = String(e.seat.character_id)
 		if e.seat.role != Seat.Role.GUNNER:
 			vehs[_dev_key(e.seat)] = String(vehicles[kart_vehicle[e.kart_index]].id)
 	GameSession.memory["chars"] = chars
 	GameSession.memory["vehicles"] = vehs
+	GameSession.memory["companions"] = mates
 	for i in setups.size():
 		setups[i]["vehicle"] = vehicles[kart_vehicle[i]].id

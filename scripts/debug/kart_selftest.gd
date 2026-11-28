@@ -578,7 +578,7 @@ func _test_net_spec() -> void:
 			and kl[0]["seats"] == 2 and kl[1]["seats"] == 1)
 	_check("red: vueltas y fuego amigo van en la especificación", s1["laps"] == 2 and s1["friendly_fire"])
 	var many := {"peers": {1: peer_a, 2: peer_b, 3: peer_b}, "laps": 1, "bots": 9, "friendly_fire": false}
-	_check("red: máximo 8 karts en total", NetSession.build_spec(many, 1)["karts"].size() == 8)
+	_check("red: máximo 12 karts en total", NetSession.build_spec(many, 1)["karts"].size() == 12)
 	_check("red: fuera de línea no hay sesión en línea", not NetSession.online and not NetSession.is_host() and NetSession.my_id() == 1)
 
 
@@ -1475,6 +1475,7 @@ func _run() -> void:
 	await _test_open_track()
 	await _test_nuke()
 	await _test_sky_attacks()
+	await _test_voices_and_crew()
 	await _test_elimination()
 	await _test_profiles()
 	await _test_bots()
@@ -1833,10 +1834,14 @@ func _test_shortcuts() -> void:
 			all_ok = all_ok and mono and absf(last_s - a.ib * c.step) < 6.0
 			if not mono or absf(last_s - a.ib * c.step) >= 6.0:
 				detail += " progreso %s (%.0f vs %.0f)" % [tr.id, last_s, a.ib * c.step]
-			# Hueco en el muro principal en la salida y muro intacto lejos de ella
-			if not (c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)):
-				detail += " muro %s ia=%d ib=%d lado=%d" % [tr.id, a.ia, a.ib, int(a.side)]
-			all_ok = all_ok and c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)
+			# El muro principal se abre donde el atajo pisa su borde (en la salida) y sigue entero al otro lado y lejos de ella.
+			# En los puentes la salida no tiene muro que abrir: su carril va dentro de la carretera.
+			if a.height <= 0.0:
+				var edge := func(i: int, side: float) -> Vector3: return c.points[i] + c.rights[i] * side * (c.road_half_width + 0.3)
+				var open_ok: bool = c._covered_by_shortcut(edge.call(a.ia + 2, a.side), a.ia + 2) 						and not c._covered_by_shortcut(edge.call(a.ia + 2, -a.side), a.ia + 2) 						and not c._covered_by_shortcut(edge.call(a.ia + 40, a.side), a.ia + 40)
+				if not open_ok:
+					detail += " muro %s ia=%d lado=%d" % [tr.id, a.ia, int(a.side)]
+				all_ok = all_ok and open_ok
 		c.queue_free()
 	_check("atajos: las pistas con atajo en su arte lo tienen, es más corto (20 m o más en las rutas alternas de la 29) y no pisa la carretera", all_ok and min_gain >= 20.0 and min_sep >= 20.0,
 			"ahorro mínimo %.0f m, separación mínima %.0f m,%s" % [min_gain, min_sep, detail])
@@ -2673,6 +2678,88 @@ func _test_sky_attacks() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+func _test_voices_and_crew() -> void:
+	var all_ok := true
+	for ch in DataCatalog.characters():
+		for kind in VoiceLibrary.KINDS:
+			var seen := {}
+			for i in VoiceLibrary.VARIANTS:
+				var s := VoiceLibrary.synth(ch, kind, i)
+				all_ok = all_ok and s.size() > 1500
+				seen[hash(s)] = true
+			all_ok = all_ok and seen.size() == VoiceLibrary.VARIANTS
+	_check("voces: cada personaje tiene 3 variantes distintas de cada reacción", all_ok)
+	var k: Kart = load("res://scenes/kart/kart.tscn").instantiate()
+	if k != null:
+		add_child(k)
+		k.character = DataCatalog.characters()[0]
+		var was := AudioManager.sfx_volume
+		AudioManager.sfx_volume = 0.5
+		AudioManager.voice_log.clear()
+		var first := AudioManager.voice(k, &"boost")
+		var again := AudioManager.voice(k, &"boost")
+		var interrupts := AudioManager.voice(k, &"hurt")
+		_check("voces: no se atropellan y un golpe interrumpe al grito de turbo", first and not again and interrupts and AudioManager.voice_log.size() == 2)
+		AudioManager.sfx_volume = was
+		k.queue_free()
+
+	# Acompañante: un jugador solo puede llevar a otro personaje en su kart
+	var seat := Seat.new()
+	var seats: Array[Seat] = [seat]
+	var setups: Array[Dictionary] = [{"slot": 0, "seats": seats, "team": -1}]
+	GameSession.reset()
+	var model := SelectModel.new(setups)
+	var e := model.entries[0]
+	var alone := model.gunner_character(0) == null
+	model.toggle_companion(e)
+	var mate := model.gunner_character(0)
+	model.cycle_companion(e, 1)
+	var other := model.gunner_character(0)
+	model.apply()
+	_check("acompañante: se añade, se cambia y llega a la carrera", alone and mate != null and other != null and other != mate
+			and setups[0]["companion"] == other.id)
+	var roster := {"peers": {1: {"name": "A", "vehicle": "azulon", "driver": "drancr", "gunner": "end", "companion": "grunk", "seats": 1},
+			2: {"name": "B", "vehicle": "azulon", "driver": "end", "gunner": "polewar", "companion": "grunk", "seats": 2}},
+			"laps": 1, "bots": 0, "friendly_fire": false}
+	var karts: Array = NetSession.build_spec(roster, 1)["karts"]
+	_check("acompañante en línea: va en el kart si juega una persona; con dos manda el artillero",
+			karts[0]["gunner"] == "grunk" and karts[0]["seats"] == 1 and karts[1]["gunner"] == "polewar" and karts[1]["seats"] == 2)
+	GameSession.reset()
+
+	# Sala por fases: tipo de partida -> personajes -> pista
+	NetSession.bind_ip = "127.0.0.1"
+	NetSession.host_game(7791)
+	var lobby: Control = load("res://scenes/menu/online_lobby.tscn").instantiate()
+	add_child(lobby)
+	await get_tree().process_frame
+	var start_phase := String(NetSession.roster["phase"])
+	lobby.handle_action(0, 0, "right")   # 1.ª opción: el modo
+	var mode := int(NetSession.roster["mode"])
+	lobby.handle_action(0, 0, "start")
+	var phase_select := String(NetSession.roster["phase"])
+	lobby.handle_action(0, 0, "swap")
+	var with_mate := String(NetSession.roster["peers"][1]["companion"])
+	lobby.handle_action(0, 1, "confirm")   # un 2.º mando se sube como artillero
+	var two := int(NetSession.roster["peers"][1]["seats"])
+	lobby.handle_action(0, 1, "back")
+	var one := int(NetSession.roster["peers"][1]["seats"])
+	lobby.handle_action(0, 0, "confirm")
+	await get_tree().create_timer(1.3).timeout
+	var phase_track := String(NetSession.roster["phase"])
+	lobby.handle_action(0, 0, "back")
+	var back_ready: bool = NetSession.roster["peers"][1]["ready"]
+	_check("sala: empieza esperando jugadores y el anfitrión elige el modo", start_phase == "wait" and mode == 1)
+	_check("sala: Y sube un acompañante (no un jugador) y un 2.º mando entra y sale como artillero",
+			phase_select == "select" and with_mate != "" and two == 2 and one == 1, "%s %d %d" % [with_mate, two, one])
+	_check("sala: con todos listos pasa a la pista y al volver hay que confirmar de nuevo",
+			phase_track == "track" and String(NetSession.roster["phase"]) == "select" and not back_ready)
+	lobby.queue_free()
+	NetSession.leave()
+	NetSession.bind_ip = "*"
+	GameSession.reset()
+	await get_tree().process_frame
 
 
 func _test_elimination() -> void:

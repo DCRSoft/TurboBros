@@ -15,7 +15,7 @@ static func get_stream(name: StringName) -> AudioStreamWAV:
 
 static func names() -> Array[StringName]:
 	return [&"beep", &"go", &"boost", &"pickup", &"use_item", &"hit", &"explosion", &"drift_tick",
-			&"landing", &"absorb", &"engine", &"ui_move", &"ui_confirm", &"ui_back", &"pad", &"stall", &"lastlap"]
+			&"landing", &"absorb", &"engine", &"ui_move", &"ui_confirm", &"ui_back", &"pad", &"stall", &"lastlap", &"crash", &"punch", &"debuff"]
 
 
 static func _build(name: StringName) -> AudioStreamWAV:
@@ -36,6 +36,9 @@ static func _build(name: StringName) -> AudioStreamWAV:
 		&"ui_back": return _wav(_arpeggio([520.0, 390.0], 0.05))
 		&"pad": return _wav(_sweep(300.0, 1300.0, 0.28, 0.12, 3.0))
 		&"stall": return _wav(_mix(_sweep(240.0, 55.0, 0.55, 0.55, 3.0), _noise(0.55, 5.0), 0.7))
+		&"crash": return _wav(_mix(_mix(_tone(210.0, 0.32, 40.0, 10.0), _tone(347.0, 0.22, 0.0, 12.0), 0.7), _noise(0.3, 9.0), 0.9))
+		&"punch": return _wav(_mix(_sweep(520.0, 90.0, 0.2, 0.45, 5.0), _tone(75.0, 0.16, 0.0, 10.0), 0.9))
+		&"debuff": return _wav(_arpeggio([740.0, 622.0, 523.0, 415.0], 0.075))
 		&"lastlap": return _wav(_arpeggio([523.0, 659.0, 784.0, 1047.0, 1319.0], 0.06))
 	push_error("Sonido desconocido: %s" % name)
 	return _wav(PackedFloat32Array([0.0]))

@@ -10,6 +10,7 @@ var tracks: Array[TrackData] = []
 var index := 0
 
 var _title: Label
+var _note := ""
 var _tiles: Array[PanelContainer] = []
 var _styles: Array[StyleBoxTexture] = []
 var _big: TextureRect
@@ -19,7 +20,7 @@ var _facts: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tracks = DataCatalog.tracks()
 	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
@@ -80,7 +81,7 @@ func _ready() -> void:
 	_facts = _label(side, 16, Color(1.0, 0.85, 0.4))
 	_facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var help := _label(root, 16, Color(0.85, 0.87, 0.95))
-	help.text = "Mover: stick / flechas  ·  A / Enter: elegir esta pista  ·  B / Esc: cancelar"
+	help.text = "Mover: stick / flechas  ·  A / Enter: elegir esta pista  ·  B / Esc: volver"
 	refresh()
 
 
@@ -106,6 +107,14 @@ func current_id() -> StringName:
 	return tracks[index].id if not tracks.is_empty() else &""
 
 
+## Texto extra junto al título (modo de juego, copa elegida, controles).
+func set_note(text: String) -> void:
+	if text != _note:
+		_note = text
+		if not _tiles.is_empty():
+			refresh()
+
+
 ## Mueve la selección por la cuadrícula (se envuelve por los bordes).
 func move(dx: int, dy: int) -> void:
 	var n := tracks.size()
@@ -123,6 +132,8 @@ func refresh() -> void:
 		_tiles[i].visible = i / PAGE == index / PAGE
 	if _title != null and not tracks.is_empty():
 		_title.text = "Elige la pista   ·   página %d de %d" % [index / PAGE + 1, ceili(float(tracks.size()) / PAGE)]
+		if _note != "":
+			_title.text += "\n" + _note
 	for i in _tiles.size():
 		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if i == index else Color(0.7, 0.72, 0.8)
 		_tiles[i].modulate = Color.WHITE if i == index else Color(0.75, 0.75, 0.8)

@@ -57,6 +57,7 @@ func _ready() -> void:
 	for hk in human_karts:
 		AudioManager.attach_kart(hk)
 	AudioManager.attach_race(manager)
+	AudioManager.watch_karts(karts)
 	manager.elimination = GameSession.elimination and not circuit.open
 	manager.setup(circuit, karts, laps)
 	if not circuit.obstacle_defs.is_empty() or not circuit.zone_defs.is_empty() or not circuit.portal_defs.is_empty():
@@ -158,6 +159,9 @@ func _build_offline() -> Array:
 				gunner = ch
 			else:
 				driver = ch
+		var mate: StringName = setups[i].get("companion", &"")
+		if gunner == null and mate != &"":   # acompañante sin jugador
+			gunner = DataCatalog.character(mate)
 		var k := _spawn(grid, _color(team, vehicle.body_color), vehicle, driver, gunner)
 		grid += 1
 		k.team = team

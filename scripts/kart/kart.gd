@@ -604,7 +604,10 @@ func _update_ground(delta: float) -> void:
 	else:
 		air_time += delta
 	var target_up := ground_normal if grounded else Vector3.UP
-	_smooth_up = _smooth_up.slerp(target_up, clampf(delta * 10.0, 0.0, 1.0)).normalized()
+	if _smooth_up.dot(target_up) > 0.99999:   # casi iguales: slerp no puede sacar un eje fiable
+		_smooth_up = target_up
+	else:
+		_smooth_up = _smooth_up.slerp(target_up, clampf(delta * 10.0, 0.0, 1.0)).normalized()
 
 
 func _on_landing(t: float) -> void:

@@ -62,6 +62,9 @@ func _process(delta: float) -> void:
 			"right": model.cycle_character(e, 1)
 			"up": model.cycle_vehicle(e, -1)
 			"down": model.cycle_vehicle(e, 1)
+			"swap": model.toggle_companion(e)
+			"lb": model.cycle_companion(e, -1)
+			"rb": model.cycle_companion(e, 1)
 			"confirm": model.toggle_ready(e)
 			"back":
 				if e.ready:
@@ -97,6 +100,14 @@ func _start() -> void:
 	get_tree().change_scene_to_file(TRACK_SELECT)
 
 
+static func companion_text(list: Array[CharacterData], e: SelectModel.Entry) -> String:
+	if e.seat.role != Seat.Role.SOLO:
+		return ""
+	if e.companion < 0:
+		return "Y: añadir acompañante"
+	return "Te acompaña: ◀ %s ▶  (Y: quitar)" % list[e.companion].display_name
+
+
 func _device_name(seat: Seat) -> String:
 	return InputManager.describe_seat(seat).get_slice(" (", 0)
 
@@ -121,11 +132,12 @@ func _refresh() -> void:
 			"ready": e.ready, "char_idx": e.char_idx, "veh_idx": model.kart_vehicle[e.kart_index],
 			"veh_locked": e.seat.role == Seat.Role.GUNNER, "delta": model.kart_delta(e.kart_index),
 			"synergy": model.synergy_text(e.kart_index),
+			"companion": companion_text(model.characters, e),
 			"preview_key": "%s:%s:%s:%s" % [v.id, drv.id if drv else "", gun.id if gun else "", body.to_html()],
 		})
 	var ready_n := 0
 	for e in model.entries:
 		if e.ready:
 			ready_n += 1
-	_info.text = "◀ ▶ personaje  ·  ▲ ▼ vehículo (jugador solo / conductor)  ·  A: listo  ·  B: quitar listo  ·  Esc: lobby   —   Listos: %d/%d" % [
+	_info.text = "◀ ▶ personaje  ·  ▲ ▼ vehículo (jugador solo / conductor)  ·  Y: acompañante (LB/RB lo cambian)  ·  A: listo  ·  B: quitar listo  ·  Esc: lobby   —   Listos: %d/%d" % [
 			ready_n, model.entries.size()]

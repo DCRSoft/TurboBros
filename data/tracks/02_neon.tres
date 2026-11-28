@@ -41,6 +41,36 @@ features = Array[Dictionary]([{
 "f": 0.9087303907896629,
 "lat": 0.0,
 "type": "turbo"
+}, {
+"alt": 0,
+"amp": 3.4,
+"f": 0.31422859999999997,
+"kind": "laser",
+"lat": -0.45,
+"period": 3.4,
+"phase": 0.0,
+"type": "obstacle",
+"u": 0.34
+}, {
+"alt": 0,
+"amp": 3.4,
+"f": 0.335715,
+"kind": "laser",
+"lat": 0.45,
+"period": 3.4,
+"phase": 0.5,
+"type": "obstacle",
+"u": 0.5
+}, {
+"alt": 0,
+"amp": 3.4,
+"f": 0.3572014,
+"kind": "laser",
+"lat": -0.45,
+"period": 3.4,
+"phase": 0.25,
+"type": "obstacle",
+"u": 0.66
 }])
 shortcuts = Array[Dictionary]([{
 "fa": 0.26857,

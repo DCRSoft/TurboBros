@@ -25,6 +25,8 @@ var finish_i := 0          ## muestra de la meta (recorrido abierto)
 const RUNOFF := 40         ## muestras de carretera después de la meta
 const LEADIN := 28         ## muestras de carretera antes de la salida (parrilla)
 const BRIDGE_LIP := 0.86   ## fracción de un puente alterno donde está el borde de salto
+const BRIDGE_HALF := 4.5   ## media anchura de un puente alterno (la mitad que la carretera: se elige carril al entrar)
+const MOUTH_SINK := 0.015  ## en las bocas, el atajo queda este poco por debajo de la carretera (sin escalón)
 var pads: Array[Dictionary] = []      ## zonas de turbo: {"pos": Vector3, "radius": float, "i": int}
 var ramps: Array[Dictionary] = []     ## rampas: {"i": int, "len": float, "lat": float}
 var bridges: Array[Dictionary] = []   ## puentes: {"i0": int, "i1": int, "hazard": String}
@@ -49,6 +51,7 @@ class Alt:
 	var count := 0
 	var length := 0.0
 	var s_scale := 1.0                    ## metros de carretera principal por metro de atajo
+	var half := 8.0                       ## media anchura
 
 
 var alts: Array[Alt] = []
@@ -313,11 +316,16 @@ func _generate_alts() -> void:
 			var f := clampf((target - cum[seg]) / span if span > 0.0 else 0.0, 0.0, 1.0)
 			var q := dense[seg].lerp(dense[seg + 1], f)
 			var u := float(k) / (a.count - 1)
-			q.y = lerpf(points[a.ia].y, points[a.ib].y, u) + 0.03 + bridge_rise(u, a.height)
+			q.y = lerpf(points[a.ia].y, points[a.ib].y, u)
 			a.points.append(q)
 			a.s_map.append(lerpf(a.ia * step, a.ib * step, u))
-		a.points[0] = points[a.ia] + Vector3.UP * 0.03
-		a.points[a.count - 1] = points[a.ib] + Vector3.UP * 0.03
+		a.points[0] = points[a.ia]
+		a.points[a.count - 1] = points[a.ib]
+		a.half = BRIDGE_HALF if a.height > 0.0 else road_half_width
+		if a.height > 0.0:
+			_shape_bridge(a)
+		else:
+			_level_mouths(a)
 		a.s_scale = (a.ib - a.ia) * step / maxf(total, 1.0)
 		a.tangents.resize(a.count)
 		a.rights.resize(a.count)
@@ -332,8 +340,93 @@ func _generate_alts() -> void:
 			var f0 := Vector3(a.tangents[k].x, 0.0, a.tangents[k].z).normalized()
 			var f1 := Vector3(a.tangents[k + 1].x, 0.0, a.tangents[k + 1].z).normalized()
 			a.turn[k] = f0.signed_angle_to(f1, Vector3.UP)
-		a.side = 1.0 if (a.points[mini(5, a.count - 1)] - points[a.ia]).dot(rights[a.ia]) > 0.0 else -1.0
+		if a.height > 0.0:   # el puente ocupa el lado contrario a hacia donde se va la carretera
+			a.side = -signf((points[wrap_index(a.ia + 22)] - points[a.ia]).dot(rights[a.ia]))
+			if a.side == 0.0:
+				a.side = 1.0
+		else:
+			a.side = 1.0 if (a.points[mini(5, a.count - 1)] - points[a.ia]).dot(rights[a.ia]) > 0.0 else -1.0
 		alts.append(a)
+
+
+## Altura y distancia horizontal de la carretera principal junto a pos, buscando en las muestras i0..i1.
+func main_probe(pos: Vector3, i0: int, i1: int) -> Dictionary:
+	var best_d := INF
+	var y := pos.y
+	for i in range(i0, i1):
+		var a := points[wrap_index(i)]
+		var b := points[wrap_index(i + 1)]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var t := clampf(Vector2(pos.x - a.x, pos.z - a.z).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var d := Vector2(pos.x - a.x - ab.x * t, pos.z - a.z - ab.y * t).length()
+		if d < best_d:
+			best_d = d
+			y = lerpf(a.y, b.y, t)
+	return {"y": y, "d": best_d}
+
+
+func _mouth_probe(a: Alt, k: int, pos: Vector3) -> Dictionary:
+	if k * 2 < a.count:
+		return main_probe(pos, a.ia - 12, a.ia + 60)
+	return main_probe(pos, a.ib - 60, a.ib + 12)
+
+
+## Mientras el atajo va pegado a la carretera sigue su altura; entre medias pasa suavemente de una a otra.
+func _level_mouths(a: Alt) -> void:
+	var ys := PackedFloat32Array()
+	var far: Array[bool] = []
+	for k in a.count:
+		var p := _mouth_probe(a, k, a.points[k])
+		ys.append(float(p["y"]) - MOUTH_SINK)
+		far.append(float(p["d"]) > road_half_width * 2.0)
+	var out := a.count / 2
+	var back := a.count / 2
+	for k in a.count:
+		if far[k]:
+			out = k
+			break
+	for k in range(a.count - 1, -1, -1):
+		if far[k]:
+			back = k
+			break
+	for k in a.count:
+		var y := ys[k]
+		if k > out and k < back:
+			y = lerpf(ys[out], ys[back], smoothstep(0.0, 1.0, float(k - out) / (back - out)))
+		a.points[k].y = y
+
+
+## Puente alterno: a la entrada va en la mitad de la carretera del lado contrario a donde se desvía la principal, a su
+## misma altura, y de ahí sube.
+func _shape_bridge(a: Alt) -> void:
+	var div := signf((points[wrap_index(a.ia + 22)] - points[a.ia]).dot(rights[a.ia]))
+	if div == 0.0:
+		div = -1.0
+	var shift := rights[a.ia] * -div * (road_half_width - a.half)
+	for k in a.count:
+		var u := float(k) / (a.count - 1)
+		var q := a.points[k] + shift * (1.0 - smoothstep(0.28, 0.5, u))
+		var blend := smoothstep(0.03, 0.14, u)
+		var base := q.y
+		if u < 0.14:
+			base = lerpf(float(_mouth_probe(a, k, q)["y"]) - MOUTH_SINK, q.y, blend)
+		q.y = base + bridge_rise(u, a.height)
+		a.points[k] = q
+
+
+## Vértice de la superficie de un atajo a "lat" metros del centro en la muestra k (se ajusta a la carretera en las bocas).
+func alt_vertex(a: Alt, k: int, lat: float) -> Vector3:
+	var v := a.points[k] + a.rights[k] * lat
+	var u := float(k) / (a.count - 1)
+	if a.height > 0.0:
+		if u < 0.14:
+			var c: float = _mouth_probe(a, k, a.points[k])["y"]
+			v.y += (float(_mouth_probe(a, k, v)["y"]) - c) * (1.0 - smoothstep(0.03, 0.14, u))
+		return v
+	var p := _mouth_probe(a, k, v)
+	var w := 1.0 - smoothstep(road_half_width + 1.0, road_half_width * 2.0, float(p["d"]))
+	v.y = lerpf(v.y, float(p["y"]) - MOUTH_SINK, w)
+	return v
 
 
 ## Altura de un puente alterno en la fracción u: sube, va en llano, rampa final y (tras el borde) cae para el salto.
@@ -349,11 +442,39 @@ static func bridge_rise(u: float, h: float) -> float:
 	return (h + 1.4) * (1.0 - smoothstep(BRIDGE_LIP, 1.0, u))
 
 
-## ¿Hay un hueco de salida/entrada de un atajo en el muro de ese lado en la muestra i?
+## ¿El punto del muro principal cae dentro de un atajo (boca de salida o de entrada)? Ahí no va muro.
+func _covered_by_shortcut(q: Vector3, i: int) -> bool:
+	for a in alts:
+		if a.height > 0.0:
+			continue
+		var from := -1
+		if i >= a.ia - 6 and i <= a.ia + 45:
+			from = 0
+		elif i >= a.ib - 45 and i <= a.ib + 6:
+			from = maxi(a.count - 46, 0)
+		if from < 0:
+			continue
+		for k in range(from, mini(from + 45, a.count - 1)):
+			var p := a.points[k]
+			var ab := Vector2(a.points[k + 1].x - p.x, a.points[k + 1].z - p.z)
+			var t := clampf(Vector2(q.x - p.x, q.z - p.z).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			if Vector2(q.x - p.x - ab.x * t, q.z - p.z - ab.y * t).length() < a.half + 0.25 and absf(q.y - p.y) < 3.0:
+				return true
+	return false
+
+
+## ¿Hay que quitar entero el muro principal de ese lado en la muestra i por un puente alterno?
 func _wall_gap(i: int, side: float) -> bool:
 	for a in alts:
-		if a.side == side and ((i >= a.ia - 3 and i <= a.ia + 14) or (i >= a.ib - 14 and i <= a.ib + 3)):
-			return true
+		if a.height > 0.0:   # puente: sin muro principal donde estorbaría a su carril (por debajo de la altura del muro)
+			if i < a.ia - 3 or i > a.ib + 3:
+				continue
+			for e in [i, i + 1]:
+				var q := points[wrap_index(e)] + rights[wrap_index(e)] * side * (road_half_width + 0.3)
+				for k in a.count:
+					var rise := a.points[k].y - q.y
+					if rise > -2.0 and rise < wall_height + 0.8 and _flat_dist2(q, a.points[k]) < pow(a.half + 0.6, 2.0):
+						return true
 	return false
 
 
@@ -389,14 +510,27 @@ func _build_markings(verts: PackedVector3Array, norms: PackedVector3Array, cols:
 
 func _build_alt_geometry(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray,
 		faces: PackedVector3Array) -> void:
-	var hw := road_half_width
 	var up := Vector3.UP
 	for a in alts:
+		var hw := a.half
+		var bridge := a.height > 0.0
+		if bridge:   # poste a rayas donde empieza la barrera: marca dónde se separan las rutas
+			var base := alt_vertex(a, 4, -a.side * (hw + 0.3))
+			var w := a.rights[4] * 0.45
+			var t := a.tangents[4] * 0.45
+			for n in 6:
+				var lo := base + up * (0.45 * n)
+				var hi := lo + up * 0.45
+				var color := Color(0.98, 0.78, 0.08) if n % 2 == 0 else Color(0.1, 0.1, 0.1)
+				_quad(verts, norms, cols, lo - w - t, lo + w - t, hi + w - t, hi - w - t, -a.tangents[4], color)
+				_quad(verts, norms, cols, lo - w + t, lo + w + t, hi + w + t, hi - w + t, a.tangents[4], color)
+				_quad(verts, norms, cols, lo - w - t, lo - w + t, hi - w + t, hi - w - t, -a.rights[4], color)
+				_quad(verts, norms, cols, lo + w - t, lo + w + t, hi + w + t, hi + w - t, a.rights[4], color)
 		for k in a.count - 1:
 			var j := k + 1
-			if a.height > 0.0 and float(j) / (a.count - 1) > BRIDGE_LIP:
+			if bridge and float(j) / (a.count - 1) > BRIDGE_LIP:
 				continue   # hueco del salto
-			if a.height > 0.0 and a.points[k].y - points[wrap_index(int(a.s_map[k] / step))].y > 1.5:
+			if bridge and a.points[k].y - points[wrap_index(int(a.s_map[k] / step))].y > 1.5:
 				var d := up * 0.7   # canto y panza del tablero
 				var el: Vector3 = a.points[k] - a.rights[k] * (hw + 0.3)
 				var er: Vector3 = a.points[k] + a.rights[k] * (hw + 0.3)
@@ -406,22 +540,52 @@ func _build_alt_geometry(verts: PackedVector3Array, norms: PackedVector3Array, c
 				_quad(verts, norms, cols, el - d, er - d, fr - d, fl - d, Vector3.DOWN, steel.darkened(0.3))
 				_quad(verts, norms, cols, el - d, el, fl, fl - d, -a.rights[k], steel)
 				_quad(verts, norms, cols, er - d, er, fr, fr - d, a.rights[k], steel)
-			var li := a.points[k] - a.rights[k] * hw
-			var ri := a.points[k] + a.rights[k] * hw
-			var lj := a.points[j] - a.rights[j] * hw
-			var rj := a.points[j] + a.rights[j] * hw
-			_quad(verts, norms, cols, li, ri, rj, lj, up, _road_colors[(k / 2) % 2], faces, true)
+			# Superficie en 4 franjas para seguir la carretera principal en las bocas
+			var deck := _road_colors[(k / 2) % 2]
+			if bridge:
+				deck = deck.lerp(Color(0.75, 0.45, 0.15), 0.35)   # el tablero se distingue del asfalto
+			for n in 4:
+				var la := -hw + hw * 0.5 * n
+				var lb := la + hw * 0.5
+				_quad(verts, norms, cols, alt_vertex(a, k, la), alt_vertex(a, k, lb), alt_vertex(a, j, lb), alt_vertex(a, j, la),
+						up, deck, faces, true)
 			var cc := _curb_colors[k % 2]
 			var o := up * 0.03
-			_quad(verts, norms, cols, li + o, li + a.rights[k] + o, lj + a.rights[j] + o, lj + o, up, cc)
-			_quad(verts, norms, cols, ri - a.rights[k] + o, ri + o, rj + o, rj - a.rights[j] + o, up, cc)
-			if k < 10 or k > a.count - 12:
+			var probe := main_probe(a.points[k], a.ia - 12, a.ia + 60) if k * 2 < a.count else main_probe(a.points[k], a.ib - 60, a.ib + 12)
+			if bridge or float(probe["d"]) > road_half_width * 1.5:   # sin bordillos pintados encima de la carretera
+				for side in [-1.0, 1.0]:
+					var e0 := alt_vertex(a, k, side * hw) + o
+					var e1 := alt_vertex(a, j, side * hw) + o
+					_quad(verts, norms, cols, e0, e0 - a.rights[k] * side, e1 - a.rights[j] * side, e1, up, cc)
+			if bridge and k > a.count - 12:
 				continue   # junto a la carretera principal no hay muros
 			for side in [-1.0, 1.0]:
-				var bi: Vector3 = a.points[k] + a.rights[k] * side * (hw + 0.3)
-				var bj: Vector3 = a.points[j] + a.rights[j] * side * (hw + 0.3)
-				_quad(verts, norms, cols, bi, bi + up * wall_height, bj + up * wall_height, bj, -a.rights[k] * side,
-						_wall_color, faces, true)
+				var inner: bool = bridge and side != a.side   # barrera entre el puente y la carretera normal
+				if inner and k < 4:
+					continue
+				var bi: Vector3 = alt_vertex(a, k, side * (hw + 0.3))
+				var bj: Vector3 = alt_vertex(a, j, side * (hw + 0.3))
+				var h := wall_height
+				var color := _wall_color
+				var di := bi
+				var dj := bj
+				if inner and k < 24:
+					h = 1.4
+					color = Color(0.98, 0.78, 0.08) if k % 2 == 0 else Color(0.1, 0.1, 0.1)
+					di.y = minf(bi.y, float(main_probe(bi, a.ia - 12, a.ia + 60)["y"])) - 0.1
+					dj.y = minf(bj.y, float(main_probe(bj, a.ia - 12, a.ia + 60)["y"])) - 0.1
+				if bridge:
+					_quad(verts, norms, cols, di, bi + up * h, bj + up * h, dj, -a.rights[k] * side, color, faces, true)
+					continue
+				for n in 4:
+					var wa := bi.lerp(bj, n * 0.25)
+					var wb := bi.lerp(bj, (n + 1) * 0.25)
+					var mid := wa.lerp(wb, 0.5)
+					if k < 45 or k > a.count - 46:
+						var road := _mouth_probe(a, k, mid)
+						if float(road["d"]) < road_half_width + 0.25 and absf(mid.y - float(road["y"])) < 3.0:
+							continue
+					_quad(verts, norms, cols, wa, wa + up * h, wb + up * h, wb, -a.rights[k] * side, color, faces, true)
 
 
 # --- Geometría ---------------------------------------------------------------
@@ -480,8 +644,12 @@ func _build_geometry() -> void:
 			var bi: Vector3 = points[i] + rights[i] * side * (hw + 0.3)
 			var bj: Vector3 = points[j] + rights[j] * side * (hw + 0.3)
 			var inward: Vector3 = -rights[i] * side
-			_quad(verts, norms, cols, bi, bi + up * wall_height, bj + up * wall_height, bj, inward,
-					_wall_color, faces, true)
+			for n in 4:   # en trozos: el muro llega justo hasta donde empieza el atajo, sin huecos al vacío
+				var wa := bi.lerp(bj, n * 0.25)
+				var wb := bi.lerp(bj, (n + 1) * 0.25)
+				if not _covered_by_shortcut(wa.lerp(wb, 0.5), i):
+					_quad(verts, norms, cols, wa, wa + up * wall_height, wb + up * wall_height, wb, inward,
+							_wall_color, faces, true)
 	# Línea de meta a cuadros (y la de llegada en los recorridos abiertos)
 	var cells := 10
 	var cw := hw * 2.0 / cells

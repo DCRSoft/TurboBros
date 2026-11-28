@@ -21,7 +21,7 @@ signal eliminated_received(kart_id: int, place: int)
 signal results_received(results: Array)
 
 const DEFAULT_PORT := 24680
-const MAX_KARTS := 8
+const MAX_KARTS := 12     ## karts en una carrera en línea (en local son 8: GameSession.MAX_KARTS)
 const RACE_SCENE := "res://scenes/race/race.tscn"
 
 var online := false
@@ -29,6 +29,7 @@ var spec := {}                       ## datos de la carrera en curso (vacío = s
 var roster := {}                     ## {"peers": {id: {...}}, "laps": int, "bots": int, "friendly_fire": bool}
 var local_choice := {}               ## {"seats": 1|2, "vehicle": id, "driver": id, "gunner": id, "ready": bool}
 var local_seats: Array[Seat] = []
+var local_devices: Array[Dictionary] = []   ## dispositivos elegidos en la sala (1.º y 2.º jugador); vacío = los primeros
 var test_autopilot := false          ## pruebas: el kart local lo conduce la IA
 var bind_ip := "*"                   ## interfaz en la que escucha el anfitrión ("127.0.0.1" en las pruebas)
 var last_error := ""
@@ -47,12 +48,13 @@ func _ready() -> void:
 
 
 func _reset_state() -> void:
-	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": "", "difficulty": 2, "mode": 0}
+	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": "", "difficulty": 2, "mode": 0, "phase": "wait"}
 	var vs := DataCatalog.vehicles()
 	var cs := DataCatalog.characters()
 	local_choice = {"seats": 1, "vehicle": String(vs[0].id) if not vs.is_empty() else "",
 			"driver": String(cs[0].id) if not cs.is_empty() else "",
-			"gunner": String(cs[1].id) if cs.size() > 1 else "", "ready": false}
+			"gunner": String(cs[1].id) if cs.size() > 1 else "", "companion": "", "ready": false}
+	local_devices = []
 	spec = {}
 	_loaded.clear()
 	objects.clear()
@@ -189,6 +191,19 @@ func set_host_mode(mode: int) -> void:
 	_broadcast_roster()
 
 
+## Fase de la sala: "wait" (tipo de partida), "select" (personajes y karts) o "track" (pista). Al volver atrás hay que
+## marcarse listo otra vez.
+func set_host_phase(phase: String) -> void:
+	if not is_host() or not ["wait", "select", "track"].has(phase) or String(roster.get("phase", "wait")) == phase:
+		return
+	roster["phase"] = phase
+	if phase != "track":
+		for id in roster["peers"]:
+			roster["peers"][id]["ready"] = false
+		local_choice["ready"] = false
+	_broadcast_roster()
+
+
 ## Especificación de la siguiente carrera de la copa en curso ({} si no hay más).
 static func next_cup_spec(s: Dictionary) -> Dictionary:
 	var race := int(s.get("cup_race", 0)) + 1
@@ -220,6 +235,7 @@ func _merge_choice(id: int, c: Dictionary) -> void:
 	e["vehicle"] = str(c.get("vehicle", e.get("vehicle", "")))
 	e["driver"] = str(c.get("driver", e.get("driver", "")))
 	e["gunner"] = str(c.get("gunner", e.get("gunner", "")))
+	e["companion"] = str(c.get("companion", e.get("companion", "")))
 	e["ready"] = bool(c.get("ready", false))
 	var alias := PlayerProfiles.sanitize(str(c.get("alias", "")))   # el alias del perfil sustituye a "Jugador N"
 	if alias != "":
@@ -257,8 +273,10 @@ static func build_spec(r: Dictionary, seed_value: int) -> Dictionary:
 	for id in ids:
 		var p: Dictionary = r["peers"][id]
 		var two := int(p.get("seats", 1)) == 2
+		# el segundo ocupante es el artillero (2.º jugador) o, si juega una sola persona, su acompañante
 		karts.append({"owner": id, "bot": false, "name": str(p.get("name", "Jugador")), "vehicle": str(p["vehicle"]),
-				"driver": str(p["driver"]), "gunner": str(p["gunner"]) if two else "", "seats": 2 if two else 1, "team": -1})
+				"driver": str(p["driver"]), "gunner": str(p["gunner"]) if two else str(p.get("companion", "")),
+				"seats": 2 if two else 1, "team": -1})
 	var vs := DataCatalog.vehicles()
 	var cs := DataCatalog.characters()
 	var bots := mini(int(r["bots"]), MAX_KARTS - karts.size())
@@ -289,10 +307,12 @@ func start_race() -> void:
 	rpc("net_start", build_spec(roster, randi()))
 
 
-## Asientos del jugador local para esta carrera (1 o 2, con los primeros dispositivos disponibles).
+## Asientos del jugador local para esta carrera (1 o 2, con los dispositivos elegidos en la sala o los primeros).
 func _build_local_seats() -> void:
 	local_seats.clear()
 	var devs := InputManager.get_devices()
+	if local_devices.size() >= int(local_choice.get("seats", 1)):
+		devs = local_devices
 	var n := int(local_choice.get("seats", 1))
 	for i in n:
 		var s := Seat.new()
@@ -310,6 +330,7 @@ func finish_race() -> void:
 	_loaded.clear()
 	objects.clear()
 	if is_host():
+		roster["phase"] = "wait"
 		for id in roster["peers"]:
 			roster["peers"][id]["ready"] = false
 		local_choice["ready"] = false

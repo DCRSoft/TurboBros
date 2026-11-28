@@ -37,6 +37,8 @@ var _rng := RandomNumberGenerator.new()
 var _alt: Circuit.Alt = null      ## atajo que sigue ahora (null = carretera principal)
 var _alt_k := 0
 var _alt_plan := {}               ## atajo -> decidido para esta pasada (true = lo toma)
+var _alt_go := {}                 ## atajo -> lo que decidió (se conserva mientras pasa por la bifurcación)
+var _alt_lane := 0.0              ## carril dentro del atajo (m)
 # Derrape
 var _drift_on := false
 var _drift_dir := 0
@@ -154,6 +156,7 @@ func _think(dt: float) -> void:
 	if not is_nan(dodge):
 		want = lerpf(want, dodge, 0.85)
 		_lane_t = 1.0
+	want = _fork_lane(want)
 	# Errores: de vez en cuando se desvía un rato
 	_update_slip(dt)
 	if _slip_t > 0.0:
@@ -167,7 +170,8 @@ func _think(dt: float) -> void:
 	var target := circuit.points[ti] + circuit.rights[ti] * _lane_eff
 	if _alt != null:
 		var ak := mini(_alt_k + look, _alt.count - 1)
-		target = _alt.points[ak] + _alt.rights[ak] * _lane_eff * 0.4
+		_alt_lane = lerpf(_alt_lane, _alt_best_lane(speed), 0.5)
+		target = _alt.points[ak] + _alt.rights[ak] * _alt_lane
 	var fwd := kart.get_forward()
 	fwd.y = 0.0
 	fwd = fwd.normalized()
@@ -414,6 +418,7 @@ func _update_shortcut(pos: Vector3) -> void:
 			var racer := manager.get_racer(kart) if manager != null else null
 			var burned := racer != null and racer.respawns >= 2   # tras reaparecer dos veces va por lo seguro
 			_alt_plan[ai] = not burned and _rng.randf() < shortcut_chance
+			_alt_go[ai] = _alt_plan[ai]
 		if _alt_plan.get(ai, false) and ahead <= 4:
 			_alt = a
 			_alt_k = 0
@@ -426,6 +431,48 @@ func _update_shortcut(pos: Vector3) -> void:
 
 func _short_name() -> String:
 	return kart.character.display_name if kart.character != null else kart.racer_name
+
+
+## En una bifurcación con puente cada ruta tiene su mitad de la carretera: va a la que ha elegido.
+func _fork_lane(want: float) -> float:
+	if _alt != null:
+		return want
+	for ai in circuit.alts.size():
+		var a: Circuit.Alt = circuit.alts[ai]
+		if a.height <= 0.0:
+			continue
+		var rel := posmod(_idx - a.ia + 24, circuit.count)
+		if rel <= 46 and _alt_go.has(ai):
+			var hw := circuit.road_half_width
+			return a.side * (hw - a.half) if _alt_go[ai] else -a.side * hw * 0.5
+	return want
+
+
+## Carril del atajo con más holgura respecto a sus obstáculos (cuanto más cerca está uno, más pesa).
+func _alt_best_lane(speed: float) -> float:
+	var ai := circuit.alts.find(_alt)
+	var hz := get_tree().get_first_node_in_group("track_hazards") as TrackHazards
+	if hz == null or ai < 0:
+		return 0.0
+	var near := hz.upcoming_alt(ai, _alt_k, 34.0, speed)
+	if near.is_empty():
+		return 0.0
+	var lim := _alt.half - 1.8
+	var best := _alt_lane
+	var best_cost := INF
+	for n in 9:
+		var lane_try := -lim + lim * 0.25 * n
+		var cost := absf(lane_try - _alt_lane) * 0.04 + absf(lane_try) * 0.01
+		for ob in near:
+			var over: float = float(ob["width"]) - absf(float(ob["lat"]) - lane_try)
+			if over > 0.0:
+				cost += over * clampf(1.3 - float(ob["along"]) / 34.0, 0.2, 1.3)
+		if cost < best_cost:
+			best_cost = cost
+			best = lane_try
+	if _rng.randf() > 0.35 + profile.aware * 0.65:
+		return _alt_lane
+	return best
 
 
 ## Carril al que desviarse para esquivar la trampa más cercana por delante (NAN = nada que esquivar).

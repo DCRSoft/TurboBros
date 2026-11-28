@@ -57,6 +57,7 @@ static func build(c: Circuit) -> void:
 	_build_ramps(c)
 	_build_tunnels(c)
 	_build_bridges(c)
+	ForkSigns.build(c)
 
 
 # --- Zonas de turbo ---------------------------------------------------------------------------------

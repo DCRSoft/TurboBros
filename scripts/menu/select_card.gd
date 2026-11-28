@@ -17,6 +17,7 @@ var _veh_desc: Label
 var _veh_strip: ThumbStrip
 var _stats: StatBars
 var _syn: Label
+var _mate: Label
 var _compact := false
 var _tiny := false
 var _preview_key := ""
@@ -67,6 +68,7 @@ func build(mode: int, characters: Array[CharacterData], vehicles: Array[VehicleD
 	_char_strip.setup(chars, ceili(characters.size() / 2.0), 22.0 if compact else 28.0)
 	_char_strip.visible = not _tiny
 	box.add_child(_char_strip)
+	_mate = _label(box, 14 if compact else 16, Color(0.65, 0.9, 1.0))
 	_veh_name = _label(box, 17 if compact else 20, Color(1.0, 0.85, 0.4))
 	_veh_desc = _label(box, 12, Color(0.72, 0.75, 0.85))
 	_veh_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -123,3 +125,6 @@ func show_state(d: Dictionary) -> void:
 	_stats.set_delta(d["delta"])
 	_syn.text = d["synergy"]
 	_syn.visible = d["synergy"] != ""
+	var mate: String = d.get("companion", "")
+	_mate.text = mate
+	_mate.visible = mate != ""

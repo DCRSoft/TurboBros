@@ -17,7 +17,7 @@ Build para probar: `TurboBros-v0.1.0-windows.zip` (se descomprime y se ejecuta `
 
 ## 3. En línea entre dos PC
 - [ ] Anfitrión: menú → En línea → crear; el cliente se conecta por IP (puerto 7777).
-- [ ] El anfitrión elige pista con **T** y se ve el mapa en las dos pantallas.
+- [ ] Sala por fases: tipo de partida → personajes (acompañante con Y; 2.º mando con A) → pista; el cliente ve el modo y la pista.
 - [ ] Carrera completa: los resultados coinciden en ambas PC; turbos, rampas y atajos se ven igual.
 
 ## 4. Sensaciones (lo que más importa)
@@ -26,3 +26,6 @@ Build para probar: `TurboBros-v0.1.0-windows.zip` (se descomprime y se ejecuta `
 - [ ] ¿Los atajos son un buen riesgo/recompensa (~80 m menos)? ¿Los bots los usan demasiado o poco?
 - [ ] Música: ¿qué estilos gustan y cuáles cansan? ¿Volumen por defecto (40 %) correcto?
 - [ ] Sonidos: ¿alguno molesta (tic de menú, turbo, motor ahogado)?
+- [ ] Voces de los personajes: ¿se distinguen y gustan, o conviene sustituirlas por grabaciones (`assets/audio/voices/<personaje>/<tipo>_<1..3>.wav`)? Tipos: hurt, taunt, boost, crash, complain, cheer.
+- [ ] Atajos: entrar y salir sin escalón; señales de FÁCIL / ATAJO claras; dificultad de los obstáculos de cada uno.
+- [ ] Escape TurboBros: en cada bifurcación se puede elegir a propósito la carretera normal o el puente.

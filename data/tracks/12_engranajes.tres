@@ -118,6 +118,36 @@ features = Array[Dictionary]([{
 "period": 3.0,
 "phase": 0.0,
 "type": "obstacle"
+}, {
+"alt": 0,
+"amp": 4.2,
+"f": 0.3716928,
+"kind": "gear",
+"lat": -0.15,
+"period": 4.6,
+"phase": 0.0,
+"type": "obstacle",
+"u": 0.32
+}, {
+"alt": 0,
+"amp": 0.0,
+"f": 0.3975392,
+"kind": "pillar",
+"lat": 0.05,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle",
+"u": 0.48
+}, {
+"alt": 0,
+"amp": 4.2,
+"f": 0.42338560000000003,
+"kind": "gear",
+"lat": 0.15,
+"period": 3.6,
+"phase": 0.5,
+"type": "obstacle",
+"u": 0.64
 }])
 shortcuts = Array[Dictionary]([{
 "fa": 0.32,

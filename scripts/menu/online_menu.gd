@@ -31,7 +31,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var info := Label.new()
-	info.text = "1 o 2 jugadores por PC, con una sola vista. Hasta 8 karts (humanos + bots).\nPuerto %d (UDP). Para jugar por Internet el anfitrión debe abrir ese puerto en su router." % NetSession.DEFAULT_PORT
+	info.text = "1 o 2 jugadores por PC, con una sola vista. Hasta 12 karts (humanos + bots).\nPuerto %d (UDP). Para jugar por Internet el anfitrión debe abrir ese puerto en su router." % NetSession.DEFAULT_PORT
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.modulate = Color(0.75, 0.78, 0.85)
 	box.add_child(info)

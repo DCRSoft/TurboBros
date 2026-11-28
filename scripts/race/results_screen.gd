@@ -140,7 +140,9 @@ func _build_page(page: int) -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	table.add_child(rows)
-	var scale_f := 1.0 if manager.results.size() <= 6 else 0.82
+	var scale_f := 1.0 if manager.results.size() <= 6 else (0.82 if manager.results.size() <= 8 else 0.62)
+	if manager.results.size() > 8:
+		rows.add_theme_constant_override("separation", 1)
 	for r in manager.results:
 		rows.add_child(_row(manager, r, scale_f))
 	var scores := manager.team_scores()
@@ -257,8 +259,8 @@ func _board_column(heading: String, board: Scoreboard, champion: bool) -> Contro
 			var mark := ("   ★ GANADOR" if champion else "   ★ en cabeza") if leaders.has(id) else ""
 			_text_line(rows, "Equipo %s   %d pts%s" % [GameSession.TEAM_NAMES[id], t[1], mark], 24, GameSession.TEAM_COLORS[id].lightened(0.3))
 	var ranked := board.ranked()
-	var compact := 0.8 if ranked.size() > 8 else 1.0
-	for i in mini(ranked.size(), 10):
+	var compact := 0.62 if ranked.size() > 10 else (0.8 if ranked.size() > 8 else 1.0)
+	for i in mini(ranked.size(), 12):
 		var p: Dictionary = ranked[i]
 		var box := PanelContainer.new()
 		var tint := RaceHud.place_color(i + 1).lerp(Color(0.85, 0.87, 0.93), 0.5) if i < 3 else Color(0.78, 0.8, 0.86)

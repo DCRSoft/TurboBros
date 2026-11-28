@@ -8,6 +8,9 @@ const MUSIC_DIR := "res://assets/audio/music/"
 const MUSIC_GAIN := 0.6          ## la música queda por debajo de los efectos aunque el volumen sea 100 %
 const ENGINE_GAIN := 0.35        ## el motor queda muy por debajo del resto
 const LAST_LAP_PITCH := 1.07     ## en la última vuelta la música sube de tono (y de tempo)
+const VOICE_COOLDOWN := 1.3      ## s entre dos frases del mismo kart (una reacción más importante interrumpe)
+const VOICE_PRIORITY := {&"cheer": 3, &"hurt": 2, &"taunt": 1, &"complain": 1, &"boost": 0, &"crash": 0}
+const CRASH_DV := 7.0            ## m/s perdidos de golpe contra un muro u obstáculo para sonar como choque
 
 var sfx_volume := 0.5     ## 0..1
 var engine_volume := 0.2  ## 0..1 (0 = sin motor)
@@ -21,6 +24,8 @@ var _music: AudioStreamPlayer
 var _music_tween: Tween
 var _race: RaceManager
 var _lap_check := 0.0
+var _voices := {}        ## id del kart -> {"player", "until", "priority", "last"}
+var voice_log: Array[String] = []   ## últimas frases ("personaje:tipo"), para las pruebas
 
 
 func _ready() -> void:
@@ -69,17 +74,98 @@ func play(name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	player.play()
 
 
+## El kart "dice" algo: elige una de las 3 variantes (sin repetir la última) del conductor o de su acompañante.
+## "puncher": habla quien golpea (el artillero o acompañante si lo hay).
+func voice(kart: Kart, kind: StringName, volume := 1.0, puncher := false) -> bool:
+	if sfx_volume <= 0.0 or kart == null or not is_instance_valid(kart) or kart.character == null:
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	var key := kart.get_instance_id()
+	var v: Dictionary = _voices.get(key, {})
+	var priority: int = VOICE_PRIORITY.get(kind, 0)
+	if not v.is_empty() and now < float(v["until"]) and priority <= int(v["priority"]):
+		return false
+	var who := kart.character
+	var mate: StringName = kart.look.get("gunner", &"")
+	if mate != &"" and (puncher or randf() < 0.5):
+		who = DataCatalog.character(mate)
+	var player: AudioStreamPlayer = v.get("player")
+	if player == null or not is_instance_valid(player):
+		player = AudioStreamPlayer.new()
+		add_child(player)
+	var variant := randi() % VoiceLibrary.VARIANTS
+	if variant == int(v.get("last", -1)):
+		variant = (variant + 1) % VoiceLibrary.VARIANTS
+	player.stream = VoiceLibrary.get_stream(who, kind, variant)
+	player.volume_db = linear_to_db(maxf(sfx_volume * volume * 0.9, 0.0001))
+	player.play()
+	_voices[key] = {"player": player, "until": now + VOICE_COOLDOWN, "priority": priority, "last": variant}
+	voice_log.append("%s:%s" % [who.id, kind])
+	if voice_log.size() > 40:
+		voice_log.pop_front()
+	return true
+
+
+## Reacciones que implican a cualquier kart: quien golpea a un rival lo celebra y el rival se queja.
+func watch_karts(karts: Array) -> void:
+	for k: Kart in karts:
+		k.got_hit.connect(func(attacker: Kart) -> void:
+			if attacker == null or attacker == k or not is_instance_valid(attacker) or not _is_attached(attacker):
+				return
+			voice(attacker, &"taunt", 0.9, true)
+			if not _is_attached(k):
+				play(&"punch", 0.45)
+				voice(k, &"hurt", 0.6))
+
+
+## ¿El efecto fastidia a quien lo recibe? (tinta, controles invertidos, frenazo, encogimiento...)
+static func is_debuff(e: KartEffect) -> bool:
+	return e.ink or e.steer_mult < 0.0 or e.speed_mult < 1.0 or e.scale_mult < 1.0 or e.accel_mult < 1.0 or e.grip_mult < 1.0
+
+
+## Choque contra un muro u obstáculo: pierde mucha velocidad de un fotograma a otro.
+func _physics_process(_delta: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for e in _engines:
+		if not is_instance_valid(e["kart"]) or (e["kart"] as Kart).sphere == null:
+			continue
+		var kart: Kart = e["kart"]
+		if kart.eliminated:
+			continue
+		var v := kart.sphere.linear_velocity
+		var flat := Vector2(v.x, v.z)
+		var before: Vector2 = e.get("vel", flat)
+		e["vel"] = flat
+		if before.length() - flat.length() > CRASH_DV and flat.distance_to(before) > CRASH_DV and now > float(e.get("crash_until", 0.0)):
+			e["crash_until"] = now + 0.6
+			play(&"crash", clampf((before.length() - flat.length()) / 20.0, 0.25, 0.8))
+			voice(kart, &"crash")
+
+
 ## Conecta los sonidos de un kart humano (y su motor).
 func attach_kart(kart: Kart) -> void:
 	kart.boost_started.connect(func(source: StringName, _d: float) -> void:
 		if source != &"landing" and source != &"drift":
-			play(&"boost", 0.4))
+			play(&"boost", 0.4)
+			voice(kart, &"boost", 0.8))
+	kart.fx.started.connect(func(effect: KartEffect) -> void:
+		if is_debuff(effect):
+			play(&"debuff", 0.45)
+			voice(kart, &"complain"))
 	kart.drift_level_changed.connect(func(level: int) -> void:
 		if level > 0:
 			play(&"drift_tick", 0.3, 0.9 + level * 0.12))
 	kart.landed.connect(func(_t: float) -> void: play(&"landing", 0.5))
-	kart.got_hit.connect(func(_a: Kart) -> void: play(&"hit", 0.7))
-	kart.hit_landed.connect(func(_t: Kart) -> void: play(&"hit", 0.4, 1.2))
+	kart.got_hit.connect(func(_a: Kart) -> void:
+		play(&"hit", 0.7)
+		voice(kart, &"hurt"))
+	kart.hit_landed.connect(func(_t: Kart) -> void:
+		play(&"punch", 0.6)
+		voice(kart, &"taunt", 1.0, true))
+	for kind in VoiceLibrary.KINDS:   # las voces se generan antes de la carrera (sin tirones a media partida)
+		for i in VoiceLibrary.VARIANTS:
+			if kart.character != null:
+				VoiceLibrary.get_stream(kart.character, kind, i)
 	kart.guard_absorbed.connect(func() -> void: play(&"absorb", 0.6))
 	kart.item_used.connect(func(_i: ItemData) -> void: play(&"use_item", 0.6))
 	kart.item_changed.connect(func() -> void:
@@ -90,12 +176,18 @@ func attach_kart(kart: Kart) -> void:
 	engine.volume_db = linear_to_db(maxf(engine_volume * ENGINE_GAIN * 0.15, 0.0001))
 	add_child(engine)
 	engine.play()
-	_engines.append({"kart": kart, "player": engine})
+	var entry := {"kart": kart, "player": engine}
+	_engines.append(entry)
+	kart.teleported.connect(func() -> void: entry.erase("vel"))   # reaparecer no es chocar
 
 
 ## Pitidos de la cuenta atrás y de la salida.
 func attach_race(manager: RaceManager) -> void:
 	_race = manager
+	for v: Dictionary in _voices.values():
+		if is_instance_valid(v["player"]):
+			(v["player"] as AudioStreamPlayer).queue_free()
+	_voices.clear()
 	music_ducked = false
 	stop_music(0.5)   # silencio durante la cuenta atrás; la música de la pista entra con la salida
 	manager.countdown_beep.connect(func(_n: int) -> void: play(&"beep"))
@@ -107,10 +199,19 @@ func attach_race(manager: RaceManager) -> void:
 		play_music(&"resultados", false))
 	manager.kart_bumped.connect(func(a: Kart, b: Kart, strength: float) -> void:
 		if _is_attached(a) or _is_attached(b):
-			play(&"hit", clampf(strength / 14.0, 0.12, 0.5), 1.3))
+			play(&"crash", clampf(strength / 18.0, 0.15, 0.6), 1.2)
+			if strength > 4.0:
+				voice(a if _is_attached(a) else b, &"crash"))
+	manager.kart_finished.connect(func(k: Kart, place: int) -> void:
+		if _is_attached(k):
+			voice(k, &"cheer" if place <= 3 else &"complain"))
+	manager.kart_eliminated.connect(func(k: Kart, _place: int) -> void:
+		if _is_attached(k):
+			voice(k, &"complain"))
 	manager.pad_hit.connect(func(k: Kart) -> void:
 		if _is_attached(k):
-			play(&"pad", 0.5))
+			play(&"pad", 0.5)
+			voice(k, &"boost", 0.7))
 	manager.launch_result.connect(func(k: Kart, factor: float) -> void:
 		if factor < 0.0:
 			play(&"stall", 0.7)

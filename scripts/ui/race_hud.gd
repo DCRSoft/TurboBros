@@ -150,10 +150,10 @@ func _draw_standings(at: Vector2, s: float) -> void:
 	for rc in manager.racers:
 		rows.append(rc.kart)
 	rows.sort_custom(func(a: Kart, b: Kart) -> bool: return a.race_position < b.race_position)
-	var n := mini(rows.size(), 8)
+	var n := mini(rows.size(), 12)
 	if n < 2:
 		return
-	var rh := 24.0 * s
+	var rh := (24.0 if n <= 8 else 19.0) * s   # con 12 karts las filas van más juntas
 	var w := 190.0 * s
 	var h := rh * n + 16.0 * s
 	UiKit.draw_plate(self, Rect2(at, Vector2(w, h)), STEEL, 12.0 * s)

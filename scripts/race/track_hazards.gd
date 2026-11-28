@@ -4,6 +4,7 @@ extends Node3D
 ##
 ## Obstáculos: sólidos (frenan y rebotan) rock/barrel/pillar/crystal (fijos), cart (va y viene de lado a lado) y gear (brazo
 ## giratorio); peligrosos (hacen trompo) laser (barrera intermitente) y vent (chorro intermitente en el suelo). Estrella,
+## La mina (mine) explota al pisarla y vuelve a armarse a los pocos segundos.
 ## fantasma y gigante los atraviesan. Se mueven según el tiempo de carrera, así que en línea todos los ven igual.
 ## Zonas: ice (resbala), water / conveyor (empujan a lo largo), wind (empuja de lado), toxic (frena), lowgrav (saltos largos)
 ## y dark (oscurece la vista). También fantasmas (ghost: cruzan flotando y ralentizan), flotadores (floatie) y
@@ -14,7 +15,8 @@ const BASE_GRAVITY := 2.0
 const SOLID_BOUNCE := 0.45
 const SOLID_KEEP := 0.7      ## fracción de velocidad que queda tras chocar
 const RADIUS := {"rock": 1.5, "barrel": 1.0, "pillar": 1.15, "crystal": 1.2, "cart": 1.7, "gear": 0.9, "vent": 2.0, "laser": 0.5,
-		"ghost": 1.5, "floatie": 1.5, "wreck": 1.8, "animal": 1.6, "buggy": 1.8, "meteor": 2.2}
+		"ghost": 1.5, "floatie": 1.5, "wreck": 1.8, "animal": 1.6, "buggy": 1.8, "meteor": 2.2, "mine": 1.3}
+const MINE_REARM := 7.0
 const DANGER: Array[String] = ["laser", "vent", "meteor"]
 const MOVERS: Array[String] = ["cart", "ghost", "floatie", "animal", "buggy"]   ## van y vienen de lado a lado
 const PORTAL_R := 3.4
@@ -30,6 +32,7 @@ class Obstacle:
 	var beam: Node3D      ## parte intermitente (láser / chorro)
 	var alt := -1         ## >= 0: está en la ruta alterna de ese índice, en la fracción u
 	var u := 0.5
+	var spent := 0.0      ## mina ya explotada: segundos que faltan para que vuelva
 
 
 var circuit: Circuit
@@ -51,7 +54,9 @@ func setup(c: Circuit, m: RaceManager) -> void:
 		var o := Obstacle.new()
 		o.kind = String(d.get("kind", "rock"))
 		o.s = float(d["f"]) * c.count * c.step
-		o.lat = float(d.get("lat", 0.0)) * c.road_half_width
+		var al := int(d.get("alt", -1))
+		var half := c.alts[al].half if al >= 0 and al < c.alts.size() else c.road_half_width
+		o.lat = float(d.get("lat", 0.0)) * half
 		o.amp = float(d.get("amp", 0.0))
 		o.period = maxf(float(d.get("period", 3.0)), 0.5)
 		o.phase = float(d.get("phase", 0.0))
@@ -126,7 +131,10 @@ func _place_all(t: float) -> void:
 		var fwd := forward_of(o)
 		fwd.y = 0.0
 		o.node.global_transform = Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), p)
-		if o.kind == "gear":
+		if o.kind == "mine":
+			o.node.visible = o.spent <= 0.0
+			o.beam.visible = fposmod(t * 2.0 + o.phase, 1.0) < 0.5   # luz que parpadea
+		elif o.kind == "gear":
 			o.node.rotate_object_local(Vector3.UP, -TAU * (t / o.period + o.phase))
 		elif o.beam != null:
 			var on := is_active(o, t)
@@ -142,6 +150,8 @@ func _physics_process(delta: float) -> void:
 	if circuit == null or manager == null:
 		return
 	_t = manager.race_time
+	for o in obstacles:
+		o.spent = maxf(o.spent - delta, 0.0)
 	_place_all(_t)
 	for k in _cd.keys():
 		_cd[k] -= delta
@@ -169,6 +179,14 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 	if absf(p.y - base.y) > 3.0 or Vector2(p.x - base.x, p.z - base.z).length() > maxf(o.amp, 3.0) + 4.0:
 		return
 	var key := "%d:%d" % [kart.get_instance_id(), i]
+	if o.kind == "mine":
+		if o.spent <= 0.0 and Vector2(p.x - base.x, p.z - base.z).length() < float(RADIUS["mine"]) + KART_R * 0.5:
+			o.spent = MINE_REARM
+			o.node.visible = false
+			if kart.take_hit(null, EffectLibrary.get_effect(&"spin")) == Kart.HitResult.HIT:
+				kart.sphere.apply_central_impulse(Vector3.UP * 5.0 * kart.sphere.mass)
+			AudioManager.play(&"explosion", 0.45)
+		return
 	if DANGER.has(o.kind):
 		if not is_active(o, _t) or _cd.has(key):
 			return
@@ -299,13 +317,38 @@ func _apply_zones(kart: Kart, idx: int, delta: float) -> void:
 
 # --- Bots -------------------------------------------------------------------------------------
 
+## Obstáculos de la ruta alterna "ai" entre 1 y "ahead" metros por delante de su muestra k: [{"along", "lat", "width"}].
+func upcoming_alt(ai: int, k: int, ahead: float, speed: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var a := circuit.alts[ai]
+	var per := a.length / maxf(a.count - 1, 1)
+	for o in obstacles:
+		if o.alt != ai or o.spent > 0.0:
+			continue
+		var along := (o.u * a.count - k) * per
+		if along < 1.0 or along > ahead:
+			continue
+		var eta := _t + along / maxf(speed, 8.0)
+		if is_active(o, eta):
+			out.append({"along": along, "lat": lateral_at(o, eta), "width": _bot_width(o)})
+	return out
+
+
+func _bot_width(o: Obstacle) -> float:
+	if o.kind == "laser":
+		return o.amp + 1.6
+	if o.kind == "gear":
+		return o.amp * 0.75 + 1.4
+	return float(RADIUS.get(o.kind, 1.2)) + 1.6
+
+
 ## Obstáculos entre 2 y "ahead" metros por delante de la distancia s: [{"id", "along", "lat", "width"}]. Para láser y
 ## chorro solo si estarán encendidos cuando el kart llegue.
 func upcoming(s: float, ahead: float, speed: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in obstacles.size():
 		var o := obstacles[i]
-		if o.alt >= 0:
+		if o.alt >= 0 or o.spent > 0.0:
 			continue
 		var along := fposmod(o.s - s, circuit.length)
 		if along < 2.0 or along > ahead:
@@ -313,12 +356,7 @@ func upcoming(s: float, ahead: float, speed: float) -> Array[Dictionary]:
 		var eta := _t + along / maxf(speed, 8.0)
 		if not is_active(o, eta):
 			continue
-		var width := float(RADIUS.get(o.kind, 1.2)) + 1.6
-		if o.kind == "laser":
-			width = o.amp + 1.6
-		elif o.kind == "gear":
-			width = o.amp * 0.75 + 1.4
-		out.append({"id": i, "along": along, "lat": lateral_at(o, eta), "width": width})
+		out.append({"id": i, "along": along, "lat": lateral_at(o, eta), "width": _bot_width(o)})
 	return out
 
 
@@ -467,6 +505,14 @@ func _build_obstacle(o: Obstacle) -> Node3D:
 			_part(fall, stone, Color(0.35, 0.18, 0.14), Vector3(0, 1.5, 0), Vector3(0.4, 0.2, 0.1))
 			_part(fall, _cyl(0.2, 1.3, 5.0, 8), Color(1.0, 0.6, 0.15), Vector3(0, 4.6, 0), Vector3.ZERO, true, 0.5)
 			o.beam = fall
+		"mine":
+			_part(n, _cyl(1.15, 1.3, 0.35, 12), dark, Vector3(0, 0.18, 0))
+			_part(n, _cyl(0.55, 0.75, 0.3, 10), Color(0.35, 0.36, 0.4), Vector3(0, 0.48, 0))
+			for k in 6:
+				var a := TAU * k / 6.0
+				_part(n, _cyl(0.0, 0.16, 0.45, 5), yellow, Vector3(cos(a) * 0.95, 0.5, sin(a) * 0.95))
+			var lamp := _part(n, _box(Vector3(0.45, 0.35, 0.45)), Color(1.0, 0.15, 0.1), Vector3(0, 0.8, 0), Vector3.ZERO, true)
+			o.beam = lamp
 		"vent":
 			_part(n, _cyl(2.2, 2.4, 0.18, 14), dark, Vector3(0, 0.09, 0))
 			_part(n, _cyl(1.6, 1.6, 0.2, 14), yellow.darkened(0.2), Vector3(0, 0.11, 0))

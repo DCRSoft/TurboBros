@@ -124,7 +124,7 @@ func _show_feature(race: Node3D, spec: String) -> void:
 	await get_tree().create_timer(0.5).timeout
 	var c: Circuit = race.circuit
 	if kind == "shortcut" and not c.alts.is_empty():
-		race.human_karts[0].respawn(c.respawn_transform(c.wrap_index(c.alts[0].ia - 8)))
+		race.human_karts[0].respawn(c.respawn_transform(c.wrap_index(c.alts[mini(n, c.alts.size() - 1)].ia - (int(parts[2]) if parts.size() > 2 else 20))))
 		await get_tree().create_timer(1.2).timeout
 		return
 	var obst: Array = []

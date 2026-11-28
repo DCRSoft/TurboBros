@@ -7,9 +7,9 @@ const DEADZONE := 0.18
 ## Esquemas de teclado (teclas físicas). El teclado como control "oficial" llega en el hito 8.
 const KEY_SCHEMES: Array[Dictionary] = [
 	{"left": KEY_A, "right": KEY_D, "throttle": KEY_W, "brake": KEY_S,
-		"drift": KEY_SHIFT, "item": KEY_SPACE, "hit_l": KEY_Q, "hit_r": KEY_E, "look": KEY_C},
+		"drift": KEY_SHIFT, "item": KEY_SPACE, "hit_l": KEY_Q, "hit_r": KEY_E, "look": KEY_C, "prev": KEY_Z, "next": KEY_X},
 	{"left": KEY_LEFT, "right": KEY_RIGHT, "throttle": KEY_UP, "brake": KEY_DOWN,
-		"drift": KEY_L, "item": KEY_K, "hit_l": KEY_J, "hit_r": KEY_SEMICOLON, "look": KEY_SLASH},
+		"drift": KEY_L, "item": KEY_K, "hit_l": KEY_J, "hit_r": KEY_SEMICOLON, "look": KEY_SLASH, "prev": KEY_COMMA, "next": KEY_PERIOD},
 ]
 
 signal devices_changed
@@ -170,4 +170,4 @@ func read_menu(kind: Seat.DeviceKind, id: int) -> Dictionary:
 			"y": float(int(key.call("brake")) - int(key.call("throttle"))),
 			"confirm": key.call("item"), "back": key.call("hit_l"),
 			"swap": key.call("hit_r"), "start": false, "select": false,
-			"lb": false, "rb": false, "lt": false, "rt": false, "track": false}
+			"lb": key.call("prev"), "rb": key.call("next"), "lt": false, "rt": false, "track": false}

@@ -58,11 +58,14 @@ func _run() -> void:
 		NetSession.test_autopilot = true
 		var joined := await _wait(func() -> bool: return NetSession.peer_count() >= 2, 40.0)
 		_check("anfitrión: el cliente se une a la sala", joined, "equipos=%d" % NetSession.peer_count())
-		_check("anfitrión: por defecto el máximo de bots (8 karts - 2 equipos = 6)", int(NetSession.roster["bots"]) == 6,
+		_check("anfitrión: por defecto el máximo de bots (12 karts - 2 equipos = 10)", int(NetSession.roster["bots"]) == 10,
 				"bots=%d" % int(NetSession.roster["bots"]))
 		NetSession.set_choice({"vehicle": "relampago", "driver": "drancr", "gunner": "clarstar", "seats": 1, "ready": true})
 		NetSession.set_host_config(1, 2, false)
 		NetSession.set_host_mode(mode)
+		NetSession.set_host_phase("select")
+		await get_tree().create_timer(1.0).timeout
+		NetSession.set_choice({"ready": true})
 		var ready := await _wait(func() -> bool: return NetSession.can_start(), 40.0)
 		_check("anfitrión: todos listos (se puede dar la salida)", ready)
 		var peer: Dictionary = NetSession.roster["peers"].get(NetSession.roster["peers"].keys().filter(func(k: int) -> bool: return k != 1)[0], {})
@@ -75,7 +78,9 @@ func _run() -> void:
 		NetSession.test_autopilot = true
 		var in_room := await _wait(func() -> bool: return NetSession.roster["peers"].size() >= 2, 40.0)
 		_check("cliente: recibe la sala", in_room, "equipos=%d" % NetSession.roster["peers"].size())
-		NetSession.set_choice({"vehicle": "tanque", "driver": "end", "gunner": "polewar", "seats": 1, "ready": true})
+		var picking := await _wait(func() -> bool: return String(NetSession.roster.get("phase", "")) == "select", 40.0)
+		_check("cliente: el anfitrión pasa la sala a la elección de personajes", picking)
+		NetSession.set_choice({"vehicle": "tanque", "driver": "end", "gunner": "polewar", "companion": "grunk", "seats": 1, "ready": true})
 
 	var started := await _wait(func() -> bool: return not NetSession.spec.is_empty(), 60.0)
 	_check("la carrera arranca en ambos equipos", started)
@@ -135,7 +140,9 @@ func _run() -> void:
 		var any_finished := false
 		for r in manager.racers:
 			any_finished = any_finished or r.finished
-		_check("al menos un kart cruzó la meta", any_finished)
+		# En eliminación la carrera también acaba (sin que nadie cruce la meta) si caen todos los jugadores
+		var humans_out := manager.elimination and manager.racers.all(func(r: RaceManager.Racer) -> bool: return not r.is_human or r.eliminated)
+		_check("al menos un kart cruzó la meta (o cayeron todos los jugadores)", any_finished or humans_out)
 	if finished and mode == GameSession.Mode.ELIM:
 		var out := 0
 		for r in manager.racers:
