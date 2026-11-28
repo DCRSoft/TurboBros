@@ -15,7 +15,9 @@ const RECTS: Array[Rect2i] = [
 ## [id, rectángulo en tracks_source2.jpg (2528x1696): título y mapa, sin los textos de longitud]
 var NEW_CARDS := [["11_cuarzo", Rect2i(4, 26, 486, 622)], ["12_engranajes", Rect2i(508, 26, 470, 622)],
 		["13_reactor", Rect2i(994, 26, 486, 622)], ["14_acueducto", Rect2i(1496, 26, 520, 622)],
-		["15_alcantarillas", Rect2i(2030, 26, 492, 622)], ["16_bastion", Rect2i(6, 806, 499, 545)]]
+		["15_alcantarillas", Rect2i(2030, 26, 492, 622)], ["16_bastion", Rect2i(6, 806, 499, 545)],
+		["17_laboratorio", Rect2i(524, 806, 478, 545)], ["18_antigravedad", Rect2i(1018, 806, 482, 545)],
+		["19_mansion", Rect2i(1515, 806, 497, 545)], ["20_acuatico", Rect2i(2026, 806, 496, 545)]]
 
 
 func _init() -> void:

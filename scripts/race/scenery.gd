@@ -460,6 +460,9 @@ func _build_mountains() -> void:
 func _build_floating() -> void:
 	var center := Vector3((_min.x + _max.x) * 0.5, mean_y, (_min.y + _max.y) * 0.5)
 	_build_stars(center)
+	if theme.skyline:
+		_build_skyline(center)
+		return
 	_build_platforms()
 	# Rocas flotantes cerca de la pista y planetas lejanos (MultiMesh)
 	var density_k := float(preset.get("prop_density", 1.0))
@@ -531,6 +534,8 @@ func _build_platforms() -> void:
 	for k in n:
 		var i := int((0.07 + float(k) / n) * circuit.count) % circuit.count
 		var p: Vector3 = circuit.points[i] - Vector3.UP * 0.25
+		if _road_below(p, 32.0):
+			continue   # no tapar un tramo que pasa por debajo
 		var xf := Transform3D(Basis.IDENTITY, p)
 		b.push(xf)
 		b.cylinder(Vector3(0, -1.2, 0), 24.0, 23.0, 2.4, Color(0.58, 0.52, 0.74), 14)
@@ -556,6 +561,54 @@ func _build_platforms() -> void:
 	gi.material_override = mat
 	gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(gi)
+
+
+## ¿Hay un tramo de carretera por debajo (3 m o más) a menos de "radius" en horizontal?
+func _road_below(p: Vector3, radius: float) -> bool:
+	for q in circuit.points:
+		if q.y < p.y - 3.0 and Vector2(q.x - p.x, q.z - p.z).length() < radius:
+			return true
+	return false
+
+
+## Rascacielos que suben desde el vacío alrededor de la autopista, con franjas de ventanas encendidas.
+func _build_skyline(center: Vector3) -> void:
+	var body := MeshBuilder.new()
+	var lights := MeshBuilder.new()
+	var tints: Array[Color] = [Color(0.3, 0.95, 1.0), Color(1.0, 0.4, 0.9), Color(1.0, 0.85, 0.4), Color(0.5, 0.6, 1.0)]
+	var wanted := int(120 * clampf(float(preset.get("prop_density", 1.0)), 0.45, 1.0))
+	var made := 0
+	for _try in wanted * 5:
+		if made >= wanted:
+			break
+		var i := _rng.randi() % circuit.count
+		var side := -1.0 if _rng.randf() < 0.5 else 1.0
+		var pos: Vector3 = circuit.points[i] + circuit.rights[i] * side * _rng.randf_range(34.0, 200.0)
+		var w := _rng.randf_range(12.0, 26.0)
+		if road_distance(pos.x, pos.z) < circuit.road_half_width + w:
+			continue
+		made += 1
+		var top := _rng.randf_range(-18.0, 55.0) + mean_y
+		var h := top + 110.0 - mean_y
+		var cy := top - h * 0.5
+		body.box(Vector3(pos.x, cy, pos.z), Vector3(w, h, w), Color(0.1, 0.1, 0.2).lightened(_rng.randf() * 0.12))
+		var tint := tints[_rng.randi() % tints.size()]
+		for band in 6:
+			lights.box(Vector3(pos.x, top - 3.0 - band * 8.0, pos.z), Vector3(w + 0.25, 1.0, w + 0.25), tint.darkened(0.15))
+		prop_positions.append(Vector3(pos.x, top, pos.z))
+		prop_instances += 1
+	var mi := body.build_instance()
+	mi.name = "Skyline"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	var li := lights.build_instance()
+	li.name = "SkylineLights"
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	li.material_override = mat
+	li.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(li)
 
 
 # --- Decorado ---------------------------------------------------------------------------------

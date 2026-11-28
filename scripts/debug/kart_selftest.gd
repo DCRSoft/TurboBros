@@ -1471,6 +1471,7 @@ func _run() -> void:
 	await _test_hazards()
 	await _test_cups()
 	await _test_finish_and_stats()
+	await _test_portals_and_crossing()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -1505,11 +1506,20 @@ func _build_scenery_for(tr: TrackData, quality: GraphicsSettings.Quality) -> Arr
 	return [c, sc]
 
 
+## ¿Hay otro tramo de la pista cerca de q pero a otra altura (cruce)?
+func _other_level(c: Circuit, q: Vector3, i: int) -> bool:
+	for j in c.count:
+		var gap := mini(absi(j - i), c.count - absi(j - i))
+		if gap * c.step > 60.0 and absf(c.points[j].y - q.y) > 3.0 and Vector2(c.points[j].x - q.x, c.points[j].z - q.z).length() < 40.0:
+			return true
+	return false
+
+
 func _test_tracks_and_scenery() -> void:
 	var tracks := DataCatalog.tracks()
 	var themes := DataCatalog.themes()
-	_check("pistas: hay 16 pistas y 15 temas, la primera es la costa",
-			tracks.size() == 16 and themes.size() == 15 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
+	_check("pistas: hay 20 pistas y 19 temas, la primera es la costa",
+			tracks.size() == 20 and themes.size() == 19 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
 	var ids := {}
 	var themes_ok := true
 	for tr in tracks:
@@ -1541,7 +1551,7 @@ func _test_tracks_and_scenery() -> void:
 		for i in range(0, c.count, 3):
 			for j in range(i + 1, c.count, 3):
 				var gap := mini(j - i, c.count - (j - i))
-				if gap * c.step > 120.0:
+				if gap * c.step > 120.0 and absf(c.points[i].y - c.points[j].y) < 7.0:   # un cruce a distinto nivel no es solape
 					overlap = minf(overlap, Vector2(c.points[i].x - c.points[j].x, c.points[i].z - c.points[j].z).length())
 		_check("pista %s: radio de curva mínimo >= 16 m y sin solapes" % tr.id,
 				radius >= 16.0 and overlap > c.road_half_width * 2.0 + 10.0,
@@ -1563,6 +1573,8 @@ func _test_tracks_and_scenery() -> void:
 		for i in range(0, c.count, 7):
 			for lat in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 				var q: Vector3 = c.points[i] + c.rights[i] * lat * c.road_half_width
+				if c.theme.floating and _other_level(c, q, i):
+					continue   # en el espacio, junto a un cruce la "altura del suelo" es la del tramo de arriba
 				worst = maxf(worst, sc.height_at(q.x, q.z) - q.y)
 		_check("pista %s: el terreno no tapa la carretera" % tr.id, worst < -0.1, "máx. terreno-carretera=%.2f m" % worst)
 		# Ningún decorado sobre la calzada ni pegado a los muros (salvo lo de a pie de pista)
@@ -1704,7 +1716,7 @@ func _test_track_screen() -> void:
 
 
 func _test_features() -> void:
-	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0, "zone": 0, "obstacle": 0}
+	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0, "zone": 0, "obstacle": 0, "portal": 0}
 	var placed := true
 	var per_track_ok := true
 	for tr in DataCatalog.tracks():
@@ -1787,7 +1799,7 @@ func _test_shortcuts() -> void:
 		c.theme = DataCatalog.theme(tr.theme)
 		add_child(c)
 		await get_tree().process_frame
-		if c.alts.is_empty() and tr.id != &"16_bastion":   # el castillo no tiene atajo (tampoco en su arte)
+		if c.alts.is_empty() and not [&"16_bastion", &"17_laboratorio", &"18_antigravedad", &"19_mansion", &"20_acuatico"].has(tr.id):   # sin atajo, como su arte
 			all_ok = false
 			detail += " sin atajo en " + String(tr.id)
 		for a in c.alts:
@@ -1813,7 +1825,7 @@ func _test_shortcuts() -> void:
 			# Hueco en el muro principal en la salida y muro intacto lejos de ella
 			all_ok = all_ok and c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)
 		c.queue_free()
-	_check("atajos: cada pista (salvo el bastión) tiene uno, es al menos 40 m más corto y no pisa la carretera", all_ok and min_gain >= 40.0 and min_sep >= 20.0,
+	_check("atajos: las pistas 1 a 15 tienen uno, es al menos 40 m más corto y no pisa la carretera", all_ok and min_gain >= 40.0 and min_sep >= 20.0,
 			"ahorro mínimo %.0f m, separación mínima %.0f m,%s" % [min_gain, min_sep, detail])
 
 
@@ -2205,8 +2217,8 @@ func _test_hazards() -> void:
 
 
 func _test_cups() -> void:
-	_check("copas: hay 8 y las 4 primeras tienen sus 4 pistas", Cups.count() == 8 and Cups.is_available(0) and Cups.is_available(3)
-			and not Cups.is_available(4) and Cups.tracks(3)[3].id == &"16_bastion", "%s" % [Cups.tracks(3).size()])
+	_check("copas: hay 8 y las 5 primeras tienen sus 4 pistas", Cups.count() == 8 and Cups.is_available(0) and Cups.is_available(3)
+			and Cups.is_available(4) and not Cups.is_available(5) and Cups.tracks(3)[3].id == &"16_bastion", "%s" % [Cups.tracks(3).size()])
 	# Marcador: conductor y artillero reciben los mismos puntos; el equipo cuenta el kart una vez; los bots suman a su equipo
 	var b := Scoreboard.new()
 	var duo := [{"key": "p:a", "name": "Ana", "human": true}, {"key": "d:1:0", "name": "Invitado", "human": true}]
@@ -2295,6 +2307,7 @@ func _test_cups() -> void:
 	var cup2: int = sel.selected_cup()
 	sel.move(0, 1)
 	sel.move(0, 1)
+	sel.move(0, 1)
 	_check("copa: el selector elige la copa por filas y da la vuelta", row_start == 4 and cup2 == 2 and sel.selected_cup() == 0, "%d %d %d" % [row_start, cup2, sel.selected_cup()])
 	sel.queue_free()
 	await _ticks(2)
@@ -2381,6 +2394,68 @@ func _test_finish_and_stats() -> void:
 	PlayerProfiles.delete(a2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_stats.json"))
 	PlayerProfiles.use_path(old_path)
+	GameSession.reset()
+
+
+func _test_portals_and_crossing() -> void:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.track_override = &"17_laboratorio"
+	race.attach_player_input = false
+	race.demo_bots = 0
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var c: Circuit = race.circuit
+	var hz := race.get_node("Hazards") as TrackHazards
+	var k: Kart = race.karts[0]
+	k.controller = null
+	m.state = RaceManager.State.RACING
+	k.frozen = false
+	var gate: Dictionary = hz.portals[0]
+	var s_in := float(gate["s"])
+	var t := c.tangent_at(s_in)
+	var start := hz.portal_point(s_in, float(gate["lat"])) - t * 8.0 + Vector3.UP * 0.7
+	k.set_motion_state(start, t * 20.0, atan2(-t.x, -t.z))
+	var r := m.get_racer(k)
+	r.needs_resync = true
+	await _ticks(3)
+	var before := r.progress
+	await _ticks(40)
+	var exit := hz.portal_point(float(gate["to_s"]), float(gate["lat"]))
+	_check("portales: entrar te saca más adelante, con el progreso al día", hz.portals.size() == 2 and hz.portal_uses == 1
+			and k.sphere.global_position.distance_to(exit) < 30.0 and r.progress - before > float(gate["to_s"]) - s_in - 15.0,
+			"avance %.0f m, a %.0f m de la salida" % [r.progress - before, k.sphere.global_position.distance_to(exit)])
+	race.queue_free()
+	await get_tree().process_frame
+	# Cruce a distinto nivel: arriba y abajo se distinguen
+	var cross := Circuit.new()
+	cross.track = DataCatalog.track(&"18_antigravedad")
+	cross.theme = DataCatalog.theme(&"autopista")
+	add_child(cross)
+	await get_tree().process_frame
+	var hi := -1
+	var lo := -1
+	var best := INF
+	for i in cross.count:
+		for j in range(i + 30, cross.count - 30 + i % 2):
+			if j >= cross.count:
+				break
+			var d := Vector2(cross.points[i].x - cross.points[j].x, cross.points[i].z - cross.points[j].z).length()
+			if d < best and absf(cross.points[i].y - cross.points[j].y) > 5.0:
+				best = d
+				hi = i if cross.points[i].y > cross.points[j].y else j
+				lo = j if hi == i else i
+	var gap := cross.points[hi].y - cross.points[lo].y if hi >= 0 else 0.0
+	_check("cruce: la autopista en ocho pasa un tramo sobre otro con altura de sobra", best < 6.0 and gap > 7.0, "separación %.1f m, altura %.1f m" % [best, gap])
+	_check("cruce: la muestra más cercana distingue el tramo de arriba y el de abajo", hi >= 0
+			and absi(cross.nearest_global(cross.points[hi] + Vector3.UP) - hi) <= 3 and absi(cross.nearest_global(cross.points[lo] + Vector3.UP) - lo) <= 3)
+	cross.queue_free()
+	await get_tree().process_frame
 	GameSession.reset()
 
 

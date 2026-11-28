@@ -58,7 +58,7 @@ func _ready() -> void:
 		AudioManager.attach_kart(hk)
 	AudioManager.attach_race(manager)
 	manager.setup(circuit, karts, laps)
-	if not circuit.obstacle_defs.is_empty() or not circuit.zone_defs.is_empty():
+	if not circuit.obstacle_defs.is_empty() or not circuit.zone_defs.is_empty() or not circuit.portal_defs.is_empty():
 		var hazards := TrackHazards.new()
 		hazards.name = "Hazards"
 		add_child(hazards)

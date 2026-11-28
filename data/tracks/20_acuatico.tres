@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_61iiy"]
+
+[resource]
+script = ExtResource("1_61iiy")
+id = &"20_acuatico"
+display_name = "Parque Acuático"
+description = "Toboganes con corriente, flotadores que cruzan y saltos."
+theme = &"parque"
+control_points = PackedVector3Array(-188, 0, 270.1, -101.8, 5.290247, 318.6, 13.2, 6.92875, 315.4, 117.4, 3.7844858, 276.6, 192.8, -1.9721279, 208.7, 209.6, -6.367424, 116.6, 171.3, -6.367424, 51.9, 97, -1.9721279, 30.9, 56.3, 3.7844858, -29, 73.1, 6.92875, -121.1, 147.3, 5.290247, -166.4, 180.8, 2.5716733e-15, -239.1, 144.9, -5.290247, -308.7, 61.1, -6.92875, -305.4, 10.8, -3.7844858, -239.1, -20.4, 1.9721279, -126, -80.2, 6.367424, -77.5, -149.7, 6.367424, -114.6, -218, 1.9721279, -98.5, -257.5, -3.7844858, -12.8, -226.3, -6.92875, 72.9, -233.5, -5.290247, 176.4)
+features = Array[Dictionary]([{
+"f": 0.0996,
+"kind": "water",
+"len": 100.0,
+"push": 10.0,
+"type": "zone"
+}, {
+"f": 0.3938,
+"kind": "water",
+"len": 90.0,
+"push": 11.0,
+"type": "zone"
+}, {
+"f": 0.6568,
+"kind": "water",
+"len": 70.0,
+"push": -5.0,
+"type": "zone"
+}, {
+"f": 0.8247,
+"kind": "water",
+"len": 80.0,
+"push": 10.0,
+"type": "zone"
+}, {
+"f": 0.2407,
+"hazard": "",
+"len": 85.0,
+"type": "tunnel"
+}, {
+"f": 0.5691,
+"hazard": "",
+"len": 70.0,
+"type": "tunnel"
+}, {
+"f": 0.318,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.6701,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.0921,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.4458,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.9212,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 4.6,
+"f": 0.1397,
+"kind": "floatie",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 4.6,
+"f": 0.1738,
+"kind": "floatie",
+"lat": 0.0,
+"period": 3.8,
+"phase": 0.5,
+"type": "obstacle"
+}, {
+"amp": 4.6,
+"f": 0.4428,
+"kind": "floatie",
+"lat": 0.0,
+"period": 4.0,
+"phase": 0.25,
+"type": "obstacle"
+}, {
+"amp": 4.6,
+"f": 0.6582,
+"kind": "floatie",
+"lat": 0.0,
+"period": 4.6,
+"phase": 0.7,
+"type": "obstacle"
+}, {
+"amp": 4.6,
+"f": 0.8752,
+"kind": "floatie",
+"lat": 0.0,
+"period": 3.6,
+"phase": 0.1,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.3923,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4785,
+"kind": "pillar",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.9198,
+"kind": "pillar",
+"lat": 0.45,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}])

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_u42nq"]
+
+[resource]
+script = ExtResource("1_u42nq")
+id = &"mansion"
+display_name = "Mansión"
+dust = Color(0.3, 0.42, 0.4, 0.35)
+cloud = Color(0.2, 0.3, 0.32, 0.85)
+sky_top = Color(0.02, 0.08, 0.12, 1)
+sky_horizon = Color(0.12, 0.34, 0.36, 1)
+ground_horizon = Color(0.06, 0.16, 0.18, 1)
+ambient = Color(0.38, 0.55, 0.6, 1)
+fog_color = Color(0.08, 0.22, 0.25, 1)
+fog_density = 0.0052
+sun_color = Color(0.6, 0.95, 0.95, 1)
+sun_energy = 0.7
+sun_rotation = Vector3(-34, 55, 0)
+ground_low = Color(0.07, 0.17, 0.15, 1)
+ground_high = Color(0.12, 0.24, 0.2, 1)
+rock = Color(0.24, 0.3, 0.34, 1)
+accent = Color(0.5, 1, 0.75, 1)
+feature_size = 85.0
+road_a = Color(0.19, 0.21, 0.22, 1)
+road_b = Color(0.24, 0.26, 0.27, 1)
+curb_a = Color(0.45, 0.25, 0.65, 1)
+curb_b = Color(0.5, 0.65, 0.65, 1)
+wall = Color(0.2, 0.26, 0.3, 1)
+mountain = Color(0.07, 0.15, 0.2, 1)
+mountain_cap = Color(0.22, 0.4, 0.45, 1)
+mountain_count = 24
+props = Array[Dictionary]([{
+"density": 24.0,
+"kind": "dead_tree",
+"max": 2.2,
+"min": 1.0,
+"tint": Color(0.35, 0.38, 0.42, 1)
+}, {
+"density": 0.5,
+"kind": "tower",
+"max": 1.2,
+"min": 0.8,
+"tint": Color(0.4, 0.35, 0.6, 1)
+}, {
+"density": 6.0,
+"kind": "mushroom",
+"max": 1.4,
+"min": 0.6,
+"tint": Color(0.55, 1, 0.8, 1)
+}, {
+"density": 8.0,
+"kind": "rock",
+"max": 2.0,
+"min": 0.8,
+"tint": Color(0.5, 0.6, 0.65, 1)
+}, {
+"density": 2.0,
+"kind": "ruin_pillar",
+"max": 1.3,
+"min": 0.7,
+"tint": Color(0.55, 0.62, 0.7, 1)
+}])
+banner_color = Color(0.45, 0.25, 0.7, 1)

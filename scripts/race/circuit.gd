@@ -26,6 +26,7 @@ var bridges: Array[Dictionary] = []   ## puentes: {"i0": int, "i1": int, "hazard
 var tunnels: Array[Dictionary] = []   ## túneles: {"i0": int, "i1": int}
 var obstacle_defs: Array[Dictionary] = []   ## obstáculos (TrackHazards): {"kind", "f", "lat", "amp", "period", "phase"}
 var zone_defs: Array[Dictionary] = []       ## zonas especiales: {"kind", "i0", "i1", "push"}
+var portal_defs: Array[Dictionary] = []     ## portales: {"f": entrada, "to": salida, "lat"}
 
 ## Atajo (ruta alterna): sale de la carretera principal en la muestra ia y vuelve a ella en ib.
 class Alt:
@@ -110,7 +111,7 @@ func nearest_index(pos: Vector3, hint: int, back := 6, fwd := 24) -> int:
 	var best_d := INF
 	for o in range(-back, fwd + 1):
 		var i := posmod(hint + o, count)
-		var d := _flat_dist2(pos, points[i])
+		var d := _near_dist2(pos, points[i])
 		if d < best_d:
 			best_d = d
 			best = i
@@ -121,7 +122,7 @@ func nearest_global(pos: Vector3) -> int:
 	var best := 0
 	var best_d := INF
 	for i in count:
-		var d := _flat_dist2(pos, points[i])
+		var d := _near_dist2(pos, points[i])
 		if d < best_d:
 			best_d = d
 			best = i
@@ -181,6 +182,13 @@ func item_box_positions() -> Array[Vector3]:
 func _facing(t: Vector3) -> Basis:
 	var flat := Vector3(t.x, 0.0, t.z).normalized()
 	return Basis.looking_at(flat, Vector3.UP)
+
+
+## Distancia para elegir la muestra de carretera: horizontal, penalizando diferencias de altura grandes (así en un cruce
+## a distinto nivel no se confunden el tramo de arriba y el de abajo).
+func _near_dist2(a: Vector3, b: Vector3) -> float:
+	var dy := maxf(absf(a.y - b.y) - 3.5, 0.0)
+	return _flat_dist2(a, b) + dy * dy * 40.0
 
 
 func _flat_dist2(a: Vector3, b: Vector3) -> float:
@@ -315,7 +323,7 @@ func _wall_gap(i: int, side: float) -> bool:
 
 ## Marcas viales: línea central discontinua y líneas de borde (solo visual, sobre el asfalto; no en puentes ni en el espacio).
 func _build_markings(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray) -> void:
-	if theme.floating:
+	if theme.floating and theme.rainbow:
 		return
 	var up := Vector3.UP
 	var lift := up * 0.07
@@ -407,7 +415,7 @@ func _build_geometry() -> void:
 		var rj := points[j] + rights[j] * hw
 		var hz := bridge_hazard_at(i)
 		var road_col: Color = CircuitFeatures.deck_color(hz, i / 2) if hz != "" else _road_colors[(i / 2) % 2]
-		if theme.floating and hz == "":
+		if theme.floating and theme.rainbow and hz == "":
 			road_col = Color.from_hsv(fposmod(float(i) * step / 420.0, 1.0), 0.85 if (i / 2) % 2 == 0 else 0.75, 0.72)
 		_quad(verts, norms, cols, li, ri, rj, lj, up, road_col, faces, true)
 		# Bordillos (solo visual)

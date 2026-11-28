@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_tm0bn"]
+
+[resource]
+script = ExtResource("1_tm0bn")
+id = &"autopista"
+display_name = "Metrópolis flotante"
+floating = true
+rainbow = false
+skyline = true
+sky_top = Color(0.05, 0.06, 0.18, 1)
+sky_horizon = Color(0.35, 0.2, 0.5, 1)
+ground_horizon = Color(0.14, 0.1, 0.28, 1)
+ambient = Color(0.62, 0.58, 0.82, 1)
+fog_color = Color(0.2, 0.13, 0.34, 1)
+fog_density = 0.0018
+sun_color = Color(0.82, 0.8, 1, 1)
+sun_energy = 0.95
+sun_rotation = Vector3(-50, -30, 0)
+ground_low = Color(0.14, 0.12, 0.24, 1)
+ground_high = Color(0.24, 0.2, 0.36, 1)
+rock = Color(0.3, 0.28, 0.44, 1)
+accent = Color(1, 0.4, 0.9, 1)
+road_a = Color(0.2, 0.2, 0.25, 1)
+road_b = Color(0.25, 0.25, 0.31, 1)
+curb_a = Color(0.95, 0.2, 0.2, 1)
+curb_b = Color(0.95, 0.95, 0.98, 1)
+wall = Color(0.42, 0.44, 0.6, 1)
+mountain = Color(0.15, 0.13, 0.3, 1)
+mountain_cap = Color(0.7, 0.5, 1, 1)
+mountain_count = 0
+banner_color = Color(0.9, 0.3, 0.9, 1)

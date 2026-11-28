@@ -37,6 +37,22 @@ TRACKS = {
         (592, 365), (588, 420), (584, 462), (598, 488), (632, 496), (690, 497), (760, 498), (830, 497), (882, 494), (908, 482),
         (916, 456), (915, 415), (912, 360), (912, 300), (908, 262), (892, 240), (866, 232), (850, 212), (852, 188), (836, 168),
         (800, 160), (745, 158), (700, 162), (668, 176), (660, 200), (645, 218), (620, 226), (604, 246), (598, 290), (595, 330)]),
+    '17_laboratorio': dict(name='LABORATORIO', length=2200, hw=8.0, amp=(6.0, 2.0, 0.0), pts=[
+        (130, 470), (92, 428), (82, 370), (92, 320), (128, 285), (188, 272), (240, 262), (268, 232), (298, 202), (345, 192),
+        (396, 205), (428, 245), (434, 300), (418, 340), (385, 352), (372, 388), (380, 432), (356, 478), (306, 508), (258, 540),
+        (205, 535), (160, 505)]),
+    '18_antigravedad': dict(name='ANTIGRAVEDAD', length=2300, hw=8.0, amp=(0.0, 1.0, 0.0), pts=[
+        (810, 530), (720, 556), (632, 532), (590, 472), (618, 412), (690, 370), (762, 328), (842, 282), (886, 222), (868, 158),
+        (800, 116), (720, 104), (642, 124), (592, 176), (610, 240), (680, 284), (752, 326), (830, 374), (882, 432), (868, 494)],
+        ys=[0, 0, 1, 2, 6, 10, 11, 8, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0]),
+    '19_mansion': dict(name='MANSION', length=1980, hw=8.0, amp=(5.0, 3.0, 0.5), pts=[
+        (1085, 458), (1126, 496), (1192, 510), (1262, 498), (1300, 470), (1350, 462), (1398, 430), (1412, 375), (1388, 328),
+        (1340, 312), (1318, 278), (1330, 238), (1300, 208), (1240, 198), (1188, 215), (1176, 252), (1138, 268), (1092, 258),
+        (1052, 288), (1040, 345), (1066, 382), (1056, 420)]),
+    '20_acuatico': dict(name='ACUATICO', length=2020, hw=8.0, amp=(7.0, 3.0, 0.0), pts=[
+        (1560, 520), (1632, 550), (1728, 548), (1815, 524), (1878, 482), (1892, 425), (1860, 385), (1798, 372), (1764, 335),
+        (1778, 278), (1840, 250), (1868, 205), (1838, 162), (1768, 164), (1726, 205), (1700, 275), (1650, 305), (1592, 282),
+        (1535, 292), (1502, 345), (1528, 398), (1522, 462)]),
 }
 
 
@@ -175,6 +191,40 @@ def features(tid, res, conv, turn):
             out.append(ob('pillar', c(f), lat))
         out += [ob('cart', c(0.35), 0.0, 4.2, 4.4, 0.0)]
         return out
+    if tid == '17_laboratorio':
+        out = [zone('lowgrav', c(0.20), 110), zone('lowgrav', c(0.66), 100), span('tunnel', c(0.46), 90)]
+        out += [ramp(c(0.22), 9), turbo(c(0.70)), turbo(c(0.06)), turbo(c(0.40)), turbo(c(0.88))]
+        out += ['{"type": "portal", "f": %.4f, "to": %.4f, "lat": %.2f}' % (c(a), c(b), lat)
+                for a, b, lat in [(0.12, 0.19, -0.5), (0.54, 0.62, 0.5)]]
+        for f, lat, ph in [(0.30, -0.5, 0.0), (0.34, 0.5, 0.5), (0.75, -0.5, 0.25), (0.82, 0.5, 0.75)]:
+            out.append(ob('laser', c(f), lat, 3.3, 3.8, ph))
+        for f, lat in [(0.15, 0.4), (0.50, -0.45), (0.58, -0.5), (0.93, 0.0)]:
+            out.append(ob('pillar', c(f), lat))
+        return out
+    if tid == '18_antigravedad':
+        out = [zone('conveyor', c(0.08), 80, 12.0), zone('conveyor', c(0.43), 80, 12.0), zone('conveyor', c(0.86), 70, 12.0), zone('lowgrav', c(0.52), 80)]
+        out += [turbo(c(0.04)), turbo(c(0.20)), turbo(c(0.37), 0.5), turbo(c(0.62), -0.5), turbo(c(0.93)), ramp(c(0.53), 9)]
+        for f, lat in [(0.13, 0.5), (0.16, -0.5), (0.47, 0.0), (0.58, 0.5), (0.79, -0.45), (0.89, 0.45)]:
+            out.append(ob('barrel', c(f), lat))
+        out += [ob('cart', c(0.40), 0.0, 4.4, 3.6, 0.0), ob('cart', c(0.83), 0.0, 4.4, 3.2, 0.5)]
+        return out
+    if tid == '19_mansion':
+        out = [zone('dark', c(0.16), 170), zone('dark', c(0.60), 190), zone('lowgrav', c(0.37), 90), zone('lowgrav', c(0.80), 70)]
+        out += [ramp(c(0.38), 9), turbo(c(0.07)), turbo(c(0.52)), turbo(c(0.92)), span('tunnel', c(0.46), 75)]
+        for f, ph, per in [(0.12, 0.0, 4.2), (0.25, 0.4, 3.4), (0.33, 0.7, 3.8), (0.57, 0.2, 3.2), (0.68, 0.55, 4.0), (0.75, 0.9, 3.0), (0.88, 0.3, 3.6)]:
+            out.append(ob('ghost', c(f), 0.0, 4.8, per, ph))
+        for f, lat in [(0.20, 0.5), (0.29, -0.5), (0.64, 0.45), (0.71, -0.45), (0.95, 0.5)]:
+            out.append(ob('rock', c(f), lat))
+        return out
+    if tid == '20_acuatico':
+        out = [zone('water', c(0.10), 100, 10.0), zone('water', c(0.40), 90, 11.0), zone('water', c(0.64), 70, -5.0), zone('water', c(0.80), 80, 10.0)]
+        out += [span('tunnel', c(0.27), 85), span('tunnel', c(0.55), 70), ramp(c(0.33), 9), ramp(c(0.72), 9)]
+        out += [turbo(c(0.05)), turbo(c(0.47)), turbo(c(0.93))]
+        for f, ph, per in [(0.15, 0.0, 4.4), (0.22, 0.5, 3.8), (0.44, 0.25, 4.0), (0.68, 0.7, 4.6), (0.86, 0.1, 3.6)]:
+            out.append(ob('floatie', c(f), 0.0, 4.6, per, ph))
+        for f, lat in [(0.36, 0.5), (0.50, -0.5), (0.90, 0.45)]:
+            out.append(ob('pillar', c(f), lat))
+        return out
     return []
 
 
@@ -266,11 +316,11 @@ def shortcut(res, total, hw, feats, relax=False, avoid=()):
 
 # Salidas de atajo descartadas (fracción de vuelta) y pistas sin atajo
 AVOID = {}
-SIN_ATAJO = ('16_bastion',)   # su arte no tiene atajo y el único posible hacía reaparecer a los bots
+SIN_ATAJO = ('16_bastion', '17_laboratorio', '18_antigravedad', '19_mansion', '20_acuatico')   # su arte no tiene atajo y el único posible hacía reaparecer a los bots
 
 
 def main():
-    layouts, feats, shorts = [], [], []
+    layouts, feats, shorts, heights = [], [], [], []
     for tid, t in TRACKS.items():
         P = [(x, y * YK) for x, y in t['pts']]
         _, tot = resample(dense(P))
@@ -279,6 +329,8 @@ def main():
         cx = sum(p[0] for p in P2) / len(P2)
         cy = sum(p[1] for p in P2) / len(P2)
         P3 = [(x - cx, y - cy) for x, y in P2]
+        if 'ys' in t:
+            heights.append('\t"%s": [%s],' % (tid, ', '.join('%.1f' % v for v in t['ys'])))
         res, total = resample(dense(P3))
         gap, rad, turn = check(res, total, t['hw'])
         print('%s: largo %.0f m, separacion minima %.1f m, radio minimo %.1f m' % (tid, total, gap, rad))
@@ -296,7 +348,7 @@ def main():
         else:
             print('   atajo: ahorro %.0f m, separacion %.0f m' % (sc[4], sc[5]))
             shorts.append('\t"%s": [{"fa": %.5f, "fb": %.5f, "pts": [%s]}],' % (tid, sc[1], sc[2], ', '.join('[%.1f, %.1f]' % p for p in sc[3])))
-    block = '# NUEVAS (generado) {\n' + '\n'.join(layouts) + '\n\nconst NEW_FEATURES := {\n' + '\n'.join(feats) + '\n}\nconst NEW_SHORTCUTS := {\n' + '\n'.join(shorts) + '\n}\n# } NUEVAS'
+    block = '# NUEVAS (generado) {\n' + '\n'.join(layouts) + '\n\nconst NEW_FEATURES := {\n' + '\n'.join(feats) + '\n}\nconst NEW_SHORTCUTS := {\n' + '\n'.join(shorts) + '\n}\nconst NEW_HEIGHTS := {\n' + '\n'.join(heights) + '\n}\n# } NUEVAS'
     path = os.path.join(ROOT, 'tools', 'generate_tracks.gd')
     src = open(path, encoding='utf-8').read()
     if '# NUEVAS (generado) {' in src:

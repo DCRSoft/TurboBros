@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_llt2e"]
+
+[resource]
+script = ExtResource("1_llt2e")
+id = &"orbital"
+display_name = "Orbital"
+floating = true
+rainbow = false
+sky_top = Color(0.01, 0.01, 0.05, 1)
+sky_horizon = Color(0.1, 0.07, 0.22, 1)
+ground_horizon = Color(0.05, 0.03, 0.12, 1)
+ambient = Color(0.55, 0.62, 0.82, 1)
+fog_color = Color(0.06, 0.05, 0.14, 1)
+fog_density = 0.0009
+sun_color = Color(0.8, 0.9, 1, 1)
+sun_rotation = Vector3(-45, 20, 0)
+ground_low = Color(0.2, 0.25, 0.4, 1)
+ground_high = Color(0.3, 0.35, 0.5, 1)
+rock = Color(0.4, 0.42, 0.55, 1)
+accent = Color(0.3, 0.95, 1, 1)
+road_a = Color(0.16, 0.2, 0.3, 1)
+road_b = Color(0.2, 0.26, 0.38, 1)
+curb_a = Color(0.2, 0.95, 1, 1)
+curb_b = Color(1, 0.35, 0.9, 1)
+wall = Color(0.35, 0.55, 0.72, 1)
+mountain = Color(0.2, 0.2, 0.35, 1)
+mountain_cap = Color(0.5, 0.6, 0.9, 1)
+mountain_count = 0
+banner_color = Color(0.2, 0.9, 1, 1)

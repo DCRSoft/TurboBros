@@ -9,6 +9,8 @@ extends Resource
 ## Pista en el espacio: sin terreno ni montañas; la carretera flota sobre plataformas, entre rocas, planetas y estrellas,
 ## y es un arcoíris.
 @export var floating := false
+@export var rainbow := true    ## pista flotante con carretera arcoíris (si no, asfalto normal con marcas)
+@export var skyline := false   ## pista flotante entre rascacielos (en vez de rocas y planetas)
 ## Polvo / nieve que levantan las ruedas (alfa 0 = nada).
 @export var dust := Color(0.8, 0.8, 0.8, 0.0)
 ## Capa de nubes (alfa = cantidad; 0 = sin nubes). Solo calidad Media y Alta.

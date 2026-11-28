@@ -6,14 +6,18 @@ extends Node3D
 ## giratorio); peligrosos (hacen trompo) laser (barrera intermitente) y vent (chorro intermitente en el suelo). Estrella,
 ## fantasma y gigante los atraviesan. Se mueven según el tiempo de carrera, así que en línea todos los ven igual.
 ## Zonas: ice (resbala), water / conveyor (empujan a lo largo), wind (empuja de lado), toxic (frena), lowgrav (saltos largos)
-## y dark (oscurece la vista).
+## y dark (oscurece la vista). También fantasmas (ghost: cruzan flotando y ralentizan), flotadores (floatie) y
+## portales (feature "portal"): quien entra sale más adelante conservando la velocidad.
 
 const KART_R := 0.95
 const BASE_GRAVITY := 2.0
 const SOLID_BOUNCE := 0.45
 const SOLID_KEEP := 0.7      ## fracción de velocidad que queda tras chocar
-const RADIUS := {"rock": 1.5, "barrel": 1.0, "pillar": 1.15, "crystal": 1.2, "cart": 1.7, "gear": 0.9, "vent": 2.0, "laser": 0.5}
+const RADIUS := {"rock": 1.5, "barrel": 1.0, "pillar": 1.15, "crystal": 1.2, "cart": 1.7, "gear": 0.9, "vent": 2.0, "laser": 0.5,
+		"ghost": 1.5, "floatie": 1.5}
 const DANGER: Array[String] = ["laser", "vent"]
+const MOVERS: Array[String] = ["cart", "ghost", "floatie"]   ## van y vienen de lado a lado
+const PORTAL_R := 3.4
 
 class Obstacle:
 	var kind := "rock"
@@ -30,6 +34,8 @@ var circuit: Circuit
 var manager: RaceManager
 var obstacles: Array[Obstacle] = []
 var zones: Array[Dictionary] = []
+var portals: Array[Dictionary] = []   ## {"s", "to_s", "lat"} (metros)
+var portal_uses := 0
 var _t := 0.0
 var _cd := {}   ## "kart_id:obstáculo" -> s restantes
 var _touched := {}   ## karts a los que esta clase les cambió la gravedad o el agarre
@@ -50,6 +56,12 @@ func setup(c: Circuit, m: RaceManager) -> void:
 		o.node = _build_obstacle(o)
 		add_child(o.node)
 		obstacles.append(o)
+	for d in c.portal_defs:
+		var p := {"s": float(d["f"]) * c.count * c.step, "to_s": float(d["to"]) * c.count * c.step,
+				"lat": float(d.get("lat", 0.0)) * c.road_half_width}
+		portals.append(p)
+		_build_portal(float(p["s"]), float(p["lat"]), Color(0.2, 0.95, 1.0))
+		_build_portal(float(p["to_s"]), float(p["lat"]), Color(1.0, 0.35, 0.9))
 	zones = c.zone_defs
 	for z in zones:
 		_build_zone(z)
@@ -59,7 +71,7 @@ func setup(c: Circuit, m: RaceManager) -> void:
 # --- Posiciones ------------------------------------------------------------------------------
 
 func lateral_at(o: Obstacle, t: float) -> float:
-	if o.kind == "cart":
+	if MOVERS.has(o.kind):
 		return o.lat + o.amp * sin(TAU * (t / o.period + o.phase))
 	return o.lat
 
@@ -117,6 +129,7 @@ func _physics_process(delta: float) -> void:
 		_apply_zones(kart, r.idx, delta)
 		if manager.state != RaceManager.State.RACING:
 			continue
+		_apply_portals(kart)
 		for i in obstacles.size():
 			_collide(kart, obstacles[i], i)
 
@@ -146,6 +159,11 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 		return
 	if _through(kart):
 		return
+	if o.kind == "ghost":   # no choca: te atraviesa y te deja helado un momento
+		if not _cd.has(key) and Vector2(p.x - base.x, p.z - base.z).length() < float(RADIUS["ghost"]) + KART_R:
+			_cd[key] = 3.0
+			kart.take_hit(null, EffectLibrary.get_effect(&"slow"))
+		return
 	var center := base
 	var rad := float(RADIUS.get(o.kind, 1.2))
 	if o.kind == "gear":
@@ -165,10 +183,54 @@ func _collide(kart: Kart, o: Obstacle, i: int) -> void:
 		_cd[key] = 0.45
 		nv = Vector3(nv.x * SOLID_KEEP, nv.y, nv.z * SOLID_KEEP)
 		kart.bump_t = Kart.BUMP_TIME
-		if o.kind == "cart" or o.kind == "gear":
+		if o.kind == "cart" or o.kind == "gear" or o.kind == "floatie":
 			nv += n * 5.0   # lo que se mueve además empuja
 	nv += n * (rad + KART_R - dist) * 4.0   # separar para que no se atraviese
 	kart.sphere.apply_central_impulse((nv - v) * kart.sphere.mass)
+
+
+func portal_point(s: float, lat: float) -> Vector3:
+	return circuit.point_at(s) + circuit.right_at(s) * lat
+
+
+func _apply_portals(kart: Kart) -> void:
+	var key := "%d:portal" % kart.get_instance_id()
+	if _cd.has(key):
+		return
+	var p := kart.sphere.global_position
+	for gate in portals:
+		var a := portal_point(float(gate["s"]), float(gate["lat"]))
+		if absf(p.y - a.y) > 3.0 or Vector2(p.x - a.x, p.z - a.z).length() > PORTAL_R:
+			continue
+		_cd[key] = 2.0
+		portal_uses += 1
+		var t := circuit.tangent_at(float(gate["to_s"]))
+		t.y = 0.0
+		t = t.normalized()
+		var speed := maxf(Vector2(kart.sphere.linear_velocity.x, kart.sphere.linear_velocity.z).length(), 14.0)
+		var out := portal_point(float(gate["to_s"]), float(gate["lat"])) + t * 2.0 + Vector3.UP * 0.8
+		kart.set_motion_state(out, t * speed, atan2(-t.x, -t.z))
+		var r := manager.get_racer(kart)
+		if r != null:
+			r.needs_resync = true   # el progreso salta con el kart
+		return
+
+
+func _build_portal(s: float, lat: float, color: Color) -> void:
+	var n := Node3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = PORTAL_R - 0.55
+	ring.outer_radius = PORTAL_R
+	_part(n, ring, color, Vector3(0, PORTAL_R - 0.2, 0), Vector3(PI * 0.5, 0, 0), true)
+	var disc := CylinderMesh.new()
+	disc.top_radius = PORTAL_R - 0.5
+	disc.bottom_radius = PORTAL_R - 0.5
+	disc.height = 0.05
+	_part(n, disc, color, Vector3(0, PORTAL_R - 0.2, 0), Vector3(PI * 0.5, 0, 0), true, 0.28)
+	add_child(n)
+	var fwd := circuit.tangent_at(s)
+	fwd.y = 0.0
+	n.global_transform = Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), portal_point(s, lat))
 
 
 func _in_zone(z: Dictionary, idx: int) -> bool:
@@ -321,6 +383,26 @@ func _build_obstacle(o: Obstacle) -> Node3D:
 				_part(beam, _box(Vector3(o.amp * 2.0, 0.16, 0.16)), Color(1.0, 0.15, 0.1), Vector3(0, h, 0), Vector3.ZERO, true)
 				_part(beam, _box(Vector3(o.amp * 2.0, 0.5, 0.05)), Color(1.0, 0.2, 0.1), Vector3(0, h, 0), Vector3.ZERO, true, 0.25)
 			o.beam = beam
+		"ghost":
+			var sheet := Color(0.88, 0.95, 1.0)
+			var head := SphereMesh.new()
+			head.radius = 1.05
+			head.height = 2.1
+			head.radial_segments = 10
+			head.rings = 5
+			_part(n, head, sheet, Vector3(0, 2.1, 0), Vector3.ZERO, true, 0.65)
+			_part(n, _cyl(1.05, 1.45, 1.6, 10), sheet, Vector3(0, 1.25, 0), Vector3.ZERO, true, 0.5)
+			for x in [-0.4, 0.4]:
+				_part(n, _box(Vector3(0.28, 0.45, 0.2)), Color(0.05, 0.05, 0.1), Vector3(x, 2.25, 0.97), Vector3.ZERO, true)
+				_part(n, _box(Vector3(0.28, 0.45, 0.2)), Color(0.05, 0.05, 0.1), Vector3(x, 2.25, -0.97), Vector3.ZERO, true)
+		"floatie":
+			var tube := TorusMesh.new()
+			tube.inner_radius = 0.7
+			tube.outer_radius = 1.6
+			_part(n, tube, Color(1.0, 0.35, 0.45), Vector3(0, 0.55, 0))
+			for k in 4:
+				var a := TAU * k / 4.0
+				_part(n, _box(Vector3(0.55, 0.95, 0.55)), Color(1.0, 0.92, 0.3), Vector3(cos(a) * 1.15, 0.55, sin(a) * 1.15), Vector3(0, -a, 0))
 		"vent":
 			_part(n, _cyl(2.2, 2.4, 0.18, 14), dark, Vector3(0, 0.09, 0))
 			_part(n, _cyl(1.6, 1.6, 0.2, 14), yellow.darkened(0.2), Vector3(0, 0.11, 0))

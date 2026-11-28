@@ -123,7 +123,8 @@ func _music_target() -> float:
 
 
 ## Temas sin bucle propio: usan el de un estilo parecido.
-const MUSIC_ALIAS := {&"mina": &"neon", &"templo": &"bosque", &"canon": &"desierto", &"acueducto": &"costa", &"cloaca": &"industrial", &"castillo": &"volcan"}
+const MUSIC_ALIAS := {&"mina": &"neon", &"templo": &"bosque", &"canon": &"desierto", &"acueducto": &"costa", &"cloaca": &"industrial", &"castillo": &"volcan",
+		&"orbital": &"alien", &"autopista": &"neon", &"mansion": &"volcan", &"parque": &"costa"}
 
 
 ## Pone la música "id" (assets/audio/music/<id>.wav u .ogg): baja la actual y entra la nueva con fundido.
