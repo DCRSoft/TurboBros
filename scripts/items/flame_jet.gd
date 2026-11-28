@@ -18,10 +18,10 @@ func setup(d: ItemFlame, k: Kart, back: bool) -> void:
 	data = d
 	owner_kart = k
 	backwards = back
-	_place()
 
 
 func _ready() -> void:
+	_place()   # ya dentro del árbol (antes, orientar el nodo daba error)
 	_fire = make_fire(0.8, 80, 0.7, 14.0, 9.0, 1.2, 2.2, true)
 	_core = make_fire(0.45, 45, 0.45, 12.0, 4.0, 0.8, 1.4, true)
 	_fire.spread = 15.0   # se abre en cono (de frente o de espaldas se ve como un abanico, no como una línea)

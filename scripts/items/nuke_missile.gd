@@ -50,8 +50,8 @@ func _ready() -> void:
 	add_child(_body)
 	_trail = FlameJet.make_fire(0.7, 40, 0.5, 3.0, 1.0, 1.0, 2.0)
 	_trail.direction = Vector3(0, 0, 1)
-	_trail.emitting = true
 	_body.add_child(_trail)
+	_trail.emitting = true
 	AudioManager.play(&"boost", 0.6, 0.55)
 
 

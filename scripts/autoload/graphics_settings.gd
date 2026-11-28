@@ -49,7 +49,7 @@ func _ready() -> void:
 	load_settings()
 	if not FileAccess.file_exists(SETTINGS_PATH):
 		# Primer arranque: calidad según la GPU. No se guarda hasta que el jugador cambie algo en Opciones.
-		quality = detect_quality(RenderingServer.get_video_adapter_name())
+		quality = Quality.LOW if OS.has_feature("mobile") else detect_quality(RenderingServer.get_video_adapter_name())   # en móvil se empieza en Baja
 	apply_global()
 
 

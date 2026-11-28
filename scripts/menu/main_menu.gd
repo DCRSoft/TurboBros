@@ -64,7 +64,10 @@ func _ready() -> void:
 	Updater.check_finished.connect(_on_check)
 	Updater.download_progress.connect(_on_progress)
 	Updater.download_finished.connect(_on_download)
-	if Updater.has_pending():
+	if OS.has_feature("mobile"):   # en móvil actualiza la tienda: no se busca nada
+		_state = &"mobile"
+		_status.visible = false
+	elif Updater.has_pending():
 		_state = &"ready"
 	elif Updater.checked and not Updater.latest.is_empty():
 		_state = &"available" if Updater.latest.get("available", false) else &"none"

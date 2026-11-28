@@ -37,3 +37,4 @@ Thumbs.db
 .tmp_updater_test/
 assets/art/tracks_source2.jpg*
 assets/art/tracks_source3.jpg*
+*.apk

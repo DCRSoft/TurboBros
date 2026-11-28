@@ -253,3 +253,7 @@ Pistas 17 a 20: Laboratorio Orbital (gravedad baja, portales y láseres), Autopi
 
 **En línea:** el anfitrión elige el modo (tecla M, o Y dentro del selector de pista): carrera libre, copa (empieza en la primera pista de la copa elegida; el anfitrión pasa a la siguiente carrera) o eliminación. Prueba de red por modo: `powershell -File tools/net_test.ps1 -Mode 0|1|2`.
 
+## Android (pruebas)
+
+`powershell -File tools/export_android.ps1` genera `F:\Dev\TurboBros-v0.1.0-android.apk` (arm64 y armeabi-v7a, paquete `com.dcrsoft.turbobros`, firmado con una llave de depuración que se crea fuera del repositorio). Requiere las plantillas de Android de Godot 4.7.2 y JDK 17 en `F:\Dev\Tools`, y el SDK de Android. Se juega con mando (no hay controles táctiles todavía); arranca en calidad Baja.
+
