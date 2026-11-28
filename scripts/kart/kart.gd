@@ -81,6 +81,7 @@ var friendly_fire := false
 var frozen := false       ## cuenta atrás: no responde a los controles
 var is_bot := false
 var racer_name := ""
+var eliminated := false              ## fuera de la carrera (modo eliminación): invisible y sin colisiones
 var race_clock := 0.0                ## tiempo de carrera (lo pone RaceManager)
 var nuke_alert := -1.0               ## metros que le faltan al misil nuclear que busca a este kart (-1 = ninguno)
 var pace := 1.0                      ## ritmo de los bots según la dificultad (1.0 para los jugadores)
@@ -299,9 +300,27 @@ func get_rivals() -> Array[Kart]:
 	var out: Array[Kart] = []
 	for node in get_tree().get_nodes_in_group("karts"):
 		var k := node as Kart
-		if k != null and k != self:
+		if k != null and k != self and not k.eliminated:
 			out.append(k)
 	return out
+
+
+## Sale de la carrera (eliminación): desaparece, no choca ni recibe ataques.
+func eliminate() -> void:
+	eliminated = true
+	frozen = true
+	held_item = null
+	held_uses = 0
+	nuke_alert = -1.0
+	fx.clear()
+	visible = false
+	model.visible = false
+	if sphere != null:
+		sphere.collision_layer = 0
+		sphere.collision_mask = 0
+		sphere.linear_velocity = Vector3.ZERO
+		sphere.set_deferred("freeze", true)
+	item_changed.emit()
 
 
 func get_drift_color(level: int) -> Color:

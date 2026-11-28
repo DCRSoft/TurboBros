@@ -9,6 +9,9 @@ const TEAM_COLORS: Array[Color] = [
 ]
 const MAX_TEAM_SIZE := 4
 const MAX_KARTS := 8
+enum Mode { FREE, CUP, ELIM }   ## carrera libre, copa y eliminación
+const MODE_NAMES: Array[String] = ["CARRERA LIBRE", "COPA (4 pistas)", "ELIMINACIÓN"]
+var elimination := false         ## la carrera en curso es por eliminación
 
 var setups: Array[Dictionary] = []
 var bot_teams: Array[int] = []   ## un elemento por bot (-1 = sin equipo)
@@ -32,6 +35,7 @@ func board() -> Scoreboard:
 
 func reset() -> void:
 	cup = null
+	elimination = false
 	setups.clear()
 	bot_teams.clear()
 	laps = 3

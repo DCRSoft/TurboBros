@@ -131,6 +131,8 @@ func _process(_delta: float) -> void:
 		warns.append("⇄ ¡CONTROLES INVERTIDOS!")
 	if kart.fx.mods.lock_control:
 		warns.append("¡SIN CONTROL!")
+	if race != null and race.state == RaceManager.State.RACING and race.in_danger(kart):
+		warns.append("⚠ ¡EN ZONA DE ELIMINACIÓN! Adelanta antes de la meta")
 	if kart.nuke_alert >= 0.0:
 		warns.append("☢ ¡MISIL NUCLEAR a %d m!  Usa Escudo o Cohete" % int(kart.nuke_alert))
 	if kart.look_back:

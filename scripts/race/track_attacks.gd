@@ -97,7 +97,7 @@ func _fire_mercs(t: float) -> void:
 		var target: Kart = null
 		var best := MERC_RANGE
 		for r in manager.racers:
-			if r.finished or r.kart == null or r.kart.sphere == null:
+			if r.finished or r.eliminated or r.kart == null or r.kart.sphere == null:
 				continue
 			var dist := r.kart.sphere.global_position.distance_to(m["pos"])
 			if dist < best:
@@ -213,7 +213,7 @@ func _impact(st: Strike) -> void:
 	st.mark.scale = Vector3(1.25, 14.0, 1.25)
 	for r in manager.racers:
 		var kart: Kart = r.kart
-		if kart == null or kart.net_remote or kart.sphere == null:
+		if kart == null or kart.net_remote or kart.eliminated or kart.sphere == null:
 			continue
 		var d := kart.sphere.global_position - st.point
 		if absf(d.y) < 4.0 and Vector2(d.x, d.z).length() < st.radius + 0.6:

@@ -152,6 +152,7 @@ func _process(_delta: float) -> void:
 				"down": _picker.move(0, 1)
 				"confirm", "start": _pick_track()
 				"back": _close_picker()
+				"swap": _host_mode()
 			continue
 		match e["action"]:
 			"left": _change_driver(-1)
@@ -202,6 +203,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BRACKETRIGHT: _host_laps(1)
 		KEY_F: _host_ff()
 		KEY_T: _open_picker()
+		KEY_M: _host_mode()
 		KEY_P: _open_profile(Seat.DeviceKind.KEYBOARD, 0)
 		KEY_D:
 			if NetSession.is_host():
@@ -308,6 +310,11 @@ func _host_ff() -> void:
 		NetSession.set_host_config(NetSession.roster["laps"], NetSession.roster["bots"], not NetSession.roster["friendly_fire"])
 
 
+func _host_mode() -> void:
+	if NetSession.is_host():
+		NetSession.set_host_mode(int(NetSession.roster.get("mode", 0)) + 1)
+
+
 func _try_start() -> void:
 	if NetSession.is_host() and NetSession.can_start():
 		NetSession.start_race()
@@ -324,7 +331,14 @@ func _refresh() -> void:
 		_info.text = "Conectado al anfitrión"
 	_rebuild_roster()
 	var track := DataCatalog.track(StringName(NetSession.roster.get("track", "")))
-	_settings_label.text = "Bots: %d (%s)  ·  Vueltas: %d  ·  Fuego amigo: %s" % [NetSession.roster["bots"],
+	var mode := int(NetSession.roster.get("mode", 0))
+	var mode_text := GameSession.MODE_NAMES[mode]
+	if mode == GameSession.Mode.CUP:
+		var all := DataCatalog.tracks()
+		for i in all.size():
+			if all[i].id == track.id:
+				mode_text = "%s completa (4 pistas)" % Cups.title(i / Cups.SIZE)
+	_settings_label.text = "Modo: %s  [anfitrión: M, o Y en el selector de pista]\nBots: %d (%s)  ·  Vueltas: %d  ·  Fuego amigo: %s" % [mode_text, NetSession.roster["bots"],
 			BotProfile.level_name(int(NetSession.roster.get("difficulty", 2))), NetSession.roster["laps"],
 			"sí" if NetSession.roster["friendly_fire"] else "no"]
 	_track_art.texture = ArtLibrary.track(track.id)

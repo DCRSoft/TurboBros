@@ -17,9 +17,14 @@ func _ready() -> void:
 			role = a.get_slice("=", 1)
 		elif a.begins_with("--addr="):
 			addr = a.get_slice("=", 1)
+		elif a.begins_with("--mode="):
+			mode = int(a.get_slice("=", 1))
 		elif a.begins_with("--port="):
 			port = int(a.get_slice("=", 1))
 	_run.call_deferred()
+
+
+var mode := 0   ## GameSession.Mode que prueba la partida
 
 
 func _say(msg: String) -> void:
@@ -57,6 +62,7 @@ func _run() -> void:
 				"bots=%d" % int(NetSession.roster["bots"]))
 		NetSession.set_choice({"vehicle": "relampago", "driver": "drancr", "gunner": "clarstar", "seats": 1, "ready": true})
 		NetSession.set_host_config(1, 2, false)
+		NetSession.set_host_mode(mode)
 		var ready := await _wait(func() -> bool: return NetSession.can_start(), 40.0)
 		_check("anfitrión: todos listos (se puede dar la salida)", ready)
 		var peer: Dictionary = NetSession.roster["peers"].get(NetSession.roster["peers"].keys().filter(func(k: int) -> bool: return k != 1)[0], {})
@@ -115,7 +121,7 @@ func _run() -> void:
 	_check("las marionetas avanzan por el circuito siguiendo a su dueño", moved_ok, detail)
 	_check("se reciben instantáneas de estado", states_received > 100, "recibidas=%d" % states_received)
 
-	var finished := await _wait(func() -> bool: return manager.state == RaceManager.State.FINISHED, 150.0)
+	var finished := await _wait(func() -> bool: return manager.state == RaceManager.State.FINISHED, 150.0 if mode != GameSession.Mode.ELIM else 330.0)
 	_check("la carrera termina y llegan los resultados", finished, "t=%.1fs" % manager.race_time)
 	if finished:
 		var places := PackedStringArray()
@@ -130,6 +136,29 @@ func _run() -> void:
 		for r in manager.racers:
 			any_finished = any_finished or r.finished
 		_check("al menos un kart cruzó la meta", any_finished)
+	if finished and mode == GameSession.Mode.ELIM:
+		var out := 0
+		for r in manager.racers:
+			out += 1 if r.eliminated else 0
+		_check("eliminación en línea: ambos equipos ven 3 eliminados y 3 vueltas posibles", out >= 1 and manager.elimination and manager.laps == 3,
+				"eliminados=%d vueltas=%d" % [out, manager.laps])
+	if finished and mode == GameSession.Mode.CUP:
+		await get_tree().create_timer(2.0).timeout
+		var cup := GameSession.cup
+		_check("copa en línea: ambos anotan la 1.ª carrera", cup != null and cup.race_index == 0 and cup.board.races == 1,
+				"" if cup == null else "carreras=%d" % cup.board.races)
+		var first := race
+		if role == "host":
+			await get_tree().create_timer(2.0).timeout
+			_check("copa en línea: el anfitrión pasa a la siguiente carrera", NetSession.start_next_cup_race())
+		var second := await _wait(func() -> bool: return _race() != null and _race() != first and (_race().manager as RaceManager).state == RaceManager.State.RACING, 60.0)
+		_check("copa en línea: los dos cargan la 2.ª carrera con el marcador acumulado", second and GameSession.cup != null
+				and GameSession.cup.race_index == 1 and GameSession.cup.board.races == 1 and String(NetSession.spec.get("track", "")) == "02_neon",
+				str(NetSession.spec.get("track", "")))
+		if role == "client":
+			await get_tree().create_timer(3.0).timeout
+		else:
+			await get_tree().create_timer(5.0).timeout
 	print("[%s] INFO ítems replicados recibidos=%d golpes=%d" % [role, items_received, melee_received])
 	_finish()
 

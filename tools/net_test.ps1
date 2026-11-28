@@ -1,5 +1,6 @@
 # Prueba de red real: lanza DOS procesos de Godot (anfitrión y cliente) en localhost y comprueba una carrera completa.
-#   powershell -File tools/net_test.ps1
+#   powershell -File tools/net_test.ps1 [-Mode 0|1|2]   (0 carrera libre, 1 copa, 2 eliminación)
+param([int]$Mode = 0)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $godot = "F:\Dev\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe"
@@ -12,14 +13,14 @@ $scene = "res://scenes/debug/net_selftest.tscn"
 function Start-Role($role, $extra) {
 	$log = Join-Path $work "$role.log"
 	$err = Join-Path $work "$role.err"
-	$args = @("--headless", "--path", $root, $scene, "--", "--role=$role", "--port=$port") + $extra
+	$args = @("--headless", "--path", $root, $scene, "--", "--role=$role", "--port=$port", "--mode=$Mode") + $extra
 	Start-Process -FilePath $godot -ArgumentList $args -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
 }
 
 $hostProc = Start-Role "host" @()
 Start-Sleep -Seconds 5
 $clientProc = Start-Role "client" @("--addr=127.0.0.1")
-$deadline = (Get-Date).AddSeconds(300)
+$deadline = (Get-Date).AddSeconds(450)
 while ((-not $hostProc.HasExited -or -not $clientProc.HasExited) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
 foreach ($p in @($hostProc, $clientProc)) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Host "TIMEOUT: se cerró un proceso" } }
 

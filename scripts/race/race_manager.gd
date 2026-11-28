@@ -12,6 +12,7 @@ signal pad_hit(kart: Kart)                       ## un kart entra en una zona de
 signal launch_result(kart: Kart, factor: float)  ## resultado del arranque de un humano: -1 ahogado, 0..1 turbo
 signal kart_finished(kart: Kart, place: int)
 signal race_finished(results: Array)
+signal kart_eliminated(kart: Kart, place: int)   ## modo eliminación
 
 enum State { WAITING, COUNTDOWN, RACING, FINISHED }
 
@@ -29,6 +30,7 @@ const LAUNCH_BOOST_MIN := 0.35   ## segundos y velocidad mínimos del turbo (se 
 const LAUNCH_BOOST_MAX := 1.2
 const HUMAN_GRACE := 25.0      ## s que se espera a los humanos tras llegar el primero
 const BOT_WAIT := 15.0         ## s que se espera a los bots tras llegar el último humano
+const ELIM_SPECTATE := 8.0     ## s que se sigue mirando cuando ya no queda ninguna persona (eliminación)
 const MAX_RACE_TIME := 600.0   ## tope de seguridad
 const POINTS: Array[int] = [15, 12, 10, 8, 6, 4, 3, 2]
 
@@ -46,12 +48,16 @@ class Racer:
 	var wrong_t := 0.0
 	var wrong_way := false
 	var respawns := 0
+	var eliminated := false
 	var launch_pending := true      ## aún no ha acelerado en la cuenta atrás
 	var launch_armed := false       ## ya soltó el acelerador desde que empezó la cuenta (A también confirma en los menús)
 	var launch_factor := 0.0        ## -1 = motor ahogado; 0..1 = fuerza del turbo de salida
 
 var circuit: Circuit
 var laps := 3
+var elimination := false   ## modo eliminación (fijar ANTES de setup)
+var elim_round := 0        ## rondas ya resueltas: la siguiente se decide al completar la vuelta elim_round + 1
+var _humans_out_at := -1.0
 var racers: Array[Racer] = []
 var state: State = State.WAITING
 var race_time := 0.0
@@ -82,7 +88,92 @@ func setup(c: Circuit, karts: Array[Kart], total_laps: int) -> void:
 		k.frozen = true
 	for r in racers:
 		_update_progress(r, 0.0)
+	elim_round = 0
+	_humans_out_at = -1.0
+	if elimination:
+		laps = elimination_laps(racers.size())
 	_rank()
+
+
+## Cuántos quedan fuera al final de una vuelta: con 6 o más en carrera, los 2 últimos; con 5 o menos, el último.
+static func eliminate_count(alive: int) -> int:
+	if alive <= 1:
+		return 0
+	return 2 if alive >= 6 else 1
+
+
+## Vueltas que dura una eliminación con "n" corredores (hasta que queda uno).
+static func elimination_laps(n: int) -> int:
+	var laps_needed := 0
+	while n > 1:
+		n -= eliminate_count(n)
+		laps_needed += 1
+	return maxi(laps_needed, 1)
+
+
+func alive_racers() -> Array:
+	return racers.filter(func(r: Racer) -> bool: return not r.eliminated)
+
+
+## Si ya cruzaron la meta de la ronda todos los que se salvan, los que faltan quedan fuera.
+func _check_elimination() -> void:
+	if not elimination or net_client or state != State.RACING:
+		return
+	var alive := alive_racers()
+	var out := eliminate_count(alive.size())
+	if out <= 0:
+		return
+	var line := (elim_round + 1) * circuit.length
+	var safe := 0
+	for r: Racer in alive:
+		if r.progress >= line:
+			safe += 1
+	if safe < alive.size() - out:
+		return
+	alive.sort_custom(func(a: Racer, b: Racer) -> bool: return a.progress < b.progress)
+	elim_round += 1
+	var left := alive.size()
+	for i in out:
+		eliminate(alive[i], left)
+		left -= 1
+	if left == 1:   # queda un superviviente: gana
+		var winner: Racer = alive[alive.size() - 1]
+		if not winner.finished:
+			_finish(winner)
+		_end_race()
+
+
+func eliminate(r: Racer, place: int) -> void:
+	if r.eliminated:
+		return
+	r.eliminated = true
+	r.place = place
+	r.kart.eliminate()
+	NetSession.send_eliminated(r.kart.net_id, place)
+	kart_eliminated.emit(r.kart, place)
+	_rank()
+
+
+## Cliente en línea: el anfitrión anuncia que un kart quedó eliminado.
+func apply_net_eliminated(kart: Kart, place: int) -> void:
+	var r := get_racer(kart)
+	if r == null or r.eliminated:
+		return
+	r.eliminated = true
+	r.place = place
+	elim_round = maxi(elim_round, 1)
+	kart.eliminate()
+	kart_eliminated.emit(kart, place)
+	_rank()
+
+
+## ¿Este kart sería eliminado si la ronda acabara ahora?
+func in_danger(kart: Kart) -> bool:
+	var r := get_racer(kart)
+	if not elimination or r == null or r.eliminated:
+		return false
+	var alive := alive_racers().size()
+	return eliminate_count(alive) > 0 and kart.race_position > alive - eliminate_count(alive)
 
 
 func start() -> void:
@@ -158,6 +249,8 @@ func total_humans() -> int:
 ## Texto grande en el centro de la vista de un kart.
 func center_text(kart: Kart) -> String:
 	var r := get_racer(kart)
+	if r != null and r.eliminated and state == State.RACING:
+		return "¡ELIMINADO!  Puesto %d" % r.place
 	match state:
 		State.COUNTDOWN:
 			if r and r.launch_factor < 0.0:
@@ -215,7 +308,9 @@ func _physics_process(delta: float) -> void:
 			for r in racers:
 				_update_progress(r, delta)
 			_rank()
-			_check_end()
+			_check_elimination()
+			if state == State.RACING:
+				_check_end()
 
 
 ## Choque entre karts con reparto por masa: el más pesado casi no cede y empuja mucho al ligero; el ligero siempre
@@ -226,7 +321,7 @@ func _apply_kart_collisions() -> void:
 		var a := racers[i].kart
 		for j in range(i + 1, n):
 			var b := racers[j].kart
-			if (a.net_remote and b.net_remote) or a.fx.mods.ghost or b.fx.mods.ghost or a.frozen or b.frozen:
+			if a.eliminated or b.eliminated or (a.net_remote and b.net_remote) or a.fx.mods.ghost or b.fx.mods.ghost or a.frozen or b.frozen:
 				continue
 			var pa := a.sphere.global_position
 			var pb := b.sphere.global_position
@@ -271,7 +366,7 @@ func _apply_pads() -> void:
 	var boost := EffectLibrary.get_effect(&"boost")
 	for r in racers:
 		var k := r.kart
-		if k.net_remote or r.finished:
+		if k.net_remote or r.finished or r.eliminated:
 			continue
 		var p := k.sphere.global_position
 		for pad in circuit.pads:
@@ -288,6 +383,8 @@ func _apply_pads() -> void:
 
 
 func _update_progress(r: Racer, delta: float) -> void:
+	if r.eliminated:
+		return
 	var k := r.kart
 	var pos := k.sphere.global_position
 	if pos.y < circuit.min_y - 25.0 and state == State.RACING:
@@ -394,17 +491,22 @@ func _autopilot(r: Racer) -> void:
 func _rank() -> void:
 	var order := racers.duplicate()
 	order.sort_custom(func(a: Racer, b: Racer) -> bool:
+		if a.eliminated != b.eliminated:
+			return b.eliminated
+		if a.eliminated:
+			return a.place < b.place
 		if a.finished != b.finished:
 			return a.finished
 		if a.finished:
 			return a.place < b.place
 		return a.progress > b.progress)
+	var alive := alive_racers().size() if elimination else order.size()
 	for i in order.size():
 		var r: Racer = order[i]
 		r.kart.race_position = i + 1
-		r.kart.race_total = order.size()
-		r.kart.race_clock = race_time
+		r.kart.race_total = maxi(alive, 1)
 		r.kart.race_progress = r.progress
+		r.kart.race_clock = race_time
 
 
 func _check_end() -> void:
@@ -413,15 +515,22 @@ func _check_end() -> void:
 	var all_done := true
 	var humans_left := false
 	for r in racers:
-		if not r.finished:
+		if not r.finished and not r.eliminated:
 			all_done = false
 			if r.is_human:
 				humans_left = true
-	var end := all_done or race_time >= MAX_RACE_TIME
-	if total_humans() > 0 and not humans_left and race_time - _last_human_finish >= BOT_WAIT:
-		end = true
-	if _first_human_finish >= 0.0 and race_time - _first_human_finish >= HUMAN_GRACE:
-		end = true
+	var end := all_done or race_time >= MAX_RACE_TIME * (2.0 if elimination else 1.0)
+	if elimination:
+		# sin personas vivas se mira unos segundos y se cierra la carrera
+		if total_humans() > 0 and not humans_left:
+			if _humans_out_at < 0.0:
+				_humans_out_at = race_time
+			end = end or race_time - _humans_out_at >= ELIM_SPECTATE
+	else:
+		if total_humans() > 0 and not humans_left and race_time - _last_human_finish >= BOT_WAIT:
+			end = true
+		if _first_human_finish >= 0.0 and race_time - _first_human_finish >= HUMAN_GRACE:
+			end = true
 	if end:
 		_end_race()
 
@@ -430,7 +539,7 @@ func _end_race() -> void:
 	state = State.FINISHED
 	var rest: Array[Racer] = []
 	for r in racers:
-		if not r.finished:
+		if not r.finished and not r.eliminated:
 			rest.append(r)
 	rest.sort_custom(func(a: Racer, b: Racer) -> bool: return a.progress > b.progress)
 	for r in rest:

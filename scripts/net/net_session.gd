@@ -17,6 +17,7 @@ signal state_received(sender: int, kart_id: int, data: Array)
 signal item_used_received(sender: int, kart_id: int, item_id: String, back: bool, seq: int)
 signal melee_received(sender: int, victim_id: int, dir: Vector3, attacker_id: int)
 signal finish_received(kart_id: int, place: int, time: float)
+signal eliminated_received(kart_id: int, place: int)
 signal results_received(results: Array)
 
 const DEFAULT_PORT := 24680
@@ -46,7 +47,7 @@ func _ready() -> void:
 
 
 func _reset_state() -> void:
-	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": "", "difficulty": 2}
+	roster = {"peers": {}, "laps": 3, "bots": MAX_KARTS - 1, "bots_auto": true, "friendly_fire": false, "track": "", "difficulty": 2, "mode": 0}
 	var vs := DataCatalog.vehicles()
 	var cs := DataCatalog.characters()
 	local_choice = {"seats": 1, "vehicle": String(vs[0].id) if not vs.is_empty() else "",
@@ -180,6 +181,37 @@ func set_host_track(id: String) -> void:
 	_broadcast_roster()
 
 
+## El anfitrión elige el modo: carrera libre, copa o eliminación (GameSession.Mode).
+func set_host_mode(mode: int) -> void:
+	if not is_host():
+		return
+	roster["mode"] = posmod(mode, GameSession.MODE_NAMES.size())
+	_broadcast_roster()
+
+
+## Especificación de la siguiente carrera de la copa en curso ({} si no hay más).
+static func next_cup_spec(s: Dictionary) -> Dictionary:
+	var race := int(s.get("cup_race", 0)) + 1
+	if int(s.get("mode", 0)) != GameSession.Mode.CUP or race >= Cups.SIZE:
+		return {}
+	var out := s.duplicate(true)
+	out["cup_race"] = race
+	out["track"] = String(Cups.tracks(int(s["cup"]))[race].id)
+	return out
+
+
+## Anfitrión: pasa a todos a la siguiente carrera de la copa.
+func start_next_cup_race() -> bool:
+	if not is_host():
+		return false
+	var s := next_cup_spec(spec)
+	if s.is_empty():
+		return false
+	objects.clear()
+	rpc("net_start", s)
+	return true
+
+
 func _merge_choice(id: int, c: Dictionary) -> void:
 	if not roster["peers"].has(id):
 		return
@@ -236,8 +268,19 @@ static func build_spec(r: Dictionary, seed_value: int) -> Dictionary:
 				"gunner": "", "seats": 1, "team": -1})
 	for i in karts.size():
 		karts[i]["kart_id"] = i
+	var mode := clampi(int(r.get("mode", 0)), 0, GameSession.MODE_NAMES.size() - 1)
+	var track := DataCatalog.track(StringName(r.get("track", "")))
+	var cup := 0
+	if mode == GameSession.Mode.CUP:   # la copa a la que pertenece la pista elegida, desde su primera carrera
+		var all := DataCatalog.tracks()
+		for i in all.size():
+			if all[i].id == track.id:
+				cup = i / Cups.SIZE
+		track = Cups.tracks(cup)[0]
+	elif mode == GameSession.Mode.ELIM and track.open:
+		track = DataCatalog.tracks()[0]   # la eliminación necesita vueltas
 	return {"karts": karts, "laps": int(r["laps"]), "friendly_fire": bool(r["friendly_fire"]), "difficulty": clampi(int(r.get("difficulty", 2)), 0, BotProfile.NAMES.size() - 1),
-			"track": String(DataCatalog.track(StringName(r.get("track", ""))).id), "seed": seed_value}
+			"track": String(track.id), "seed": seed_value, "mode": mode, "cup": cup, "cup_race": 0}
 
 
 func start_race() -> void:
@@ -323,6 +366,11 @@ func announce_dead(id: int) -> void:
 func send_finish(kart_id: int, place: int, time: float) -> void:
 	if is_host():
 		rpc("net_finish", kart_id, place, time)
+
+
+func send_eliminated(kart_id: int, place: int) -> void:
+	if online and is_host():
+		rpc("net_eliminated", kart_id, place)
 
 
 func send_results(results: Array) -> void:
@@ -417,6 +465,11 @@ func net_object_dead(id: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func net_finish(kart_id: int, place: int, time: float) -> void:
 	finish_received.emit(kart_id, place, time)
+
+
+@rpc("authority", "call_remote", "reliable")
+func net_eliminated(kart_id: int, place: int) -> void:
+	eliminated_received.emit(kart_id, place)
 
 
 @rpc("authority", "call_remote", "reliable")

@@ -13,7 +13,12 @@ var tracks: Array[TrackData] = []
 var index := 0
 var laps := 3
 var difficulty := 2
-var cup_mode := false
+var mode := 0   ## GameSession.Mode
+var cup_mode: bool:
+	get:
+		return mode == GameSession.Mode.CUP
+	set(v):
+		mode = GameSession.Mode.CUP if v else GameSession.Mode.FREE
 var on_tabs := false   ## el cursor está en las pestañas de modo
 var _tabs: Array[Label] = []
 var _input := MenuInput.new()
@@ -35,7 +40,7 @@ func _ready() -> void:
 			index = i
 	laps = clampi(GameSession.laps, 1, LobbyModel.MAX_LAPS)
 	difficulty = clampi(GameSession.difficulty, 0, BotProfile.NAMES.size() - 1)
-	cup_mode = bool(GameSession.memory.get("cup_mode", false))
+	mode = int(GameSession.memory.get("mode", GameSession.Mode.FREE))
 	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -52,10 +57,10 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	root.add_child(top)
-	for text in ["CARRERA LIBRE", "COPA (4 pistas)"]:
+	for text in GameSession.MODE_NAMES:
 		var tab := Label.new()
 		tab.text = text
-		tab.custom_minimum_size = Vector2(260, 0)
+		tab.custom_minimum_size = Vector2(230, 0)
 		tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tab.add_theme_font_size_override("font_size", 24)
 		top.add_child(tab)
@@ -156,7 +161,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func move(dx: int, dy: int) -> void:
 	if on_tabs:   # en las pestañas: a los lados cambia de modo, abajo (o arriba) vuelve a las pistas
 		if dx != 0:
-			toggle_mode()
+			toggle_mode(dx)
 		if dy != 0:
 			on_tabs = false
 		return
@@ -176,8 +181,8 @@ func move(dx: int, dy: int) -> void:
 	index = clampi(row * COLUMNS + col, 0, n - 1)
 
 
-func toggle_mode() -> void:
-	cup_mode = not cup_mode
+func toggle_mode(dir := 1) -> void:
+	mode = posmod(mode + dir, GameSession.MODE_NAMES.size())
 	if cup_mode:
 		index = index / COLUMNS * COLUMNS
 
@@ -196,12 +201,13 @@ func set_laps(n: int) -> void:
 
 
 func start_race() -> void:
-	if _ready_to_go or (cup_mode and not Cups.is_available(selected_cup())):
+	if _ready_to_go or (cup_mode and not Cups.is_available(selected_cup())) or (mode == GameSession.Mode.ELIM and tracks[index].open):
 		return
 	_ready_to_go = true
 	set_process(false)
 	GameSession.cup = CupRun.create(selected_cup()) if cup_mode else null
-	GameSession.memory["cup_mode"] = cup_mode
+	GameSession.memory["mode"] = mode
+	GameSession.elimination = mode == GameSession.Mode.ELIM
 	if cup_mode:
 		index = selected_cup() * COLUMNS
 	GameSession.track_id = tracks[index].id
@@ -230,10 +236,10 @@ func _refresh() -> void:
 		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if on else Color(0.7, 0.72, 0.8)
 		_tiles[i].modulate = Color.WHITE if on else Color(0.75, 0.75, 0.8)
 	for i in _tabs.size():
-		var active := (i == 1) == cup_mode
+		var active := i == mode
 		_tabs[i].add_theme_stylebox_override("normal", UiKit.item_style(active))
 		_tabs[i].modulate = Color.WHITE if active else Color(0.7, 0.72, 0.8)
-		var label: String = ["CARRERA LIBRE", "COPA (4 pistas)"][i]
+		var label: String = GameSession.MODE_NAMES[i]
 		_tabs[i].text = "◀ %s ▶" % label if (active and on_tabs) else label
 	var t := tracks[index]
 	_big.texture = ArtLibrary.track(t.id)
@@ -252,4 +258,7 @@ func _refresh() -> void:
 		_facts.text = ("%d vueltas por carrera  ·  Bots: %s\nGana quien sume más puntos en las 4 carreras" % [laps, BotProfile.level_name(difficulty)]) \
 				if Cups.is_available(ci) else "Próximamente: faltan pistas de esta copa"
 		_title.text = "Elige la copa"
+	if mode == GameSession.Mode.ELIM:
+		_facts.text = "No disponible en recorridos de A a B: elige otra pista" if t.open else \
+				"Al final de cada vuelta quedan fuera los últimos (2 con 6 o más, 1 con 5 o menos)\nGana quien sobreviva · Bots: %s" % BotProfile.level_name(difficulty)
 	_help.text = "Modo: Y / X / Select / C, o sube a las pestañas  ·  Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"

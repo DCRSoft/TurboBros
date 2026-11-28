@@ -20,6 +20,7 @@ func setup(p_karts: Array[Kart], p_manager: RaceManager) -> void:
 	NetSession.item_used_received.connect(_on_item)
 	NetSession.melee_received.connect(_on_melee)
 	NetSession.finish_received.connect(_on_finish)
+	NetSession.eliminated_received.connect(_on_eliminated)
 	NetSession.results_received.connect(_on_results)
 	NetSession.peer_dropped.connect(_on_peer_dropped)
 
@@ -27,7 +28,8 @@ func setup(p_karts: Array[Kart], p_manager: RaceManager) -> void:
 func _exit_tree() -> void:
 	for pair in [[NetSession.state_received, _on_state], [NetSession.item_used_received, _on_item],
 			[NetSession.melee_received, _on_melee], [NetSession.finish_received, _on_finish],
-			[NetSession.results_received, _on_results], [NetSession.peer_dropped, _on_peer_dropped]]:
+			[NetSession.results_received, _on_results], [NetSession.peer_dropped, _on_peer_dropped],
+			[NetSession.eliminated_received, _on_eliminated]]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])
 
@@ -73,6 +75,12 @@ func _on_finish(kart_id: int, place: int, time: float) -> void:
 	var k := _kart(kart_id)
 	if k != null:
 		manager.apply_net_finish(k, place, time)
+
+
+func _on_eliminated(kart_id: int, place: int) -> void:
+	var k := _kart(kart_id)
+	if k != null:
+		manager.apply_net_eliminated(k, place)
 
 
 func _on_results(results: Array) -> void:

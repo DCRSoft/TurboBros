@@ -149,7 +149,7 @@ func _physics_process(delta: float) -> void:
 			_cd.erase(k)
 	for r in manager.racers:
 		var kart: Kart = r.kart
-		if kart == null or kart.net_remote or kart.sphere == null:
+		if kart == null or kart.net_remote or kart.eliminated or kart.sphere == null:
 			continue
 		_apply_zones(kart, r.idx, delta)
 		if manager.state != RaceManager.State.RACING:

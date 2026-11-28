@@ -227,7 +227,7 @@ Las pistas pueden traer obstáculos fijos (rocas, barriles, columnas, cristales:
 
 ## Copas y marcadores
 
-Tras elegir personajes, en la pantalla de pista se alterna con Y / X / Select (o subiendo a las pestañas), C o Tab entre **carrera libre** y **copa**. Hay 8 copas (Chispa, Pistón, Nitro, Titán, Vórtice, Trueno, Apocalipsis y Leyenda), de 4 pistas seguidas, con los mismos bots y equipos y puntos 15, 12, 10, 8, 6, 4, 3, 2. Tras cada carrera se ve la clasificación (personas y equipos) y al final el campeón. Con 2 o más personas, o jugando por equipos, además se lleva un marcador de la sesión que se borra al cerrar el juego. Los perfiles guardan copas ganadas, victorias por equipo y por pista, y personaje y kart usados. Las copas son solo para juego local.
+Tras elegir personajes, en la pantalla de pista se alterna con Y / X / Select (o subiendo a las pestañas), C o Tab entre **carrera libre** y **copa**. Hay 8 copas (Chispa, Pistón, Nitro, Titán, Vórtice, Trueno, Apocalipsis y Leyenda), de 4 pistas seguidas, con los mismos bots y equipos y puntos 15, 12, 10, 8, 6, 4, 3, 2. Tras cada carrera se ve la clasificación (personas y equipos) y al final el campeón. Con 2 o más personas, o jugando por equipos, además se lleva un marcador de la sesión que se borra al cerrar el juego. Los perfiles guardan copas ganadas, victorias por equipo y por pista, y personaje y kart usados. 
 
 Pistas nuevas 15 y 16: Alcantarillas Tóxicas y Bastión Tenebroso.
 
@@ -246,4 +246,10 @@ Pistas 17 a 20: Laboratorio Orbital (gravedad baja, portales y láseres), Autopi
 ## Misil nuclear, cielo peligroso y Escape TurboBros
 
 **Misil nuclear** (ítem raro, nunca para los dos primeros): busca al líder; solo lo detiene el Escudo o escapar activando el Cohete cuando ya está cerca. Su explosión alcanza un radio del 60 % del ancho de la pista. En la **32** caen meteoritos. **Escape TurboBros** mide unos 5,9 km, con tres puentes alternos que acaban en salto y mercenarios que disparan misiles cerca de la meta. Los impactos del cielo se marcan en el suelo antes de caer.
+
+## Eliminación y modos en línea
+
+**Eliminación:** al completar cada vuelta quedan fuera los últimos (2 si corren 6 o más, 1 si corren 5 o menos) y gana quien sobreviva; las vueltas salen del número de corredores. Salen más ataques y trampas, y los primeros puestos reciben un 50 % más de escudos. No se juega en recorridos de A a B. Quien cae pasa a ver al líder.
+
+**En línea:** el anfitrión elige el modo (tecla M, o Y dentro del selector de pista): carrera libre, copa (empieza en la primera pista de la copa elegida; el anfitrión pasa a la siguiente carrera) o eliminación. Prueba de red por modo: `powershell -File tools/net_test.ps1 -Mode 0|1|2`.
 

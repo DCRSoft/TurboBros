@@ -1475,6 +1475,7 @@ func _run() -> void:
 	await _test_open_track()
 	await _test_nuke()
 	await _test_sky_attacks()
+	await _test_elimination()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -2672,6 +2673,83 @@ func _test_sky_attacks() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+func _test_elimination() -> void:
+	_check("eliminación: con 6-8 caen 2 por vuelta y con 2-5 uno", RaceManager.eliminate_count(8) == 2 and RaceManager.eliminate_count(6) == 2
+			and RaceManager.eliminate_count(5) == 1 and RaceManager.eliminate_count(2) == 1 and RaceManager.eliminate_count(1) == 0
+			and RaceManager.elimination_laps(8) == 5 and RaceManager.elimination_laps(4) == 3)
+	GameSession.reset()
+	GameSession.elimination = true
+	var s1: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}]
+	GameSession.bot_teams = [-1, -1, -1, -1, -1, -1, -1]
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	_check("eliminación: las vueltas salen del número de corredores", m.elimination and m.laps == 5 and m.racers.size() == 8, str(m.laps))
+	m.state = RaceManager.State.RACING
+	var order: Array = m.racers.duplicate()   # order[0] va primero
+	var counts: Array = []
+	var human: RaceManager.Racer = m.get_racer(race.human_karts[0])
+	order.erase(human)
+	order.insert(3, human)   # la persona va 4.ª: cae cuando quedan 4
+	for lap in 5:
+		var alive: Array = order.filter(func(r: RaceManager.Racer) -> bool: return not r.eliminated)
+		var safe := alive.size() - RaceManager.eliminate_count(alive.size())
+		for i in alive.size():
+			var r: RaceManager.Racer = alive[i]
+			r.progress = (lap + 1) * m.circuit.length + 5.0 - i * 0.1 if i < safe - 1 else (lap + 1) * m.circuit.length - 20.0 - i
+		m._check_elimination()
+		if m.state != RaceManager.State.RACING:
+			counts.append(m.alive_racers().size())
+			break
+		_check("eliminación: no cae nadie hasta que cruzan todos los que se salvan (vuelta %d)" % (lap + 1), m.alive_racers().size() == alive.size())
+		var last_safe: RaceManager.Racer = alive[safe - 1]
+		last_safe.progress = (lap + 1) * m.circuit.length + 0.5
+		m._check_elimination()
+		counts.append(m.alive_racers().size())
+		if m.state != RaceManager.State.RACING:
+			break
+	var places := {}
+	for r in m.results:
+		places[int(r["place"])] = true
+	_check("eliminación: 8 → 6 → 4 → 3 → 2 → 1 y gana el superviviente", counts == [6, 4, 3, 2, 1] and m.state == RaceManager.State.FINISHED
+			and m.results[0]["name"] == (order[0] as RaceManager.Racer).kart.racer_name, str(counts))
+	_check("eliminación: puestos 1 a 8 sin repetir y más puntos cuanto mejor", places.size() == 8 and m.results[0]["points"] > m.results[7]["points"], str(places.keys()))
+	var out: Kart = human.kart
+	_check("eliminación: el kart eliminado desaparece y ya no es rival", out.eliminated and not out.visible and not (order[0] as RaceManager.Racer).kart.get_rivals().has(out)
+			and human.place == 4, "puesto %d" % human.place)
+	race.queue_free()
+	await get_tree().process_frame
+	# Ítems del modo
+	var missile := ItemCatalog.find(&"missile")
+	var shield := ItemCatalog.find(&"shield")
+	var turbo := ItemCatalog.find(&"turbo")
+	GameSession.elimination = false
+	var base := [ItemRoller.weight_for(missile, 4, 8), ItemRoller.weight_for(shield, 1, 8), ItemRoller.weight_for(turbo, 4, 8), ItemRoller.weight_for(shield, 8, 8)]
+	GameSession.elimination = true
+	var elim := [ItemRoller.weight_for(missile, 4, 8), ItemRoller.weight_for(shield, 1, 8), ItemRoller.weight_for(turbo, 4, 8), ItemRoller.weight_for(shield, 8, 8)]
+	_check("eliminación: más ataques, 50 % más de escudo en los primeros y lo demás igual", elim[0] > base[0] * 1.5
+			and absf(elim[1] - base[1] * 1.5) < 0.001 and elim[2] == base[2] and elim[3] == base[3], "%s -> %s" % [str(base), str(elim)])
+	GameSession.reset()
+	# En línea: la especificación lleva el modo; la copa empieza en su primera pista y avanza hasta la cuarta
+	var roster := {"peers": {1: {"seats": 1, "vehicle": "azulon", "driver": "drancr", "gunner": "", "name": "Ana"}}, "laps": 3, "bots": 3,
+			"friendly_fire": false, "track": "07_industrial", "difficulty": 2, "mode": GameSession.Mode.CUP}
+	var spec := NetSession.build_spec(roster, 5)
+	var second := NetSession.next_cup_spec(spec)
+	var third := NetSession.next_cup_spec(second)
+	var fourth := NetSession.next_cup_spec(third)
+	_check("en línea: la copa empieza en su 1.ª pista, avanza con los mismos corredores y acaba en la 4.ª", spec["cup"] == 1
+			and spec["track"] == "05_volcan" and second["track"] == "06_desierto" and fourth["track"] == "08_nieve"
+			and second["karts"] == spec["karts"] and NetSession.next_cup_spec(fourth).is_empty())
+	roster["mode"] = GameSession.Mode.ELIM
+	roster["track"] = "29_escape"
+	var es := NetSession.build_spec(roster, 5)
+	_check("en línea: eliminación viaja en la especificación y evita los recorridos de A a B", es["mode"] == GameSession.Mode.ELIM
+			and es["track"] != "29_escape" and NetSession.next_cup_spec(es).is_empty())
 
 
 func _test_bots() -> void:

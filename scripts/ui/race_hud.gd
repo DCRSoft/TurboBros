@@ -102,6 +102,8 @@ func _draw_position(at: Vector2, s: float, lap: int) -> void:
 		var me := manager.get_racer(kart)
 		var frac := clampf(me.progress / manager.race_distance(), 0.0, 1.0) if me != null else 0.0
 		head = "RECORRIDO %d%%" % int(frac * 100.0)
+	if manager.elimination:
+		head = "VIVOS %d · fuera %d" % [manager.alive_racers().size(), RaceManager.eliminate_count(manager.alive_racers().size())]
 	_text(p2 + Vector2(14.0 * s, 24.0 * s), head, int(20.0 * s), Color(1.0, 0.85, 0.4))
 	var r := manager.get_racer(kart)
 	var done := r != null and r.finished and r.finish_time >= 0.0

@@ -111,6 +111,21 @@ func get_total_pixels() -> int:
 	return total
 
 
+## Eliminación: la vista de un kart eliminado pasa a seguir al que va primero.
+func _process(_delta: float) -> void:
+	for c in cells:
+		if c.kart == null or not c.kart.eliminated:
+			continue
+		if c.camera.target != null and is_instance_valid(c.camera.target) and not c.camera.target.eliminated:
+			continue
+		var best: Kart = null
+		for k in c.kart.get_rivals():
+			if best == null or k.race_position < best.race_position:
+				best = k
+		if best != null:
+			c.camera.target = best
+
+
 func _relayout() -> void:
 	if cells.is_empty() or size.x < 1.0 or size.y < 1.0:
 		return

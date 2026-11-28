@@ -39,7 +39,7 @@ var _online := false
 func _ready() -> void:
 	_online = NetSession.online and not NetSession.spec.is_empty()
 	if _online:
-		GameSession.cup = null   # las copas son locales: no arrastrar una a medias a la partida en línea
+		_setup_online_mode()
 	_build_track()
 	_apply_graphics()
 	GraphicsSettings.changed.connect(_apply_graphics)
@@ -57,6 +57,7 @@ func _ready() -> void:
 	for hk in human_karts:
 		AudioManager.attach_kart(hk)
 	AudioManager.attach_race(manager)
+	manager.elimination = GameSession.elimination and not circuit.open
 	manager.setup(circuit, karts, laps)
 	if not circuit.obstacle_defs.is_empty() or not circuit.zone_defs.is_empty() or not circuit.portal_defs.is_empty():
 		var hazards := TrackHazards.new()
@@ -88,6 +89,21 @@ func _ready() -> void:
 		NetSession.report_loaded()  # cuando todos hayan cargado el anfitrión da la salida
 	else:
 		manager.start()
+
+
+## Modo de la partida en línea según la especificación del anfitrión (carrera libre, copa o eliminación).
+func _setup_online_mode() -> void:
+	var mode := int(NetSession.spec.get("mode", GameSession.Mode.FREE))
+	GameSession.elimination = mode == GameSession.Mode.ELIM
+	if mode != GameSession.Mode.CUP:
+		GameSession.cup = null
+		return
+	var cup_i := int(NetSession.spec.get("cup", 0))
+	var race_i := int(NetSession.spec.get("cup_race", 0))
+	if race_i == 0 or GameSession.cup == null or GameSession.cup.cup != cup_i:
+		GameSession.cup = CupRun.create(cup_i)
+		GameSession.cup.recorded = race_i - 1
+	GameSession.cup.race_index = race_i
 
 
 # --- Pista ---------------------------------------------------------------------------------

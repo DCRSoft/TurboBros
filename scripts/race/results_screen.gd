@@ -178,7 +178,8 @@ func _buttons_bar(root: VBoxContainer) -> void:
 		if cup == null:
 			_opts.append(&"lobby")
 	elif _page == 1 and cup != null and not cup.finished():
-		_opts.append(&"next")
+		if not _online or NetSession.is_host():   # en línea solo el anfitrión pasa a la siguiente carrera
+			_opts.append(&"next")
 		_opts.append(&"lobby")
 	else:
 		_opts.append(&"lobby")
@@ -198,6 +199,8 @@ func _buttons_bar(root: VBoxContainer) -> void:
 	_hint.add_theme_font_size_override("font_size", 16)
 	_hint.add_theme_color_override("font_color", Color(0.8, 0.84, 0.94))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if _online and _page == 1 and cup != null and not cup.finished() and not NetSession.is_host():
+		_hint.text = "Espera a que el anfitrión inicie la siguiente carrera   ·   A: volver a la sala"
 	root.add_child(_hint)
 	_sel = 0
 	_refresh()
@@ -427,6 +430,11 @@ func _activate(id: StringName) -> void:
 		return
 	_shown = false
 	AudioManager.stop_engines()
+	if id == &"next" and _online:
+		if NetSession.start_next_cup_race():
+			return
+		_shown = true
+		return
 	if id == &"next" and GameSession.cup != null and GameSession.cup.advance():
 		GameSession.track_id = GameSession.cup.track_id()
 		get_tree().change_scene_to_file(RACE)
