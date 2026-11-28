@@ -42,3 +42,5 @@ assets/art/roster_source2.jpg*
 # Dirección del servidor de salas (no se publica)
 servidor.txt
 servidor.local.txt
+# Material de la ficha de la tienda (local)
+ficha/
