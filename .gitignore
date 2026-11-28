@@ -41,3 +41,4 @@ assets/art/roster_source2.jpg*
 *.apk
 # Dirección del servidor de salas (no se publica)
 servidor.txt
+servidor.local.txt

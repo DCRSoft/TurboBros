@@ -6,8 +6,9 @@ Usa el **multijugador de alto nivel de Godot sobre ENet** (`ENetMultiplayerPeer`
 Nadie tiene que abrir puertos: todos se conectan a un servidor que reparte **códigos de sala** y reenvía los mensajes
 (no simula la carrera ni guarda datos de los jugadores).
 
-1. Menú → **En línea** → **Servidor** y escribe su dirección (`nombre` o `nombre:puerto`). Se recuerda. Si junto a
-   `TurboBros.exe` hay un archivo `servidor.txt` con la dirección, se usa por defecto.
+1. La dirección puede venir **ya puesta y oculta**: una línea (`nombre` o `nombre:puerto`) en `servidor.local.txt`
+   en la raíz del proyecto (se incluye en el build) o en `servidor.txt` junto a `TurboBros.exe` (tiene prioridad).
+   Ninguno se sube al repositorio. Sin ellos, el menú muestra **Servidor** para escribirla (se recuerda).
 2. Quien organiza elige **Crear sala en el servidor** (◀ ▶: visible en la lista o solo con código).
 3. Los demás entran en **Buscar partidas** (se ve el creador, el modo, los equipos y la fase) o escriben el código.
 

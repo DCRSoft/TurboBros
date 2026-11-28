@@ -6,7 +6,10 @@ extends Control
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
 const LOBBY := "res://scenes/menu/online_lobby.tscn"
 const SETTINGS_PATH := "user://settings.cfg"
-const SERVER_FILE := "servidor.txt"   ## junto al .exe: dirección del servidor de salas por defecto
+## Dirección del servidor de salas ya puesta (no se muestra): "servidor.txt" junto al .exe o, si no, el archivo que
+## se incluye en el build. Ninguno de los dos se sube al repositorio.
+const SERVER_FILE := "servidor.txt"
+const BUILT_IN_SERVER := "res://servidor.local.txt"
 const ITEMS: Array[String] = ["browse", "create", "host", "join", "server", "back"]
 const PHASE_NAMES := {"wait": "esperando jugadores", "select": "eligiendo personajes", "track": "eligiendo pista", "race": "en carrera"}
 
@@ -18,6 +21,7 @@ var _room_sel := 0
 var _rooms: Array = []
 var _public := true
 var _server := ""
+var _items: Array[String] = []   ## ITEMS sin "server" cuando la dirección ya viene puesta
 var _labels: Array[Label] = []
 var _menu_box: VBoxContainer
 var _room_box: VBoxContainer
@@ -31,7 +35,11 @@ func _ready() -> void:
 	var reason := NetSession.last_error   # por qué se volvió aquí (sala cerrada, otra versión...)
 	NetSession.leave()
 	NetSession.last_error = ""
-	_server = _load("server_address", _default_server())
+	var preset := _preset_server()
+	_server = preset if preset != "" else _load("server_address", "")
+	_items = ITEMS.duplicate()
+	if preset != "":
+		_items.erase("server")
 	_public = _load("room_public", "1") == "1"
 	add_child(UiKit.make_background())
 	var box := VBoxContainer.new()
@@ -48,7 +56,7 @@ func _ready() -> void:
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 8)
 	box.add_child(_menu_box)
-	for i in ITEMS.size():
+	for i in _items.size():
 		_labels.append(_label(_menu_box, 28))
 	_room_box = VBoxContainer.new()
 	_room_box.add_theme_constant_override("separation", 6)
@@ -104,7 +112,7 @@ func handle_action(action: String) -> void:
 				"up": _move(-1)
 				"down": _move(1)
 				"left", "right":
-					if ITEMS[_sel] == "create":
+					if _items[_sel] == "create":
 						_toggle_public()
 				"confirm", "start": _activate()
 				"back": get_tree().change_scene_to_file(MAIN_MENU)
@@ -144,7 +152,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _move(d: int) -> void:
-	_sel = posmod(_sel + d, ITEMS.size())
+	_sel = posmod(_sel + d, _items.size())
 	_refresh()
 
 
@@ -155,7 +163,7 @@ func _toggle_public() -> void:
 
 
 func _activate() -> void:
-	match ITEMS[_sel]:
+	match _items[_sel]:
 		"browse":
 			if _need_server():
 				_open_browser()
@@ -319,7 +327,7 @@ func _refresh() -> void:
 		"back": "Volver",
 	}
 	for i in _labels.size():
-		_paint(_labels[i], texts[ITEMS[i]], i == _sel)
+		_paint(_labels[i], texts[_items[i]], i == _sel)
 	for c in _room_box.get_children():
 		_room_box.remove_child(c)
 		c.queue_free()
@@ -340,11 +348,13 @@ func _paint(l: Label, text: String, chosen: bool) -> void:
 
 # --- Ajustes guardados -------------------------------------------------------------------------
 
-func _default_server() -> String:
-	for dir in [OS.get_executable_path().get_base_dir(), "res://"]:
-		var f := FileAccess.open(dir.path_join(SERVER_FILE), FileAccess.READ)
+func _preset_server() -> String:
+	for path in [OS.get_executable_path().get_base_dir().path_join(SERVER_FILE), BUILT_IN_SERVER]:
+		var f := FileAccess.open(path, FileAccess.READ)
 		if f != null:
-			return f.get_line().strip_edges()
+			var line := f.get_line().strip_edges()
+			if line != "":
+				return line
 	return ""
 
 
