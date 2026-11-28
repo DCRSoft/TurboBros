@@ -12,6 +12,8 @@ const MAX_CONTROL := 4096
 const CODE_LENGTH := 5
 const CODE_ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   ## sin letras que se confunden (I, L, O, 0, 1)
 const ROOM_SIZE := 12           ## equipos por sala
+const TIMEOUT_MIN_MS := 20000   ## sin respuesta este tiempo como mínimo antes de dar por perdida una conexión
+const TIMEOUT_MAX_MS := 45000
 
 
 static func control(msg: Dictionary) -> PackedByteArray:

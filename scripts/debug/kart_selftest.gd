@@ -2754,6 +2754,16 @@ func _test_relay() -> void:
 	var gb := b.get_packet() if b.get_available_packet_count() > 0 else PackedByteArray()
 	_check("salas: el creador envía a uno o a todos menos uno", ga == PackedByteArray([2]) and gb == PackedByteArray([1]))
 
+	var until := Time.get_ticks_msec() + 14000   # el creador "carga una pista": 14 s sin atender la red
+	while Time.get_ticks_msec() < until:
+		core.poll(2)
+		a.poll()
+		b.poll()
+		OS.delay_msec(20)
+	await _pump(core, [host, a, b], func() -> bool: return false, 1.0)
+	_check("salas: 14 s cargando sin contestar no cierran la sala", not core.rooms.is_empty() and log["lost"].is_empty()
+			and host.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED, str(log["lost"]))
+
 	b.close()
 	await _pump(core, [host, a], func() -> bool: return log["left"].has(ib))
 	_check("salas: el creador se entera de quien se va", log["left"].has(ib))

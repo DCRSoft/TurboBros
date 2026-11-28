@@ -4,6 +4,7 @@ extends SceneTree
 
 const Core := preload("relay_core.gd")
 const P := preload("relay_protocol.gd")
+const IDLE_MS := 3        ## pausa entre vueltas (máximo retraso que añade el servidor)
 
 var _core := Core.new()
 
@@ -26,7 +27,8 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
-	_core.poll(8)   # espera la red hasta 8 ms: casi no gasta procesador
+	_core.poll()
+	OS.delay_msec(IDLE_MS)   # la espera de ENet en Godot no bloquea: sin esto el procesador va al tope
 	return false
 
 

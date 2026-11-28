@@ -101,7 +101,8 @@ func _on_connect(peer: ENetPacketPeer) -> void:
 	if same >= MAX_PER_ADDRESS:
 		peer.peer_disconnect_now()
 		return
-	peer.set_timeout(32, 4000, 12000)   # una PC que desaparece se detecta pronto
+	# margen amplio: al cargar una pista una PC lenta deja de contestar varios segundos
+	peer.set_timeout(32, P.TIMEOUT_MIN_MS, P.TIMEOUT_MAX_MS)
 	_clients[peer] = c
 
 

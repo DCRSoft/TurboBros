@@ -40,6 +40,7 @@ func open(address: String, port: int, request: Dictionary) -> int:
 		_net.destroy()
 		_net = null
 		return ERR_CANT_CONNECT
+	_server.set_timeout(32, P.TIMEOUT_MIN_MS, P.TIMEOUT_MAX_MS)
 	_status = MultiplayerPeer.CONNECTION_CONNECTING
 	_started = Time.get_ticks_msec()
 	return OK
