@@ -1476,6 +1476,7 @@ func _run() -> void:
 	await _test_nuke()
 	await _test_sky_attacks()
 	await _test_voices_and_crew()
+	await _test_relay()
 	await _test_elimination()
 	await _test_profiles()
 	await _test_bots()
@@ -2678,6 +2679,125 @@ func _test_sky_attacks() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+## Atiende servidor y conexiones hasta que se cumpla la condición (o se acabe el tiempo).
+func _pump(core: RefCounted, peers: Array, cond: Callable, seconds := 4.0) -> bool:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		core.poll(2)
+		for p: MultiplayerPeer in peers:
+			p.poll()
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
+
+func _test_relay() -> void:
+	var core: RefCounted = load("res://server/relay_core.gd").new()
+	var port := 24671
+	_check("salas: el servidor abre su puerto", core.start(port, "127.0.0.1") == OK)
+	var host := RelayPeer.new()
+	var log := {"joined": [], "left": [], "lost": []}
+	host.peer_connected.connect(func(id: int) -> void: log["joined"].append(id))
+	host.peer_disconnected.connect(func(id: int) -> void: log["left"].append(id))
+	host.open("127.0.0.1", port, {"t": "create", "v": "x", "public": true, "info": {"name": "Ana", "mode": 2, "bots": 3}})
+	await _pump(core, [host], func() -> bool: return host.code != "")
+	_check("salas: crear da un código de 5 y el creador es el equipo 1", host.code.length() == 5 and host.get_unique_id() == 1, host.code)
+
+	var rooms := []
+	var browser := RelayBrowser.new()
+	browser.rooms_received.connect(func(r: Array) -> void: rooms.assign(r))
+	browser.refresh("127.0.0.1", port, "x")
+	await _pump(core, [host], func() -> bool:
+		browser.poll()
+		return not browser.busy())
+	_check("salas: la lista muestra el modo y quién creó la partida", rooms.size() == 1 and rooms[0]["compatible"]
+			and rooms[0]["info"]["mode"] == 2 and rooms[0]["info"]["name"] == "Ana" and rooms[0]["players"] == 1, str(rooms))
+
+	var reasons := []
+	var wrong := RelayPeer.new()
+	wrong.relay_lost.connect(func(r: String) -> void: reasons.append(r))
+	wrong.open("127.0.0.1", port, {"t": "join", "v": "otra", "code": host.code})
+	await _pump(core, [host, wrong], func() -> bool: return reasons.size() == 1)
+	var bad := RelayPeer.new()
+	bad.relay_lost.connect(func(r: String) -> void: reasons.append(r))
+	bad.open("127.0.0.1", port, {"t": "join", "v": "x", "code": "22222"})
+	await _pump(core, [host, bad], func() -> bool: return reasons.size() == 2)
+	_check("salas: rechaza otra versión y los códigos que no existen", reasons.size() == 2 and "versión" in reasons[0]
+			and "código" in reasons[1], str(reasons))
+
+	var a := RelayPeer.new()
+	var b := RelayPeer.new()
+	a.relay_lost.connect(func(r: String) -> void: log["lost"].append(r))
+	a.open("127.0.0.1", port, {"t": "join", "v": "x", "code": host.code.to_lower()})
+	b.open("127.0.0.1", port, {"t": "join", "v": "x", "code": host.code})
+	await _pump(core, [host, a, b], func() -> bool: return log["joined"].size() == 2 and a.code != "" and b.code != "")
+	var ia := a.get_unique_id()
+	var ib := b.get_unique_id()
+	_check("salas: dos equipos entran con identificadores distintos", log["joined"].size() == 2 and ia > 1 and ib > 1 and ia != ib)
+
+	a.set_target_peer(ib)   # un invitado no puede escribirle directamente a otro: todo llega al creador
+	a.put_packet(PackedByteArray([7, 8, 9]))
+	await _pump(core, [host, a, b], func() -> bool: return host.get_available_packet_count() > 0)
+	var from := host.get_packet_peer() if host.get_available_packet_count() > 0 else 0
+	var got := host.get_packet() if host.get_available_packet_count() > 0 else PackedByteArray()
+	_check("salas: lo que envía un invitado llega solo al creador, con su identificador", from == ia and got == PackedByteArray([7, 8, 9])
+			and b.get_available_packet_count() == 0)
+	host.set_target_peer(-ia)
+	host.put_packet(PackedByteArray([1]))
+	host.set_target_peer(ia)
+	host.put_packet(PackedByteArray([2]))
+	await _pump(core, [host, a, b], func() -> bool: return a.get_available_packet_count() > 0 and b.get_available_packet_count() > 0)
+	var ga := a.get_packet() if a.get_available_packet_count() > 0 else PackedByteArray()
+	var gb := b.get_packet() if b.get_available_packet_count() > 0 else PackedByteArray()
+	_check("salas: el creador envía a uno o a todos menos uno", ga == PackedByteArray([2]) and gb == PackedByteArray([1]))
+
+	b.close()
+	await _pump(core, [host, a], func() -> bool: return log["left"].has(ib))
+	_check("salas: el creador se entera de quien se va", log["left"].has(ib))
+	host.close()
+	await _pump(core, [a], func() -> bool: return not log["lost"].is_empty())
+	_check("salas: si se cierra la sala, los invitados lo saben y desaparece", not log["lost"].is_empty() and core.rooms.is_empty(),
+			str(log["lost"]))
+
+	# Con el multijugador de Godot: lo que un invitado envía "a todos" llega también al otro invitado (lo reparte el creador)
+	var echo := GDScript.new()
+	echo.source_code = "extends Node\nvar got := []\n@rpc(\"any_peer\", \"call_remote\", \"reliable\")\nfunc hit(x: int) -> void:\n\tgot.append([multiplayer.get_remote_sender_id(), x])\n"
+	echo.reload()
+	var nodes: Array[Node] = []
+	var links: Array[RelayPeer] = []
+	var apis: Array[SceneMultiplayer] = []
+	for i in 3:
+		var branch := Node.new()
+		branch.name = "Equipo%d" % i
+		add_child(branch)
+		var api := SceneMultiplayer.new()
+		get_tree().set_multiplayer(api, branch.get_path())
+		var node: Node = echo.new()
+		node.name = "Eco"
+		branch.add_child(node)
+		nodes.append(node)
+		apis.append(api)
+		var link := RelayPeer.new()
+		link.open("127.0.0.1", port, {"t": "create", "v": "x"} if i == 0 else {"t": "join", "v": "x", "code": links[0].code})
+		api.multiplayer_peer = link
+		links.append(link)
+		await _pump(core, [], func() -> bool: return link.code != "")
+	await _pump(core, [], func() -> bool: return apis[1].get_peers().size() == 2 and apis[2].get_peers().size() == 2)
+	nodes[1].rpc("hit", 5)
+	nodes[0].rpc("hit", 9)
+	await _pump(core, [], func() -> bool: return nodes[0].got.size() >= 1 and nodes[2].got.size() >= 2 and nodes[1].got.size() >= 1)
+	var from1 := [links[1].get_unique_id(), 5]
+	_check("salas: con el multijugador de Godot los tres equipos se hablan entre sí", nodes[0].got.has(from1) and nodes[2].got.has(from1)
+			and nodes[2].got.has([1, 9]) and nodes[1].got.has([1, 9]), "%s %s %s" % [nodes[0].got, nodes[1].got, nodes[2].got])
+	for i in [2, 1, 0]:
+		var path := nodes[i].get_parent().get_path()
+		apis[i].multiplayer_peer = OfflineMultiplayerPeer.new()
+		get_tree().set_multiplayer(null, path)
+		nodes[i].get_parent().queue_free()
+	core.stop()
 
 
 func _test_voices_and_crew() -> void:

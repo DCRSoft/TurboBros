@@ -2,7 +2,32 @@
 
 Usa el **multijugador de alto nivel de Godot sobre ENet** (`ENetMultiplayerPeer`, UDP, puerto **24680** por defecto).
 
-## Cómo se juega
+## Por el servidor de salas (recomendado por Internet)
+Nadie tiene que abrir puertos: todos se conectan a un servidor que reparte **códigos de sala** y reenvía los mensajes
+(no simula la carrera ni guarda datos de los jugadores).
+
+1. Menú → **En línea** → **Servidor** y escribe su dirección (`nombre` o `nombre:puerto`). Se recuerda. Si junto a
+   `TurboBros.exe` hay un archivo `servidor.txt` con la dirección, se usa por defecto.
+2. Quien organiza elige **Crear sala en el servidor** (◀ ▶: visible en la lista o solo con código).
+3. Los demás entran en **Buscar partidas** (se ve el creador, el modo, los equipos y la fase) o escriben el código.
+
+### Poner en marcha el servidor
+La carpeta `server/` funciona sola (no necesita el resto del proyecto):
+
+```powershell
+F:\Dev\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --script server/relay_server.gd -- --port=24680
+```
+
+En un servidor Linux se instala como servicio ([server/turbobros-salas.service](../server/turbobros-salas.service)):
+Godot en `/opt/turbobros/godot`, la carpeta en `/opt/turbobros/server`, un usuario `turbobros` sin privilegios y
+`systemctl enable --now turbobros-salas`. Así arranca solo al reiniciar el servidor y se levanta si se cae.
+
+Límites: 40 salas, 12 equipos por sala, 24 conexiones por dirección, tope de tráfico por conexión y corte tras 6
+códigos equivocados. El tráfico **no va cifrado**.
+
+Los equipos solo juegan juntos si tienen la **misma versión** del juego.
+
+## Cómo se juega (directo)
 1. Menú principal → **En línea**.
 2. Un jugador elige **Crear partida** (anfitrión). La sala muestra su IP local.
 3. Los demás eligen **Unirse a una partida**, escriben la IP del anfitrión (hace falta teclado) y pulsan Enter.

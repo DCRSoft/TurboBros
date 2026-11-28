@@ -16,8 +16,9 @@ Build para probar: `TurboBros-v0.1.0-windows.zip` (se descomprime y se ejecuta `
 - [ ] Mandos desconectados: al volver al lobby se omiten (los demás jugadores siguen activos).
 
 ## 3. En línea entre dos PC
-- [ ] Anfitrión: menú → En línea → crear; el cliente se conecta por IP (puerto 7777).
+- [ ] Anfitrión: menú → En línea → crear; el cliente se conecta por IP (puerto 24680).
 - [ ] Sala por fases: tipo de partida → personajes (acompañante con Y; 2.º mando con A) → pista; el cliente ve el modo y la pista.
+- [ ] Servidor de salas: crear sala visible y privada, entrar desde la lista y con código, y comprobar que dos versiones distintas se rechazan con aviso.
 - [ ] Carrera completa: los resultados coinciden en ambas PC; turbos, rampas y atajos se ven igual.
 
 ## 4. Sensaciones (lo que más importa)

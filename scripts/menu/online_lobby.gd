@@ -8,6 +8,7 @@ extends Control
 ##  3. "track"  — el anfitrión elige la pista (o la copa) y da la salida; los demás ven por dónde va eligiendo.
 
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
+const ONLINE_MENU := "res://scenes/menu/online_menu.tscn"
 const AUTO_ADVANCE := 0.8
 const OPTIONS: Array[String] = ["mode", "bots", "difficulty", "laps", "ff", "go"]
 const PHASES := {"wait": "1 · Sala", "select": "2 · Personajes y karts", "track": "3 · Pista"}
@@ -186,7 +187,7 @@ func _exit_tree() -> void:
 
 
 func _on_host_lost(_reason: String) -> void:
-	get_tree().change_scene_to_file(MAIN_MENU)
+	get_tree().change_scene_to_file(ONLINE_MENU)   # allí se muestra el motivo
 
 
 # --- Entrada ------------------------------------------------------------------------------------
@@ -469,7 +470,12 @@ func _refresh() -> void:
 	for p: String in PHASES:
 		steps.append(("▶ %s ◀" if p == _phase else "%s") % PHASES[p])
 	_steps.text = "     ".join(steps)
-	if host:
+	if NetSession.multiplayer.multiplayer_peer is RelayPeer:
+		_info.text = "Creando la sala en el servidor…" if NetSession.relay_code == "" else "%s · CÓDIGO DE SALA: %s%s · partida: %s" % [
+				"Eres el anfitrión" if host else "Conectado", NetSession.relay_code,
+				("" if NetSession.relay_public else " (no aparece en la lista)") if host else "",
+				GameSession.MODE_NAMES[int(NetSession.roster.get("mode", 0))]]
+	elif host:
 		_info.text = "Eres el anfitrión · tu IP: %s · puerto %d" % [_local_ips(), NetSession.DEFAULT_PORT]
 	else:
 		_info.text = "Conectado al anfitrión · partida: %s" % GameSession.MODE_NAMES[int(NetSession.roster.get("mode", 0))]

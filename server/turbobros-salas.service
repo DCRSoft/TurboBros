@@ -1,0 +1,37 @@
+# Servicio del servidor de salas de TurboBros. Se instala en /etc/systemd/system/ (ver docs/ONLINE.md).
+# Arranca solo al encender el servidor y se reinicia si se cae.
+[Unit]
+Description=TurboBros - servidor de salas
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=turbobros
+Group=turbobros
+WorkingDirectory=/opt/turbobros/server
+StateDirectory=turbobros
+Environment=HOME=/var/lib/turbobros
+ExecStart=/opt/turbobros/godot --headless --script /opt/turbobros/server/relay_server.gd -- --port=24680
+Restart=always
+RestartSec=3
+
+# Aislado del resto del servidor (tickets, web): sin privilegios, solo lectura salvo su carpeta y con topes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+CPUQuota=80%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

@@ -23,6 +23,7 @@ signal results_received(results: Array)
 const DEFAULT_PORT := 24680
 const MAX_KARTS := 12     ## karts en una carrera en línea (en local son 8: GameSession.MAX_KARTS)
 const RACE_SCENE := "res://scenes/race/race.tscn"
+const PROTOCOL := 2        ## súbelo cuando cambie algo de la red que impida jugar entre versiones
 
 var online := false
 var spec := {}                       ## datos de la carrera en curso (vacío = sin carrera en línea)
@@ -33,6 +34,8 @@ var local_devices: Array[Dictionary] = []   ## dispositivos elegidos en la sala 
 var test_autopilot := false          ## pruebas: el kart local lo conduce la IA
 var bind_ip := "*"                   ## interfaz en la que escucha el anfitrión ("127.0.0.1" en las pruebas)
 var last_error := ""
+var relay_code := ""                 ## código de sala si se juega por el servidor de salas
+var relay_public := true             ## la sala aparece en la lista de partidas
 var objects := {}                    ## id -> Projectile/Trap activos (para sincronizar su desaparición)
 
 var _loaded := {}
@@ -70,6 +73,86 @@ func is_host() -> bool:
 
 # --- Conexión ----------------------------------------------------------------------
 
+## Identifica la versión: dos equipos solo juegan juntos si coincide (versión, protocolo y contenido).
+static func version_tag() -> String:
+	var ids := PackedStringArray()
+	for c in DataCatalog.characters():
+		ids.append(String(c.id))
+	for v in DataCatalog.vehicles():
+		ids.append(String(v.id))
+	for t in DataCatalog.tracks():
+		ids.append(String(t.id))
+	ids.sort()
+	return "%s/%d/%x" % [GameVersion.current, PROTOCOL, ",".join(ids).hash()]
+
+
+# --- Por el servidor de salas ----------------------------------------------------
+
+## Crea una sala en el servidor de salas (nadie tiene que abrir puertos).
+func host_relay(address: String, public: bool, port := DEFAULT_PORT) -> int:
+	leave()
+	relay_public = public
+	var peer := RelayPeer.new()
+	var err := peer.open(address, port, {"t": "create", "v": version_tag(), "public": public, "info": _room_info()})
+	if err != OK:
+		last_error = "No se pudo conectar con el servidor de salas (error %d)" % err
+		return err
+	_use_relay(peer)
+	roster["peers"][1] = _peer_entry("Anfitrión")
+	var alias := PlayerProfiles.alias_of(PlayerProfiles.last_used())
+	if alias != "":
+		roster["peers"][1]["name"] = alias
+	return OK
+
+
+## Entra a una sala del servidor con su código.
+func join_relay(address: String, code: String, port := DEFAULT_PORT) -> int:
+	leave()
+	var peer := RelayPeer.new()
+	var err := peer.open(address, port, {"t": "join", "v": version_tag(), "code": code})
+	if err != OK:
+		last_error = "No se pudo conectar con el servidor de salas (error %d)" % err
+		return err
+	_use_relay(peer)
+	return OK
+
+
+func _use_relay(peer: RelayPeer) -> void:
+	peer.room_ready.connect(func(code: String) -> void:
+		relay_code = code
+		if is_host():
+			_broadcast_roster())
+	peer.relay_lost.connect(_on_relay_lost.bind(peer))
+	multiplayer.multiplayer_peer = peer
+	online = true
+
+
+func _on_relay_lost(reason: String, peer: RelayPeer) -> void:
+	if multiplayer.multiplayer_peer != peer:
+		return
+	var connecting := relay_code == ""
+	# diferido: la señal llega mientras Godot está atendiendo esta misma conexión
+	(func() -> void:
+		leave()
+		last_error = reason
+		if connecting:
+			connection_failed.emit()
+		else:
+			host_lost.emit(reason)).call_deferred()
+
+
+func _room_info() -> Dictionary:
+	var host_name := str(roster.get("peers", {}).get(1, {}).get("name", "Anfitrión"))
+	return {"name": host_name, "mode": int(roster.get("mode", 0)), "bots": int(roster.get("bots", 0)),
+			"phase": "race" if not spec.is_empty() else str(roster.get("phase", "wait")), "track": str(roster.get("track", ""))}
+
+
+func _publish_room() -> void:
+	var peer := multiplayer.multiplayer_peer as RelayPeer
+	if peer != null:
+		peer.send_info(_room_info())
+
+
 func host_game(port := DEFAULT_PORT) -> int:
 	leave()
 	var peer := ENetMultiplayerPeer.new()
@@ -101,6 +184,7 @@ func leave() -> void:
 	if online:
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	online = false
+	relay_code = ""
 	test_autopilot = false
 	_reset_state()
 
@@ -112,17 +196,24 @@ func _peer_entry(player_name: String) -> Dictionary:
 
 
 func _on_connected_to_server() -> void:
-	rpc_id(1, "net_hello", local_choice)
+	var hello := local_choice.duplicate()
+	hello["v"] = version_tag()
+	rpc_id(1, "net_hello", hello)
 	connected_to_host.emit()
 
 
 func _on_connection_failed() -> void:
+	if multiplayer.multiplayer_peer is RelayPeer:
+		return  # el motivo llega por _on_relay_lost
 	last_error = "No se pudo conectar con el anfitrión"
 	leave()
 	connection_failed.emit()
 
 
 func _on_server_disconnected() -> void:
+	if multiplayer.multiplayer_peer is RelayPeer:
+		return
+	last_error = "El anfitrión se desconectó"
 	leave()
 	host_lost.emit("El anfitrión se desconectó")
 
@@ -247,6 +338,7 @@ func _broadcast_roster() -> void:
 	roster["bots"] = max_b if roster.get("bots_auto", false) else clampi(int(roster["bots"]), 0, max_b)
 	roster_changed.emit()
 	rpc("net_roster", roster)
+	_publish_room()
 
 
 func peer_count() -> int:
@@ -415,12 +507,35 @@ func net_hello(choice: Dictionary) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if not spec.is_empty() or roster["peers"].size() >= MAX_KARTS:
-		multiplayer.multiplayer_peer.disconnect_peer(id)  # carrera en curso o sala llena
+	var reason := ""
+	if str(choice.get("v", "")) != version_tag():
+		reason = "La partida usa otra versión del juego"
+	elif not spec.is_empty():
+		reason = "La partida está en plena carrera"
+	elif roster["peers"].size() >= MAX_KARTS:
+		reason = "La sala está llena"
+	if reason != "":
+		_reject(id, reason)
 		return
 	roster["peers"][id] = _peer_entry("Jugador %d" % (roster["peers"].size() + 1))
 	_merge_choice(id, choice)
 	_broadcast_roster()
+
+
+## Avisa del motivo y, un momento después, desconecta a quien no puede entrar.
+func _reject(id: int, reason: String) -> void:
+	rpc_id(id, "net_rejected", reason)
+	await get_tree().create_timer(1.0).timeout
+	if is_host() and multiplayer.get_peers().has(id):
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func net_rejected(reason: String) -> void:
+	(func() -> void:
+		leave()
+		last_error = reason
+		host_lost.emit(reason)).call_deferred()
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -440,6 +555,8 @@ func net_roster(r: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func net_start(s: Dictionary) -> void:
 	spec = s
+	if is_host():
+		_publish_room()
 	_loaded.clear()
 	objects.clear()
 	_build_local_seats()

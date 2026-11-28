@@ -19,12 +19,15 @@ func _ready() -> void:
 			addr = a.get_slice("=", 1)
 		elif a.begins_with("--mode="):
 			mode = int(a.get_slice("=", 1))
+		elif a == "--relay":
+			relay = true
 		elif a.begins_with("--port="):
 			port = int(a.get_slice("=", 1))
 	_run.call_deferred()
 
 
 var mode := 0   ## GameSession.Mode que prueba la partida
+var relay := false   ## la partida va por el servidor de salas (que escucha en "port")
 
 
 func _say(msg: String) -> void:
@@ -53,8 +56,11 @@ func _race() -> Node:
 func _run() -> void:
 	NetSession.bind_ip = "127.0.0.1"
 	if role == "host":
-		var err := NetSession.host_game(port)
+		var err := NetSession.host_relay(addr, true, port) if relay else NetSession.host_game(port)
 		_check("anfitrión: crea la partida", err == OK, "error=%d" % err)
+		if relay:
+			var got := await _wait(func() -> bool: return NetSession.relay_code.length() == 5, 15.0)
+			_check("anfitrión: el servidor de salas le da un código", got, NetSession.relay_code)
 		NetSession.test_autopilot = true
 		var joined := await _wait(func() -> bool: return NetSession.peer_count() >= 2, 40.0)
 		_check("anfitrión: el cliente se une a la sala", joined, "equipos=%d" % NetSession.peer_count())
@@ -73,7 +79,13 @@ func _run() -> void:
 				"%s / %s" % [peer.get("driver"), peer.get("vehicle")])
 		NetSession.start_race()
 	else:
-		var err := NetSession.join_game(addr, port)
+		var err := OK
+		if relay:
+			var code := await _find_room()
+			_check("cliente: encuentra la sala en la lista, con su modo", code != "", code)
+			err = NetSession.join_relay(addr, code, port)
+		else:
+			err = NetSession.join_game(addr, port)
 		_check("cliente: inicia la conexión", err == OK, "error=%d" % err)
 		NetSession.test_autopilot = true
 		var in_room := await _wait(func() -> bool: return NetSession.roster["peers"].size() >= 2, 40.0)
@@ -168,6 +180,25 @@ func _run() -> void:
 			await get_tree().create_timer(5.0).timeout
 	print("[%s] INFO ítems replicados recibidos=%d golpes=%d" % [role, items_received, melee_received])
 	_finish()
+
+
+## Pide la lista de partidas hasta que aparece la del anfitrión; devuelve su código.
+func _find_room() -> String:
+	var found := [""]
+	var browser := RelayBrowser.new()
+	browser.rooms_received.connect(func(rooms: Array) -> void:
+		for r: Dictionary in rooms:
+			if r["compatible"] and (r["info"] as Dictionary).has("mode"):
+				found[0] = r["code"])
+	for i in 20:
+		browser.refresh(addr, port, NetSession.version_tag())
+		await _wait(func() -> bool:
+			browser.poll()
+			return not browser.busy(), 10.0)
+		if found[0] != "":
+			break
+		await get_tree().create_timer(0.5).timeout
+	return found[0]
 
 
 func _finish() -> void:
