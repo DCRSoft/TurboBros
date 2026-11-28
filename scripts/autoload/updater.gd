@@ -84,6 +84,8 @@ func check() -> void:
 	if checked:
 		return
 	checked = true
+	if OS.has_feature("mobile"):   # en móvil actualiza la tienda; el actualizador de Windows no aplica
+		return
 	_http = HTTPRequest.new()
 	_http.timeout = 15.0
 	add_child(_http)

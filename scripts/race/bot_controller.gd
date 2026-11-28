@@ -411,7 +411,9 @@ func _update_shortcut(pos: Vector3) -> void:
 		if ahead > 60 and ahead < circuit.count - 10:
 			_alt_plan.erase(ai)
 		elif ahead <= 30 and not _alt_plan.has(ai):
-			_alt_plan[ai] = _rng.randf() < shortcut_chance
+			var racer := manager.get_racer(kart) if manager != null else null
+			var burned := racer != null and racer.respawns >= 2   # tras reaparecer dos veces va por lo seguro
+			_alt_plan[ai] = not burned and _rng.randf() < shortcut_chance
 		if _alt_plan.get(ai, false) and ahead <= 4:
 			_alt = a
 			_alt_k = 0

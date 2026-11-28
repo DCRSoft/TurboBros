@@ -143,6 +143,12 @@ func toggle() -> void:
 		open()
 
 
+## En móvil, salir de la app pausa la carrera.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and OS.has_feature("mobile"):
+		open()
+
+
 func _process(_delta: float) -> void:
 	for e in _input.poll():
 		if not is_open:

@@ -21,6 +21,17 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(func(_id: int, _connected: bool) -> void: devices_changed.emit())
 
 
+## Android: el botón "atrás" hace de Esc (volver / pausa) en todas las pantallas.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_ESCAPE
+			ev.physical_keycode = KEY_ESCAPE
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+
+
 ## Mandos conectados (por id) y luego los esquemas de teclado.
 func get_devices() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
