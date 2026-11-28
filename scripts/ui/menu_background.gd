@@ -60,24 +60,11 @@ func _draw() -> void:
 		draw_texture_rect(_custom, Rect2(Vector2.ZERO, size), false)
 	else:
 		_draw_scene(w, h)
-	# Marco de placas
-	var frame := 12.0
-	var fc := Color(0.2, 0.21, 0.25)
-	draw_rect(Rect2(0, 0, w, frame), fc)
-	draw_rect(Rect2(0, h - frame, w, frame), fc)
-	draw_rect(Rect2(0, 0, frame, h), fc)
-	draw_rect(Rect2(w - frame, 0, frame, h), fc)
-	draw_rect(Rect2(frame, frame, w - frame * 2.0, 2), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(0, 0, w, 2), Color(1, 1, 1, 0.18))
-	for p in [Vector2(frame * 0.5, frame * 0.5), Vector2(w - frame * 0.5, frame * 0.5), Vector2(frame * 0.5, h - frame * 0.5), Vector2(w - frame * 0.5, h - frame * 0.5)]:
-		draw_circle(p, 4.0, Color(0.06, 0.06, 0.08))
-		draw_circle(p - Vector2(0.7, 0.7), 2.6, Color(0.7, 0.72, 0.78))
-	# Viñeta
-	var vg := UiKit.soft_texture()
-	draw_texture_rect(vg, Rect2(-w * 0.25, -h * 0.25, w * 1.5, h * 1.5), false, Color(0, 0, 0, 0.0))
-	var edge := Color(0, 0, 0, 0.5)
-	draw_rect(Rect2(0, 0, w, h * 0.06), Color(0, 0, 0, 0.35))
-	draw_rect(Rect2(0, h * 0.94, w, h * 0.06), edge)
+	# Sin marco gris: solo oscurecido suave en los bordes para que el escenario llene toda la ventana
+	draw_rect(Rect2(0, 0, w, h * 0.07), Color(0, 0, 0, 0.3))
+	draw_rect(Rect2(0, h * 0.93, w, h * 0.07), Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(0, 0, w * 0.03, h), Color(0, 0, 0, 0.25))
+	draw_rect(Rect2(w * 0.97, 0, w * 0.03, h), Color(0, 0, 0, 0.25))
 
 
 func _draw_scene(w: float, h: float) -> void:

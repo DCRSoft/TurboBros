@@ -10,12 +10,15 @@ var race: RaceManager           ## si hay carrera: vueltas, tiempo y mensajes ce
 var _label: Label
 var _center: Label
 var _warn: Label
-var _ink: Control
+var _ink: InkOverlay
 var _item_hud: ItemHud
 var _minimap: Minimap
 var _events: Label
 var _event_list: Array[Dictionary] = []   ## {"text", "t"}
 var _speed_lines: SpeedLines
+var _race_hud: RaceHud
+
+static var debug_on := false    ## F3: texto de depuración (FPS, versión, estado); por defecto solo el HUD con diseño
 
 
 func _ready() -> void:
@@ -26,21 +29,7 @@ func _ready() -> void:
 	_label.add_theme_constant_override("outline_size", 6)
 	add_child(_label)
 	# Manchas de tinta (se muestran cuando el kart tiene un efecto con tinta)
-	_ink = Control.new()
-	_ink.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ink.visible = false
-	var blobs := [Rect2(0.05, 0.05, 0.35, 0.4), Rect2(0.55, 0.1, 0.4, 0.35), Rect2(0.15, 0.5, 0.45, 0.4),
-			Rect2(0.6, 0.55, 0.35, 0.35), Rect2(0.35, 0.3, 0.3, 0.4)]
-	for b in blobs:
-		var r := ColorRect.new()
-		r.color = Color(0.03, 0.02, 0.08, 0.93)
-		r.anchor_left = b.position.x
-		r.anchor_top = b.position.y
-		r.anchor_right = b.position.x + b.size.x
-		r.anchor_bottom = b.position.y + b.size.y
-		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ink.add_child(r)
+	_ink = InkOverlay.new()
 	add_child(_ink)
 	move_child(_label, -1)
 	_center = Label.new()
@@ -63,6 +52,8 @@ func _ready() -> void:
 	_warn.add_theme_constant_override("outline_size", 10)
 	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_warn)
+	_race_hud = RaceHud.new()
+	add_child(_race_hud)
 	_item_hud = ItemHud.new()
 	add_child(_item_hud)
 	_minimap = Minimap.new()
@@ -112,8 +103,11 @@ func _process(_delta: float) -> void:
 	if _speed_lines != null:
 		_speed_lines.kart = kart
 	_minimap.manager = race
+	_race_hud.kart = kart
+	_race_hud.manager = race
+	_label.visible = debug_on
 	_item_hud.kart = kart   # el ítem y los efectos se dibujan en ItemHud (iconos), ya no como texto
-	_ink.visible = kart.fx.mods.ink
+	_ink.active = kart.fx.mods.ink
 	var warns := PackedStringArray()
 	if kart.fx.mods.steer_mult < 0.0:
 		warns.append("⇄ ¡CONTROLES INVERTIDOS!")
@@ -132,8 +126,7 @@ func _process(_delta: float) -> void:
 	if info_provider.is_valid():
 		lines.append(info_provider.call())
 	# La ayuda de controles se ve en la cuenta atrás y los primeros segundos; luego se oculta para no tapar la vista
-	var show_controls_help := race == null or race.state != RaceManager.State.RACING or race.race_time < 14.0
-	if show_help and show_controls_help:
+	if show_help and debug_on:
 		lines.append("[Mando] stick girar | A/RT acelerar | Y/LT reversa | B ítem | X mirar atrás | LB/RB derrapar")
 		lines.append("[Teclado J1] WASD + Shift | [J2] flechas + L | R reiniciar")
 		lines.append("Pausa: Start / P / Esc | Mirar atrás: X (mando) / C (J1) / / (J2)")

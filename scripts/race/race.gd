@@ -248,5 +248,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_R:
 			for k in human_karts:
 				manager.respawn_kart(k)
+		KEY_F3: DebugHud.debug_on = not DebugHud.debug_on
 		KEY_BRACKETLEFT: split.render_scale -= 0.1
 		KEY_BRACKETRIGHT: split.render_scale += 0.1

@@ -85,6 +85,17 @@ func _run() -> void:
 			p.emitting = true
 		for p in vf._smoke:
 			p.emitting = true
+	if args.has("--ink"):
+		await get_tree().create_timer(3.5).timeout   # pasa la plataforma de turbo (que limpia la tinta)
+		race.human_karts[0].fx.add(EffectLibrary.get_effect(&"ink"), 30.0)
+		await get_tree().create_timer(0.5).timeout
+	if args.has("--results"):
+		race.manager._end_race()
+		await get_tree().create_timer(0.5).timeout
+	if args.has("--punch"):
+		var pk: Kart = race.human_karts[0]
+		pk._do_hit(1)
+		await get_tree().create_timer(0.12).timeout
 	if args.has("--pause"):
 		race.pause_menu.open()
 		await get_tree().create_timer(0.3).timeout
@@ -94,7 +105,7 @@ func _run() -> void:
 	var suffix := ("_" + track_name) if track_name != "" else ""
 	suffix += "_aerea" if args.has("--aerial") else ("_lejos" if args.has("--far") else "")
 	if suffix == "":
-		suffix = "_duo" if duo else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else "")))
+		suffix = "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
 	var path := "res://docs/art/carrera%s.png" % suffix
 	img.save_png(ProjectSettings.globalize_path(path))
 	print("Guardado: ", path, " ", img.get_size())

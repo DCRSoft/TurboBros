@@ -277,6 +277,7 @@ func _apply_pads() -> void:
 			if dx * dx + dz * dz < rad * rad and absf(p.y - q.y) < 3.0:
 				if not k.fx.has(&"boost"):
 					pad_hit.emit(k)
+				k.fx.remove(&"ink")   # la plataforma de turbo limpia la tinta
 				k.fx.add(boost)
 				break
 

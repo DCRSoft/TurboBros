@@ -62,8 +62,8 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var side := clampf(view.y * 0.3, 80.0, 220.0)
 	var origin := Vector2(view.x - side - 14.0, view.y - side - 14.0)
-	draw_rect(Rect2(origin, Vector2(side, side)), Color(0.05, 0.06, 0.1, 0.55))
-	draw_rect(Rect2(origin, Vector2(side, side)), Color(1, 1, 1, 0.35), false, 1.5)
+	UiKit.draw_plate(self, Rect2(origin - Vector2(8, 8), Vector2(side + 16.0, side + 16.0)), Color(0.55, 0.57, 0.64), 16.0)
+	draw_rect(Rect2(origin, Vector2(side, side)), Color(0.03, 0.04, 0.07, 0.8))
 	var pts := PackedVector2Array()
 	for p in _line:
 		pts.append(origin + p * side)

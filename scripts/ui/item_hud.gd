@@ -57,14 +57,7 @@ func _draw() -> void:
 	var accent := Color(0.45, 0.5, 0.65)
 	if shown != null:
 		accent = shown.icon_color
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.15, 0.17, 0.25, 0.88)
-	sb.set_corner_radius_all(20)
-	sb.set_border_width_all(5)
-	sb.border_color = accent.lightened(0.1) if shown != null else Color(0.35, 0.38, 0.5)
-	sb.shadow_color = Color(0, 0, 0, 0.45)
-	sb.shadow_size = 6
-	draw_style_box(sb, pr)
+	UiKit.draw_plate(self, pr, accent.lightened(0.1) if shown != null else Color(0.5, 0.53, 0.62), 20.0, shown != null and not rolling)
 
 	if shown != null:
 		var icon_r := pr.grow(-9.0)
@@ -103,12 +96,7 @@ func _draw() -> void:
 		var bad := is_bad(d)
 		var base := Color(0.85, 0.25, 0.25) if bad else Color(0.2, 0.7, 0.35)
 		var chip := Rect2(Vector2(x, y), Vector2(CHIP_W, CHIP_H))
-		var csb := StyleBoxFlat.new()
-		csb.bg_color = Color(0.05, 0.06, 0.1, 0.78)
-		csb.set_corner_radius_all(9)
-		csb.set_border_width_all(2)
-		csb.border_color = base
-		draw_style_box(csb, chip)
+		UiKit.draw_plate(self, chip, base, 8.0)
 		var frac := clampf(inst.time_left / maxf(d.duration, 0.1), 0.0, 1.0)
 		if d.guard_charges > 0:
 			frac = float(inst.charges) / float(d.guard_charges)

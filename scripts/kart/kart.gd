@@ -33,6 +33,7 @@ const DRIFT_COLOR_2 := Color(1.0, 0.55, 0.1)  ## naranja
 const DRIFT_MIN_SPEED := 8.0
 const DRIFT_START_WINDOW := 0.25
 const HIT_COOLDOWN := 0.6
+const SWING_TIME := 0.3
 const HIT_RANGE_X := 3.2    ## alcance lateral del golpe (m)
 const HIT_RANGE_Z := 2.2    ## tolerancia delante/detrás (m)
 ## Masa efectiva = peso^MASS_EXPONENT: acentúa la diferencia de peso (kart + personajes) en los choques entre karts.
@@ -100,7 +101,9 @@ var _landing_window := 0.0
 var _visual_drift := 0.0
 var _hit_cd := 0.0
 var _swing_t := 0.0
-var _swing: MeshInstance3D
+var _swing: Node3D          ## guante de boxeo del golpe lateral (del color del personaje)
+var _swing_side := 1
+var _glove_mat: StandardMaterial3D
 var _hit_prev_l := false
 var _hit_prev_r := false
 var _hop_t := 0.0
@@ -187,10 +190,7 @@ func _build_visual_extras() -> void:
 	_blob.visible = false
 	add_child(_blob)
 
-	_swing = MeshInstance3D.new()
-	var swing_mesh := BoxMesh.new()
-	swing_mesh.size = Vector3(1.2, 0.2, 0.3)
-	_swing.mesh = swing_mesh
+	_swing = _make_glove()
 	_swing.visible = false
 	body.add_child(_swing)
 
@@ -314,6 +314,53 @@ func apply_look(vehicle: VehicleData, driver: CharacterData, gunner: CharacterDa
 		_look.queue_free()
 	_look = KartVisual.build(vehicle, driver, gunner, body_color)
 	body.add_child(_look)
+	var hitter := gunner if gunner != null else driver   # golpea el artillero; en karts solos, el conductor
+	if hitter != null and _glove_mat != null:
+		_glove_mat.albedo_color = hitter.color
+
+
+## Guante de boxeo (apunta a +X): puño, pulgar, puño de tela y cordones. El color se pone en apply_look.
+func _make_glove() -> Node3D:
+	_glove_mat = StandardMaterial3D.new()
+	_glove_mat.albedo_color = Color(0.9, 0.15, 0.15)
+	_glove_mat.roughness = 0.45
+	_glove_mat.emission_enabled = true
+	_glove_mat.emission = Color(0.25, 0.05, 0.05)
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.95, 0.95, 0.92)
+	var root := Node3D.new()
+	var fist := MeshInstance3D.new()
+	var fm := SphereMesh.new()
+	fm.radius = 0.34
+	fm.height = 0.68
+	fm.radial_segments = 14
+	fm.rings = 8
+	fist.mesh = fm
+	fist.scale = Vector3(1.15, 0.95, 1.0)
+	fist.material_override = _glove_mat
+	root.add_child(fist)
+	var thumb := MeshInstance3D.new()
+	var tm := SphereMesh.new()
+	tm.radius = 0.13
+	tm.height = 0.26
+	tm.radial_segments = 8
+	tm.rings = 4
+	thumb.mesh = tm
+	thumb.position = Vector3(0.16, 0.2, 0.26)
+	thumb.material_override = _glove_mat
+	root.add_child(thumb)
+	var cuff := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.24
+	cm.bottom_radius = 0.24
+	cm.height = 0.3
+	cm.radial_segments = 12
+	cuff.mesh = cm
+	cuff.rotation = Vector3(0.0, 0.0, PI * 0.5)
+	cuff.position = Vector3(-0.42, 0.0, 0.0)
+	cuff.material_override = white
+	root.add_child(cuff)
+	return root
 
 
 ## Color del personaje en la cabina del kart.
@@ -540,6 +587,12 @@ func _update_timers(delta: float) -> void:
 	_hit_cd = maxf(_hit_cd - delta, 0.0)
 	_swing_t = maxf(_swing_t - delta, 0.0)
 	_swing.visible = _swing_t > 0.0
+	if _swing_t > 0.0:   # el puño sale, golpea y vuelve
+		var ph := 1.0 - _swing_t / SWING_TIME
+		var reach := sin(ph * PI)
+		_swing.position = Vector3(_swing_side * (0.85 + 1.15 * reach), 0.7, 0.15)
+		_swing.rotation = Vector3(0.0, 0.0 if _swing_side > 0 else PI, 0.0)
+		_swing.scale = Vector3.ONE * (0.9 + 0.55 * reach)
 	for key in _touch_cd.keys():
 		_touch_cd[key] -= delta
 		if _touch_cd[key] <= 0.0:
@@ -634,8 +687,8 @@ func _update_steering(c: KartControls, delta: float) -> void:
 	if drifting:
 		var into := (_steer * drift_dir + 1.0) * 0.5
 		# Hacia dentro (mismo lado del derrape) = 1.3x como antes; stick neutro = 0.73x;
-		# contravolante a tope = 0.15x -> el derrape se abre mucho.
-		turn = drift_dir * lerpf(0.15, 1.3, into) * stats.handling * 0.6
+		# contravolante a tope = -0.25x (se abre aún más que antes: antes quedaba casi recto con 0.15).
+		turn = drift_dir * lerpf(-0.25, 1.3, into) * stats.handling * 0.6
 	else:
 		var speed_ratio := clampf(absf(forward_speed) / stats.max_speed, 0.0, 1.0)
 		turn = _steer * stats.handling * lerpf(1.0, 0.7, speed_ratio)
@@ -710,8 +763,8 @@ func _update_hit(c: KartControls) -> void:
 
 func _do_hit(side: int) -> void:
 	_hit_cd = HIT_COOLDOWN
-	_swing_t = 0.15
-	_swing.position = Vector3(side * 1.1, 0.6, 0.0)
+	_swing_t = SWING_TIME
+	_swing_side = side
 	var inv := model.global_transform.affine_inverse()
 	var right := model.global_basis.x.normalized()
 	for other in get_rivals():
