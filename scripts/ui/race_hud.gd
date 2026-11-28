@@ -148,7 +148,7 @@ func _draw_standings(at: Vector2, s: float) -> void:
 		_text(at + Vector2(14.0 * s, y - at.y + rh - 6.0 * s), str(i + 1), int(16.0 * s), place_color(i + 1) if i < 3 else Color(0.8, 0.83, 0.92))
 		draw_circle(Vector2(at.x + 46.0 * s, y + rh * 0.5), 6.0 * s, Color(0, 0, 0, 0.8))
 		draw_circle(Vector2(at.x + 46.0 * s, y + rh * 0.5), 4.4 * s, dot)
-		var nm: String = k.character.display_name if k.character != null else k.racer_name
+		var nm: String = k.alias if k.alias != "" else (k.character.display_name if k.character != null else k.racer_name)
 		_text(at + Vector2(60.0 * s, y - at.y + rh - 6.0 * s), nm, int(15.0 * s), Color.WHITE if mine else Color(0.82, 0.85, 0.93), w - 70.0 * s)
 
 

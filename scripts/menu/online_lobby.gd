@@ -16,6 +16,7 @@ var _help: Label
 var _info: Label
 var _picker: TrackPicker
 var _picking := false
+var _dialog: ProfileDialog
 var _veh_idx := 0
 var _driver_idx := 0
 var _gunner_idx := 1
@@ -141,6 +142,8 @@ func _on_host_lost(_reason: String) -> void:
 
 func _process(_delta: float) -> void:
 	for e in _input.poll():
+		if _dialog != null:   # el diálogo de perfil tiene el control (él lee su propio dispositivo)
+			continue
 		if _picking:   # el selector de pista tiene el control mientras está abierto
 			match e["action"]:
 				"left": _picker.move(-1, 0)
@@ -159,16 +162,27 @@ func _process(_delta: float) -> void:
 			"down": _change_vehicle(1)
 			"swap": _toggle_seats()
 			"confirm": _toggle_ready()
-			"back": _set_ready(false)
+			"back":
+				if _ready_flag:
+					_set_ready(false)   # primero se quita el "listo"
+				else:
+					NetSession.leave()   # B otra vez: sale de la sala
+					get_tree().change_scene_to_file(MAIN_MENU)
 			"start": _try_start()
 			"lt": _host_laps(-1)
 			"rt": _host_laps(1)
-			"select": _host_ff()
+			"select":
+				if NetSession.is_host():
+					_host_ff()
+				else:
+					_open_profile(int(e["kind"]), int(e["id"]))
 			"track": _open_picker()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if _dialog != null:
 		return
 	if _picking:
 		match event.keycode:
@@ -188,9 +202,24 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BRACKETRIGHT: _host_laps(1)
 		KEY_F: _host_ff()
 		KEY_T: _open_picker()
+		KEY_P: _open_profile(Seat.DeviceKind.KEYBOARD, 0)
 		KEY_D:
 			if NetSession.is_host():
 				NetSession.set_host_difficulty(int(NetSession.roster.get("difficulty", 2)) + 1)
+
+
+func _open_profile(kind: int, id: int) -> void:
+	if _dialog != null:
+		return
+	_dialog = ProfileDialog.new()
+	_dialog.open_for(kind as Seat.DeviceKind, id)
+	add_child(_dialog)
+	var close := func(_pid: String = "") -> void:
+		_dialog.queue_free()
+		_dialog = null
+		_push_choice()   # el alias nuevo llega a los demás
+	_dialog.done.connect(close)
+	_dialog.cancelled.connect(close)
 
 
 # --- Elecciones locales --------------------------------------------------------------------
@@ -240,7 +269,7 @@ func _push_choice() -> void:
 			"vehicle": String(_vehicles[_veh_idx].id), "seats": _seats}
 	NetSession.set_choice({"seats": _seats, "vehicle": String(_vehicles[_veh_idx].id),
 			"driver": String(_characters[_driver_idx].id), "gunner": String(_characters[_gunner_idx].id),
-			"ready": _ready_flag})
+			"ready": _ready_flag, "alias": PlayerProfiles.alias_of(PlayerProfiles.last_used())})
 	_refresh()
 
 
@@ -324,7 +353,7 @@ func _refresh() -> void:
 			"synergy": "", "preview_key": key,
 		})
 	var can := NetSession.is_host() and NetSession.can_start()
-	_help.text = "◀ ▶ personaje · ▲ ▼ vehículo · LB/RB o , . artillero · Y/E/;: 1 ↔ 2 jugadores en esta PC · A: listo · B: quitar listo · Esc: salir\n" \
+	_help.text = "◀ ▶ personaje · ▲ ▼ vehículo · LB/RB o , . artillero · Y/E/;: 1 ↔ 2 jugadores en esta PC · A: listo · B: quitar listo / salir · P (o Select): perfil · Esc: salir\n" \
 		+ ("ANFITRIÓN: T / X elegir pista · -/+ bots · [ ] vueltas · F fuego amigo · D dificultad · Start/Enter: dar la salida %s" % ("(¡todos listos!)" if can else "(faltan listos o jugadores)")
 			if NetSession.is_host() else "Esperando a que el anfitrión dé la salida…")
 

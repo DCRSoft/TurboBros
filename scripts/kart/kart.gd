@@ -81,6 +81,8 @@ var friendly_fire := false
 var frozen := false       ## cuenta atrás: no responde a los controles
 var is_bot := false
 var racer_name := ""
+var alias := ""                      ## alias del jugador (perfil); vacío = bots / invitados
+var profile_ids: Array[String] = []  ## perfiles locales que conducen este kart (para las estadísticas)
 
 # Multijugador en línea (ver NetSession / NetSync). Offline: net_id = -1 y net_remote = false.
 var net_id := -1          ## índice del kart en la carrera (igual en todos los equipos)

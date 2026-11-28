@@ -134,6 +134,14 @@ func _build_offline() -> Array:
 		grid += 1
 		k.team = team
 		k.racer_name = "Kart %d (%s)" % [int(setups[i]["slot"]) + 1, driver.display_name]
+		var aliases: Array[String] = []
+		for s2 in kart_seats:
+			if s2.profile_id != "":
+				k.profile_ids.append(s2.profile_id)
+				aliases.append(PlayerProfiles.alias_of(s2.profile_id))
+		if not aliases.is_empty():
+			k.alias = " + ".join(aliases)
+			k.racer_name = "%s (%s)" % [k.alias, driver.display_name]
 		if autopilot_humans:
 			_attach_bot(k, i)
 		elif attach_player_input:
@@ -178,8 +186,12 @@ func _build_online() -> Array:
 		k.is_bot = e["bot"]
 		k.friendly_fire = bool(spec["friendly_fire"])
 		k.racer_name = "%s (%s)" % [e["name"], driver.display_name]
+		if not e["bot"]:
+			k.alias = str(e["name"])
 		var local := owner_id == my
 		if local and not e["bot"]:
+			if PlayerProfiles.last_used() != "":
+				k.profile_ids.append(PlayerProfiles.last_used())
 			if NetSession.test_autopilot:
 				_attach_bot(k, id)
 			else:

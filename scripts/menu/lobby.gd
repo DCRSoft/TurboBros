@@ -17,6 +17,7 @@ var _tile_laps: LobbyTile
 var _tile_ff: LobbyTile
 var _tile_grid: LobbyTile
 var _help: Label
+var _dialog: ProfileDialog
 
 
 func _ready() -> void:
@@ -79,7 +80,7 @@ func _ready() -> void:
 	_help.add_theme_font_size_override("font_size", 15)
 	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help.text = "[A / ESPACIO]: UNIRSE  ·  [◄ ►]: KART  ·  [▲ ▼]: EQUIPO  ·  [Y / E / ;]: INTERCAMBIAR CONDUCTOR/ARTILLERO  ·  [B / Q / J]: SALIR\n" \
+	_help.text = "[A / ESPACIO]: UNIRSE  ·  [◄ ►]: KART  ·  [▲ ▼]: EQUIPO  ·  [Y / E / ;]: INTERCAMBIAR CONDUCTOR/ARTILLERO  ·  [B / Q / J]: SALIR  ·  [A / ESPACIO unido]: PERFIL (ALIAS)\n" \
 		+ "[START / ENTER]: INICIAR  ·  [ESC]: MENÚ  ·  [F9]: PRUEBA DE RENDIMIENTO  ·  la pista se elige después de los personajes"
 	help_plate.add_child(_help)
 
@@ -107,7 +108,8 @@ func _plate(line1: String, line2: String, accent: Color, size_px: int) -> Contro
 
 func _process(_delta: float) -> void:
 	for e in _input.poll():
-		_handle(e["kind"], e["id"], e["action"])
+		if _dialog == null:   # con el diálogo de perfil abierto, él lee su propio dispositivo
+			_handle(e["kind"], e["id"], e["action"])
 	model.save_memory()
 	_refresh()
 
@@ -121,6 +123,7 @@ func _handle(kind: Seat.DeviceKind, id: int, action: String) -> void:
 			get_tree().change_scene_to_file(MAIN_MENU)
 		return
 	match action:
+		"confirm": _open_profile(p)
 		"back": model.remove(p)
 		"left": model.move(p, -1)
 		"right": model.move(p, 1)
@@ -137,7 +140,7 @@ func _handle(kind: Seat.DeviceKind, id: int, action: String) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
+	if _dialog != null or not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.keycode:
 		KEY_ENTER, KEY_KP_ENTER: start_race()
@@ -151,6 +154,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			GameSession.setup_benchmark()
 			get_tree().change_scene_to_file("res://scenes/race/race.tscn")
 		KEY_ESCAPE: get_tree().change_scene_to_file(MAIN_MENU)
+
+
+## Abre el diálogo de perfil del jugador (A estando ya unido): elegir, crear o borrar su alias.
+func _open_profile(p: LobbyModel.Player) -> void:
+	_dialog = ProfileDialog.new()
+	_dialog.open_for(p.kind, p.device_id)
+	add_child(_dialog)
+	_dialog.done.connect(func(pid: String) -> void:
+		p.profile_id = pid
+		_dialog.queue_free()
+		_dialog = null)
+	_dialog.cancelled.connect(func() -> void:
+		_dialog.queue_free()
+		_dialog = null)
 
 
 func start_race() -> void:
@@ -177,7 +194,7 @@ func _refresh() -> void:
 			match model.role_of(p):
 				Seat.Role.DRIVER: role = "CONDUCTOR"
 				Seat.Role.GUNNER: role = "ARTILLERO"
-			list.append({"kind": int(p.kind), "name": _device_name(p), "role": role})
+			list.append({"kind": int(p.kind), "name": _device_name(p), "role": role, "alias": PlayerProfiles.alias_of(p.profile_id)})
 		var has_team := team >= 0 and not m.is_empty()
 		_cards[slot].set_data(GameSession.TEAM_COLORS[team] if has_team else KART_COLORS[slot], list,
 				("EQUIPO %s" % String(GameSession.TEAM_NAMES[team]).to_upper()) if has_team else "",

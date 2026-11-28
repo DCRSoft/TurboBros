@@ -63,7 +63,11 @@ func _process(delta: float) -> void:
 			"up": model.cycle_vehicle(e, -1)
 			"down": model.cycle_vehicle(e, 1)
 			"confirm": model.toggle_ready(e)
-			"back": model.unready(e)
+			"back":
+				if e.ready:
+					model.unready(e)   # primero se quita el "listo"
+				else:
+					get_tree().change_scene_to_file(LOBBY)   # B otra vez: vuelve al lobby
 			"start": _try_start()
 	if model.all_ready():
 		_ready_timer += delta

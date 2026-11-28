@@ -1468,6 +1468,7 @@ func _run() -> void:
 	await _test_graphics_upgrade()
 	await _test_kart_collisions()
 	await _test_flamethrower()
+	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
 
@@ -2084,6 +2085,61 @@ func _test_flamethrower() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+func _test_profiles() -> void:
+	var old_path := PlayerProfiles.path
+	PlayerProfiles.use_path("user://test_profiles.json")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_profiles.json"))
+	PlayerProfiles.use_path("user://test_profiles.json")
+	_check("perfiles: alias limpio (caracteres raros fuera, máx. 12)", PlayerProfiles.sanitize("  Dr@gón  Veloz!! 12345678 ") == "Drgón Veloz",
+			PlayerProfiles.sanitize("  Dr@gón  Veloz!! 12345678 "))
+	var a := PlayerProfiles.create("Chilpo")
+	var dup := PlayerProfiles.create("chilpo")
+	var short := PlayerProfiles.create("x")
+	_check("perfiles: crea uno, rechaza repetido (sin importar mayúsculas) y alias de 1 letra",
+			a != "" and dup == "" and short == "" and PlayerProfiles.all().size() == 1)
+	PlayerProfiles.assign(Seat.DeviceKind.JOYPAD, 0, a)
+	_check("perfiles: el mando recuerda su perfil y es el último usado",
+			PlayerProfiles.device_profile(Seat.DeviceKind.JOYPAD, 0) == a and PlayerProfiles.last_used() == a)
+	PlayerProfiles.record_race(a, "03_bosque", 1, 15, 92.5)
+	PlayerProfiles.record_race(a, "03_bosque", 4, 8, 99.0)
+	var pr := PlayerProfiles.find(a)
+	_check("perfiles: estadísticas (2 carreras, 1 victoria, 23 pts, mejor tiempo 92.5)",
+			pr["races"] == 2 and pr["wins"] == 1 and pr["points"] == 23 and absf(float(pr["best"]["03_bosque"]) - 92.5) < 0.01, str(pr))
+	# Se guardan en disco y se recargan
+	PlayerProfiles.use_path("user://test_profiles.json")
+	_check("perfiles: se guardan y se recargan del archivo", PlayerProfiles.alias_of(a) == "Chilpo"
+			and PlayerProfiles.device_profile(Seat.DeviceKind.JOYPAD, 0) == a)
+	# Lobby: un jugador que se une toma el perfil de su dispositivo y llega al asiento
+	var lm := LobbyModel.new()
+	var pl := lm.add(Seat.DeviceKind.JOYPAD, 0)
+	var setups := lm.build_setups()
+	_check("perfiles: el jugador del lobby lleva su perfil hasta el asiento",
+			pl.profile_id == a and (setups[0]["seats"][0] as Seat).profile_id == a)
+	# Diálogo: crear un perfil nuevo con el mando (lista -> Nuevo -> escribir -> Start)
+	var dlg := ProfileDialog.new()
+	dlg.open_for(Seat.DeviceKind.JOYPAD, 1)
+	add_child(dlg)
+	var got := []
+	dlg.done.connect(func(pid: String) -> void: got.append(pid))
+	dlg.handle("down")
+	dlg.handle("down")   # Invitado, Chilpo, Nuevo
+	dlg.handle("confirm")
+	_check("perfiles: el diálogo pasa a escribir el alias", dlg.mode == ProfileDialog.Mode.EDIT)
+	dlg.handle("confirm")   # cursor en la A
+	dlg.handle("right")
+	dlg.handle("confirm")   # B
+	dlg.handle("start")
+	var nid := str(got[0]) if not got.is_empty() else ""
+	_check("perfiles: el diálogo crea el perfil «AB» y se lo asigna al mando 2",
+			nid != "" and PlayerProfiles.alias_of(nid) == "AB" and PlayerProfiles.device_profile(Seat.DeviceKind.JOYPAD, 1) == nid)
+	dlg.queue_free()
+	PlayerProfiles.delete(nid)
+	_check("perfiles: borrar quita el perfil y los dispositivos que lo usaban", PlayerProfiles.find(nid).is_empty()
+			and PlayerProfiles.device_profile(Seat.DeviceKind.JOYPAD, 1) == "")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_profiles.json"))
+	PlayerProfiles.use_path(old_path)
 
 
 func _test_bots() -> void:

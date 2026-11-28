@@ -23,6 +23,12 @@ func _ready() -> void:
 
 func show_results(manager: RaceManager) -> void:
 	_online = NetSession.online
+	for r in manager.results:   # estadísticas de los perfiles locales
+		var rk: Kart = r.get("kart") if is_instance_valid(r.get("kart")) else null
+		if rk != null:
+			for pid in rk.profile_ids:
+				PlayerProfiles.record_race(pid, String(manager.circuit.track.id), int(r["place"]), int(r["points"]),
+						float(r["time"]) if r["finished"] else -1.0)
 	if _content != null:
 		_content.queue_free()
 	_content = Control.new()
@@ -149,7 +155,7 @@ func _podium_slot(r: Dictionary, idx: int) -> Control:
 	pic.custom_minimum_size = Vector2(190, h)
 	inner.add_child(pic)
 	var nm := Label.new()
-	nm.text = kart.character.display_name if (kart != null and kart.character != null) else str(r["name"])
+	nm.text = kart.alias if (kart != null and kart.alias != "") else (kart.character.display_name if (kart != null and kart.character != null) else str(r["name"]))
 	nm.add_theme_font_size_override("font_size", 18)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	inner.add_child(nm)

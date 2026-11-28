@@ -189,6 +189,9 @@ func _merge_choice(id: int, c: Dictionary) -> void:
 	e["driver"] = str(c.get("driver", e.get("driver", "")))
 	e["gunner"] = str(c.get("gunner", e.get("gunner", "")))
 	e["ready"] = bool(c.get("ready", false))
+	var alias := PlayerProfiles.sanitize(str(c.get("alias", "")))   # el alias del perfil sustituye a "Jugador N"
+	if alias != "":
+		e["name"] = alias
 
 
 func _broadcast_roster() -> void:

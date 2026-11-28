@@ -67,7 +67,12 @@ func _draw() -> void:
 			else:
 				DeviceIcon.draw_keyboard(self, icon_c, icon_w, Color(0.92, 0.93, 0.97))
 			var name_y := icon_c.y + icon_w * 0.42 + 30.0
-			draw_string(font, Vector2(body.position.x, name_y), String(m["name"]), HORIZONTAL_ALIGNMENT_CENTER, body.size.x, 26, Color.WHITE)
+			var alias: String = m.get("alias", "")
+			var title: String = alias if alias != "" else String(m["name"])
+			draw_string_outline(font, Vector2(body.position.x, name_y), title, HORIZONTAL_ALIGNMENT_CENTER, body.size.x, 26, 5, Color(0, 0, 0, 0.9))
+			draw_string(font, Vector2(body.position.x, name_y), title, HORIZONTAL_ALIGNMENT_CENTER, body.size.x, 26, Color(1.0, 0.9, 0.5) if alias != "" else Color.WHITE)
+			if alias != "" and n == 1:
+				draw_string(font, Vector2(body.position.x, name_y + 56), String(m["name"]), HORIZONTAL_ALIGNMENT_CENTER, body.size.x, 14, Color(0.75, 0.78, 0.86))
 			var role: String = m["role"]
 			if role != "":
 				var pill := Rect2(cx2 - 58, name_y + 8, 116, 24)

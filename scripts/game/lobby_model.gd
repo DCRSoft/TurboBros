@@ -14,6 +14,7 @@ class Player:
 	var kind: Seat.DeviceKind
 	var device_id: int
 	var kart_slot := 0
+	var profile_id := ""   ## perfil de jugador de este dispositivo ("" = invitado)
 
 var players: Array[Player] = []
 var swapped := [false, false, false, false]  ## por kart: intercambia conductor/artillero
@@ -43,6 +44,7 @@ func add(kind: Seat.DeviceKind, device_id: int) -> Player:
 	var p := Player.new()
 	p.kind = kind
 	p.device_id = device_id
+	p.profile_id = PlayerProfiles.device_profile(kind, device_id)
 	players.append(p)
 	auto_layout()
 	return p
@@ -228,6 +230,7 @@ func build_setups() -> Array[Dictionary]:
 			s.role = role_of(p)
 			s.kind = p.kind
 			s.device_id = p.device_id
+			s.profile_id = p.profile_id
 			seats.append(s)
 		out.append({"slot": slot, "seats": seats, "team": teams[slot]})
 	return out
@@ -257,6 +260,7 @@ func restore_memory(available: Array) -> void:
 			p.kind = int(e[0]) as Seat.DeviceKind
 			p.device_id = int(e[1])
 			p.kart_slot = clampi(int(e[2]), 0, MAX_KARTS - 1)
+			p.profile_id = PlayerProfiles.device_profile(p.kind, p.device_id)
 			players.append(p)
 	for slot in MAX_KARTS:   # nunca más de 2 por kart: si sobra alguien, vuelve al reparto automático
 		if members(slot).size() > 2:
