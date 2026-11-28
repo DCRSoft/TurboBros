@@ -99,7 +99,8 @@ func voice(kart: Kart, kind: StringName, volume := 1.0, puncher := false) -> boo
 	player.stream = VoiceLibrary.get_stream(who, kind, variant)
 	player.volume_db = linear_to_db(maxf(sfx_volume * volume * 0.9, 0.0001))
 	player.play()
-	_voices[key] = {"player": player, "until": now + VOICE_COOLDOWN, "priority": priority, "last": variant}
+	var wait := maxf(VOICE_COOLDOWN, player.stream.get_length())   # una grabación larga no se corta a media frase
+	_voices[key] = {"player": player, "until": now + wait, "priority": priority, "last": variant}
 	voice_log.append("%s:%s" % [who.id, kind])
 	if voice_log.size() > 40:
 		voice_log.pop_front()

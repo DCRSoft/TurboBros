@@ -20,6 +20,14 @@ Personajes: `agnelopolus`, `brasa`, `chanekill`, `clarstar`, `drancr`, `elcris`,
 | `complain` | le afecta algo molesto (tinta, controles invertidos…), llega fuera del podio o queda eliminado |
 | `cheer` | llega entre los tres primeros |
 
+Si grabas en bruto (con silencio al principio, estéreo o a bajo volumen), prepáralas con:
+
+```powershell
+python tools/prepare_voices.py F:/Dev/TurboBros-voces/drancr drancr b
+```
+
+(carpeta de origen, personaje y sufijo de los nombres: `taunt_1b.wav` se guarda como `taunt_1.wav`).
+
 Recomendado: frases cortas (menos de 1 s), mono, 22 050 o 44 100 Hz y con un volumen parecido entre sí.
 
 Después de añadir o cambiar grabaciones hay que **volver a generar el build** (`tools/export_local.ps1`).
