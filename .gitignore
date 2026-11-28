@@ -44,3 +44,5 @@ servidor.txt
 servidor.local.txt
 # Material de la ficha de la tienda (local)
 ficha/
+# Plantilla de compilacion de Android (se extrae de las plantillas de Godot)
+android/
