@@ -16,7 +16,7 @@ comprobar que su licencia permite publicarlo en un repositorio público y anotar
 - Personajes (`data/characters/`): nombres, diseños y descripciones propios — todos los derechos reservados.
 
 - Voces grabadas (`assets/audio/voices/`) — grabaciones aportadas por DCRSoft para el juego. Licencia:
-  **todos los derechos reservados** (ver `LICENSE-ASSETS.md`). Por ahora: burlas (`taunt`) de DranCr.
+  **todos los derechos reservados** (ver `LICENSE-ASSETS.md`). Por ahora: las 18 frases de DranCr.
 
 ## Motor
 - Godot Engine — MIT License — https://godotengine.org
