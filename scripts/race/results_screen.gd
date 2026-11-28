@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const LOBBY := "res://scenes/menu/lobby.tscn"
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
+const RACE := "res://scenes/race/race.tscn"
 
 var _menu_in := MenuInput.new()
 var _shown := false
@@ -14,6 +15,10 @@ var _sel := 0
 var _opts: Array[StringName] = []
 var _online := false
 var _t0 := 0
+var _manager: RaceManager
+var _page := 0               ## 0 = resultados de la carrera, 1 = clasificación (copa / sesión)
+var _standings := false      ## ¿hay clasificación que enseñar?
+var _hint: Label
 
 
 func _ready() -> void:
@@ -23,12 +28,50 @@ func _ready() -> void:
 
 func show_results(manager: RaceManager) -> void:
 	_online = NetSession.online
+	_manager = manager
+	_record(manager)
+	_standings = GameSession.cup != null or GameSession.board().worth_showing()
+	_build_page(0)
+	_input_ready()
+
+
+## Anota la carrera en los marcadores (sesión y copa) y en los perfiles locales.
+func _record(manager: RaceManager) -> void:
+	var entries := Scoreboard.entries_from(manager.results)
+	GameSession.board().add_race(entries)
+	var cup := GameSession.cup
+	var cup_ended := false
+	if cup != null and cup.recorded < cup.race_index:
+		cup.board.add_race(entries)
+		cup.recorded = cup.race_index
+		cup_ended = cup.finished()
+	var race_board := Scoreboard.new()
+	race_board.add_race(entries)
+	var best_teams := race_board.leading_teams()
 	for r in manager.results:   # estadísticas de los perfiles locales
 		var rk: Kart = r.get("kart") if is_instance_valid(r.get("kart")) else null
 		if rk != null:
 			for pid in rk.profile_ids:
 				PlayerProfiles.record_race(pid, String(manager.circuit.track.id), int(r["place"]), int(r["points"]),
-						float(r["time"]) if r["finished"] else -1.0)
+						float(r["time"]) if r["finished"] else -1.0,
+						{"character": rk.character.id if rk.character != null else &"", "vehicle": rk.vehicle_id,
+						"team_won": best_teams.has(int(r["team"]))})
+	if cup_ended:
+		for key in cup.board.winner_keys():
+			if key.begins_with("p:"):
+				PlayerProfiles.record_cup_win(key.substr(2), cup.title())
+
+
+func _input_ready() -> void:
+	_menu_in = MenuInput.new()
+	_t0 = Time.get_ticks_msec()
+	visible = true
+	_shown = true
+
+
+func _build_page(page: int) -> void:
+	_page = page
+	var manager := _manager
 	if _content != null:
 		_content.queue_free()
 	_content = Control.new()
@@ -52,6 +95,9 @@ func show_results(manager: RaceManager) -> void:
 
 	var title := Label.new()
 	title.text = "RESULTADOS  ·  %d vuelta(s)" % manager.laps
+	var cup := GameSession.cup
+	if cup != null:
+		title.text = "%s  ·  carrera %d de %d  ·  %s" % [cup.title().to_upper(), cup.race_index + 1, Cups.SIZE, manager.circuit.track.display_name]
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.25))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -61,6 +107,10 @@ func show_results(manager: RaceManager) -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 22)
 	root.add_child(body)
+	if page == 1:
+		_standings_page(title, body)
+		_buttons_bar(root)
+		return
 
 	# Podio (3 primeros) a la izquierda
 	var podium := HBoxContainer.new()
@@ -101,36 +151,128 @@ func show_results(manager: RaceManager) -> void:
 			l.add_theme_color_override("font_color", GameSession.TEAM_COLORS[id].lightened(0.3))
 			rows.add_child(l)
 
-	# Botones
+	_buttons_bar(root)
+
+
+func _buttons_bar(root: VBoxContainer) -> void:
+	var cup := GameSession.cup
 	var bar := HBoxContainer.new()
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 20)
 	root.add_child(bar)
 	_opts.clear()
-	_opts.append(&"lobby")
-	if not _online:
-		_opts.append(&"main")
+	if _page == 0 and _standings:
+		_opts.append(&"standings")
+		if cup == null:
+			_opts.append(&"lobby")
+	elif _page == 1 and cup != null and not cup.finished():
+		_opts.append(&"next")
+		_opts.append(&"lobby")
+	else:
+		_opts.append(&"lobby")
+		if not _online:
+			_opts.append(&"main")
 	_buttons.clear()
 	for id in _opts:
 		var b := Label.new()
-		b.text = "Volver a la sala" if (id == &"lobby" and _online) else ("Volver al lobby" if id == &"lobby" else "Menú principal")
+		b.text = _option_text(id)
 		b.add_theme_font_size_override("font_size", 28)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.custom_minimum_size = Vector2(300, 0)
+		b.custom_minimum_size = Vector2(320, 0)
 		bar.add_child(b)
 		_buttons.append(b)
-	var hint := Label.new()
-	hint.text = "A / Enter / Start: elegir   ·   B: menú principal   ·   ↑ ↓ ← →: cambiar"
-	hint.add_theme_font_size_override("font_size", 16)
-	hint.add_theme_color_override("font_color", Color(0.8, 0.84, 0.94))
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(hint)
+	_hint = Label.new()
+	_hint.text = "A / Enter / Start: elegir   ·   ↑ ↓ ← →: cambiar" + ("   ·   B: volver a la carrera" if _page == 1 else "")
+	_hint.add_theme_font_size_override("font_size", 16)
+	_hint.add_theme_color_override("font_color", Color(0.8, 0.84, 0.94))
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(_hint)
 	_sel = 0
 	_refresh()
-	_menu_in = MenuInput.new()
-	_t0 = Time.get_ticks_msec()
-	visible = true
-	_shown = true
+
+
+func _option_text(id: StringName) -> String:
+	match id:
+		&"standings": return "Ver clasificación"
+		&"next": return "Siguiente carrera"
+		&"main": return "Menú principal"
+	if _online:
+		return "Volver a la sala"
+	var cup := GameSession.cup
+	return "Abandonar copa" if cup != null and not cup.finished() else "Volver al lobby"
+
+
+## Clasificación: la de la copa y/o la de la sesión, cada una con sus personas y equipos.
+func _standings_page(title: Label, body: HBoxContainer) -> void:
+	var cup := GameSession.cup
+	var session := GameSession.board()
+	if cup != null and cup.finished():
+		var winners := cup.board.winner_keys()
+		var names := PackedStringArray()
+		if cup.board.teams.is_empty():
+			for k in winners:
+				names.append(str(cup.board.people[k]["name"]))
+			title.text = "¡%s PARA %s!" % [cup.title().to_upper(), ", ".join(names).to_upper()]
+		else:
+			for id in cup.board.leading_teams():
+				names.append(GameSession.TEAM_NAMES[id])
+			title.text = "¡%s PARA EL EQUIPO %s!" % [cup.title().to_upper(), " Y ".join(names).to_upper()]
+	else:
+		title.text = "CLASIFICACIÓN" + ("  ·  %s, carrera %d de %d" % [cup.title(), cup.race_index + 1, Cups.SIZE] if cup != null else "")
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	if cup != null:
+		body.add_child(_board_column("COPA", cup.board, cup.finished()))
+	if session.worth_showing():
+		body.add_child(_board_column("SESIÓN  ·  %d carrera(s)" % session.races, session, false))
+
+
+func _board_column(heading: String, board: Scoreboard, champion: bool) -> Control:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 3)
+	panel.add_child(rows)
+	_text_line(rows, heading, 26, Color(1.0, 0.8, 0.25))
+	if not board.teams.is_empty():
+		var leaders := board.leading_teams()
+		for t in board.team_ranking():
+			var id: int = t[0]
+			var mark := ("   ★ GANADOR" if champion else "   ★ en cabeza") if leaders.has(id) else ""
+			_text_line(rows, "Equipo %s   %d pts%s" % [GameSession.TEAM_NAMES[id], t[1], mark], 24, GameSession.TEAM_COLORS[id].lightened(0.3))
+	var ranked := board.ranked()
+	var compact := 0.8 if ranked.size() > 8 else 1.0
+	for i in mini(ranked.size(), 10):
+		var p: Dictionary = ranked[i]
+		var box := PanelContainer.new()
+		var tint := RaceHud.place_color(i + 1).lerp(Color(0.85, 0.87, 0.93), 0.5) if i < 3 else Color(0.78, 0.8, 0.86)
+		if p["human"]:
+			tint = tint.lerp(Color(1.0, 0.7, 0.35), 0.45)
+		box.add_theme_stylebox_override("panel", UiKit.plate(tint, 14))
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		box.add_child(h)
+		var num := _text_line(h, str(i + 1), int(22 * compact), RaceHud.place_color(i + 1).lightened(0.3) if i < 3 else Color.WHITE)
+		num.custom_minimum_size = Vector2(32, 0)
+		var team := int(p["team"])
+		var nm := _text_line(h, str(p["name"]), int(21 * compact), GameSession.TEAM_COLORS[team].lightened(0.45) if team >= 0 else Color.WHITE)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.clip_text = true
+		_text_line(h, "%d victoria%s" % [p["wins"], "" if p["wins"] == 1 else "s"], int(15 * compact), Color(0.82, 0.86, 0.95))
+		var pts := _text_line(h, "%d pts" % p["points"], int(22 * compact), Color(1.0, 0.85, 0.3))
+		pts.custom_minimum_size = Vector2(90, 0)
+		pts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		rows.add_child(box)
+	return panel
+
+
+func _text_line(parent: Node, text: String, size_px: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
 
 
 func _podium_slot(r: Dictionary, idx: int) -> Control:
@@ -229,7 +371,7 @@ func _process(_delta: float) -> void:
 			"left", "up": _move(-1)
 			"right", "down": _move(1)
 			"confirm", "start": _activate(_opts[_sel])
-			"back": _activate(&"lobby" if _online else &"main")
+			"back": _go_back()
 
 
 func _input(event: InputEvent) -> void:
@@ -246,7 +388,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER: _activate(_opts[_sel])
 		KEY_LEFT, KEY_UP: _move(-1)
 		KEY_RIGHT, KEY_DOWN: _move(1)
-		KEY_ESCAPE: _activate(&"lobby" if _online else &"main")
+		KEY_ESCAPE: _go_back()
 
 
 func _move(d: int) -> void:
@@ -254,11 +396,27 @@ func _move(d: int) -> void:
 	_refresh()
 
 
+## B / Esc: de la clasificación vuelve a la carrera; en resultados va al menú (en copa no hace nada, para no abandonarla).
+func _go_back() -> void:
+	if _page == 1:
+		_activate(&"results")
+	elif GameSession.cup == null:
+		_activate(&"lobby" if _online else &"main")
+
+
 func _activate(id: StringName) -> void:
 	if not _shown or Time.get_ticks_msec() - _t0 < 800:   # evita saltarla sin querer (se sigue pulsando A al acabar)
 		return
+	if id == &"standings" or id == &"results":   # cambio de página, sin salir
+		_build_page(1 if id == &"standings" else 0)
+		_t0 = Time.get_ticks_msec() - 500   # pequeña pausa para no encadenar pulsaciones
+		return
 	_shown = false
 	AudioManager.stop_engines()
+	if id == &"next" and GameSession.cup != null and GameSession.cup.advance():
+		GameSession.track_id = GameSession.cup.track_id()
+		get_tree().change_scene_to_file(RACE)
+		return
 	if _online:
 		NetSession.finish_race()  # se conserva la conexión: vuelta a la sala en línea
 		get_tree().change_scene_to_file("res://scenes/menu/online_lobby.tscn")

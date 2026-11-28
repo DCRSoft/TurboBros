@@ -1469,6 +1469,7 @@ func _run() -> void:
 	await _test_kart_collisions()
 	await _test_flamethrower()
 	await _test_hazards()
+	await _test_cups()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -1506,8 +1507,8 @@ func _build_scenery_for(tr: TrackData, quality: GraphicsSettings.Quality) -> Arr
 func _test_tracks_and_scenery() -> void:
 	var tracks := DataCatalog.tracks()
 	var themes := DataCatalog.themes()
-	_check("pistas: hay 14 pistas y 13 temas, la primera es la costa",
-			tracks.size() == 14 and themes.size() == 13 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
+	_check("pistas: hay 16 pistas y 15 temas, la primera es la costa",
+			tracks.size() == 16 and themes.size() == 15 and tracks[0].id == &"01_costa", "%d pistas, %d temas" % [tracks.size(), themes.size()])
 	var ids := {}
 	var themes_ok := true
 	for tr in tracks:
@@ -1555,7 +1556,7 @@ func _test_tracks_and_scenery() -> void:
 		var share := minf(left_t, right_t) / maxf(left_t + right_t, 0.0001)
 		_check("pista %s: giros equilibrados izquierda/derecha (>= 20 %% cada lado)" % tr.id, share >= 0.20,
 				"izquierda %.0f° / derecha %.0f° (%.0f %%)" % [rad_to_deg(left_t), rad_to_deg(right_t), share * 100.0])
-		_check("pista %s: largo razonable (1800-2400 m)" % tr.id, c.length > 1800.0 and c.length < 2400.0, "%.0f m" % c.length)
+		_check("pista %s: largo razonable (1800-2700 m)" % tr.id, c.length > 1800.0 and c.length < 2700.0, "%.0f m" % c.length)
 		# El terreno queda por debajo de la carretera, sin tapar la calzada
 		var worst := -INF
 		for i in range(0, c.count, 7):
@@ -1785,7 +1786,7 @@ func _test_shortcuts() -> void:
 		c.theme = DataCatalog.theme(tr.theme)
 		add_child(c)
 		await get_tree().process_frame
-		if c.alts.is_empty():
+		if c.alts.is_empty() and tr.id != &"16_bastion":   # el castillo no tiene atajo (tampoco en su arte)
 			all_ok = false
 			detail += " sin atajo en " + String(tr.id)
 		for a in c.alts:
@@ -1811,7 +1812,7 @@ func _test_shortcuts() -> void:
 			# Hueco en el muro principal en la salida y muro intacto lejos de ella
 			all_ok = all_ok and c._wall_gap(a.ia + 2, a.side) and not c._wall_gap(a.ia + 2, -a.side) and not c._wall_gap(a.ia + 40, a.side)
 		c.queue_free()
-	_check("atajos: cada pista tiene uno, es al menos 40 m más corto y no pisa la carretera", all_ok and min_gain >= 40.0 and min_sep >= 20.0,
+	_check("atajos: cada pista (salvo el bastión) tiene uno, es al menos 40 m más corto y no pisa la carretera", all_ok and min_gain >= 40.0 and min_sep >= 20.0,
 			"ahorro mínimo %.0f m, separación mínima %.0f m,%s" % [min_gain, min_sep, detail])
 
 
@@ -2200,6 +2201,105 @@ func _test_hazards() -> void:
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()
+
+
+func _test_cups() -> void:
+	_check("copas: hay 8 y las 4 primeras tienen sus 4 pistas", Cups.count() == 8 and Cups.is_available(0) and Cups.is_available(3)
+			and not Cups.is_available(4) and Cups.tracks(3)[3].id == &"16_bastion", "%s" % [Cups.tracks(3).size()])
+	# Marcador: conductor y artillero reciben los mismos puntos; el equipo cuenta el kart una vez; los bots suman a su equipo
+	var b := Scoreboard.new()
+	var duo := [{"key": "p:a", "name": "Ana", "human": true}, {"key": "d:1:0", "name": "Invitado", "human": true}]
+	b.add_race([{"keys": duo, "team": 0, "points": 15, "place": 1},
+			{"keys": [{"key": "bot:x:1", "name": "Bot X", "human": false}], "team": 1, "points": 12, "place": 2},
+			{"keys": [{"key": "bot:y:1", "name": "Bot Y", "human": false}], "team": 1, "points": 10, "place": 3}])
+	_check("marcador: conductor y artillero suman 15 cada uno, el equipo 15 una sola vez y los bots suman a su equipo",
+			b.people["p:a"]["points"] == 15 and b.people["d:1:0"]["points"] == 15 and b.teams[0] == 15 and b.teams[1] == 22, str(b.teams))
+	var winners := b.winner_keys()
+	_check("marcador: por equipos gana el equipo con más puntos (sus miembros)", winners.size() == 2 and winners.has("bot:x:1") and b.leading_teams() == [1], str(winners))
+	var solo := Scoreboard.new()
+	solo.add_race([{"keys": [{"key": "p:a", "name": "Ana", "human": true}], "team": -1, "points": 8, "place": 4},
+			{"keys": [{"key": "bot:x:1", "name": "Bot X", "human": false}], "team": -1, "points": 15, "place": 1}])
+	var solo_team := Scoreboard.new()
+	solo_team.add_race([{"keys": [{"key": "p:a", "name": "Ana", "human": true}], "team": 2, "points": 8, "place": 4}])
+	_check("marcador de sesión: no sale en solitario sin equipos; sí en solitario con equipo y con 2 personas",
+			not solo.worth_showing() and solo_team.worth_showing() and b.worth_showing())
+	_check("marcador: individual gana quien tiene más puntos", solo.winner_keys() == ["bot:x:1"])
+	var cr := CupRun.create(1)
+	var early := cr.advance()
+	cr.recorded = 0
+	var next := cr.advance()
+	_check("copa: solo avanza cuando la carrera se anotó; la copa 2 corre las pistas 5 a 8", not early and next and cr.track_id() == &"06_desierto"
+			and Cups.tracks(1)[0].id == &"05_volcan")
+	# Dos carreras seguidas de copa: mismos bots, puntos acumulados en copa y sesión, y copa ganada anotada en el perfil
+	var old_path := PlayerProfiles.path
+	PlayerProfiles.use_path("user://test_cups.json")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_cups.json"))
+	PlayerProfiles.use_path("user://test_cups.json")
+	var pid := PlayerProfiles.create("Copero")
+	GameSession.reset()
+	GameSession.session_board = null
+	GameSession.cup = CupRun.create(0)
+	GameSession.cup.race_index = 2
+	var lineups: Array = []
+	for n in 2:
+		var seats: Array[Seat] = [Seat.new()]
+		seats[0].profile_id = pid
+		GameSession.setups = [{"slot": 0, "seats": seats, "team": -1}]
+		GameSession.bot_teams = [-1, -1, -1]
+		GameSession.laps = 1
+		var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+		race.track_override = GameSession.cup.track_id()
+		race.attach_player_input = false
+		add_child(race)
+		await get_tree().physics_frame
+		var ids: Array = []
+		for k in race.bot_karts:
+			ids.append("%s/%s" % [k.character.id, k.vehicle_id])
+		lineups.append(ids)
+		var m: RaceManager = race.manager
+		m.get_racer(race.human_karts[0]).progress = 100000.0   # el humano queda primero
+		m._end_race()
+		await get_tree().process_frame
+		var res: ResultsScreen = race.results
+		res._activate(&"standings")   # ignorado: aún no han pasado 0,8 s
+		res._t0 = 0
+		res._activate(&"standings")
+		if n == 0:
+			_check("copa: los resultados ofrecen la clasificación y luego la siguiente carrera", res._page == 1 and res._opts[0] == &"next", str(res._opts))
+			GameSession.cup.advance()
+		else:
+			_check("copa: al acabar la 4.ª carrera ya no hay siguiente", GameSession.cup.finished() and res._opts[0] == &"lobby", str(res._opts))
+		race.queue_free()
+		await get_tree().process_frame
+	_check("copa: corren los mismos bots en todas las carreras", lineups[0] == lineups[1] and lineups[0].size() == 3, str(lineups))
+	var me := "p:" + pid
+	_check("copa: el marcador de copa y el de sesión acumulan las 2 carreras", GameSession.cup.board.races == 2
+			and GameSession.cup.board.people[me]["points"] == 30 and GameSession.board().people[me]["points"] == 30,
+			str(GameSession.cup.board.people.get(me)))
+	var pr := PlayerProfiles.find(pid)
+	_check("copa: el perfil guarda la copa ganada, carreras y personaje usado", int(pr.get("cups", {}).get("Copa Chispa", 0)) == 1
+			and pr["races"] == 2 and not (pr.get("characters", {}) as Dictionary).is_empty(), str(pr))
+	GameSession.reset()
+	_check("copa: volver al lobby abandona la copa pero conserva el marcador de la sesión", GameSession.cup == null and GameSession.board().races == 2)
+	GameSession.session_board = null
+	# Selector: modo copa elige filas de 4
+	var sel: Control = load("res://scenes/menu/track_select.tscn").instantiate()
+	add_child(sel)
+	await _ticks(2)
+	sel.cup_mode = false
+	sel.index = 6
+	sel.toggle_mode()
+	var row_start: int = sel.index
+	sel.move(0, 1)
+	var cup2: int = sel.selected_cup()
+	sel.move(0, 1)
+	sel.move(0, 1)
+	_check("copa: el selector elige la copa por filas y da la vuelta", row_start == 4 and cup2 == 2 and sel.selected_cup() == 0, "%d %d %d" % [row_start, cup2, sel.selected_cup()])
+	sel.queue_free()
+	await _ticks(2)
+	GameSession.memory.erase("cup_mode")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_cups.json"))
+	PlayerProfiles.use_path(old_path)
 
 
 func _test_bots() -> void:

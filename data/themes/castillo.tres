@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/theme_data.gd" id="1_dmf5h"]
+
+[resource]
+script = ExtResource("1_dmf5h")
+id = &"castillo"
+display_name = "Castillo"
+dust = Color(0.45, 0.42, 0.5, 0.3)
+cloud = Color(0.4, 0.36, 0.5, 0.8)
+sky_top = Color(0.14, 0.14, 0.26, 1)
+sky_horizon = Color(0.52, 0.45, 0.62, 1)
+ground_horizon = Color(0.22, 0.22, 0.3, 1)
+ambient = Color(0.55, 0.52, 0.66, 1)
+fog_color = Color(0.34, 0.3, 0.44, 1)
+fog_density = 0.0028
+sun_color = Color(0.8, 0.75, 1, 1)
+sun_energy = 0.9
+sun_rotation = Vector3(-36, -40, 0)
+ground_low = Color(0.16, 0.22, 0.16, 1)
+ground_high = Color(0.26, 0.28, 0.26, 1)
+rock = Color(0.45, 0.44, 0.5, 1)
+accent = Color(0.65, 0.35, 0.85, 1)
+amplitude = 30.0
+feature_size = 90.0
+road_a = Color(0.2, 0.2, 0.24, 1)
+road_b = Color(0.26, 0.26, 0.31, 1)
+curb_a = Color(0.8, 0.12, 0.15, 1)
+curb_b = Color(0.8, 0.8, 0.85, 1)
+wall = Color(0.46, 0.45, 0.52, 1)
+mountain = Color(0.24, 0.24, 0.34, 1)
+mountain_cap = Color(0.5, 0.46, 0.62, 1)
+mountain_count = 24
+props = Array[Dictionary]([{
+"density": 0.9,
+"kind": "tower",
+"max": 1.5,
+"min": 0.8,
+"tint": Color(0.75, 0.72, 0.85, 1)
+}, {
+"density": 14.0,
+"kind": "pine",
+"max": 1.7,
+"min": 0.9,
+"tint": Color(0.45, 0.55, 0.5, 1)
+}, {
+"density": 5.0,
+"kind": "dead_tree",
+"max": 1.4,
+"min": 0.9,
+"tint": Color(0.4, 0.35, 0.45, 1)
+}, {
+"density": 7.0,
+"kind": "rock",
+"max": 2.4,
+"min": 0.9,
+"tint": Color(0.7, 0.68, 0.8, 1)
+}, {
+"density": 1.2,
+"kind": "ruin_pillar",
+"max": 1.6,
+"min": 0.9,
+"tint": Color(0.7, 0.68, 0.8, 1)
+}])
+banner_color = Color(0.7, 0.1, 0.2, 1)

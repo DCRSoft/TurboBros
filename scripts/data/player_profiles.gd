@@ -126,10 +126,15 @@ static func last_used() -> String:
 
 
 ## Anota el resultado de una carrera. time < 0 = no terminó.
-static func record_race(id: String, track: String, place: int, points: int, time: float) -> void:
+static func record_race(id: String, track: String, place: int, points: int, time: float, extra := {}) -> void:
 	var p := find(id)
 	if p.is_empty():
 		return
+	_count(p, "track_wins", track, 1 if place == 1 else 0)
+	_count(p, "characters", String(extra.get("character", "")), 1)
+	_count(p, "vehicles", String(extra.get("vehicle", "")), 1)
+	if extra.get("team_won", false):
+		p["team_wins"] = int(p.get("team_wins", 0)) + 1
 	p["races"] = int(p["races"]) + 1
 	p["wins"] = int(p["wins"]) + (1 if place == 1 else 0)
 	p["podiums"] = int(p["podiums"]) + (1 if place >= 1 and place <= 3 else 0)
@@ -138,6 +143,23 @@ static func record_race(id: String, track: String, place: int, points: int, time
 		var best: Dictionary = p["best"]
 		if not best.has(track) or time < float(best[track]):
 			best[track] = time
+	_save()
+
+
+static func _count(p: Dictionary, field: String, key: String, amount: int) -> void:
+	if key == "" or amount <= 0:
+		return
+	var d: Dictionary = p.get(field, {})
+	d[key] = int(d.get(key, 0)) + amount
+	p[field] = d
+
+
+## Anota una copa ganada (individual o como parte del equipo ganador).
+static func record_cup_win(id: String, cup_name: String) -> void:
+	var p := find(id)
+	if p.is_empty():
+		return
+	_count(p, "cups", cup_name, 1)
 	_save()
 
 

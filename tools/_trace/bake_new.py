@@ -29,6 +29,14 @@ TRACKS = {
         (1790, 176), (1850, 178), (1884, 205), (1888, 265), (1890, 330), (1912, 378), (1935, 440), (1930, 515), (1892, 548),
         (1835, 552), (1792, 522), (1782, 460), (1760, 405), (1710, 388), (1660, 402), (1628, 440), (1625, 500), (1605, 545),
         (1560, 560), (1522, 535), (1512, 485)]),
+    '15_alcantarillas': dict(name='ALCANTARILLAS', length=1880, hw=8.0, amp=(2.0, 2.0, 0.0), pts=[
+        (72, 445), (72, 392), (80, 342), (103, 306), (142, 292), (190, 300), (228, 292), (264, 264), (302, 252), (355, 254),
+        (400, 272), (430, 308), (434, 352), (415, 392), (408, 440), (416, 486), (424, 522), (406, 552), (368, 562), (322, 556),
+        (288, 536), (248, 532), (214, 546), (180, 566), (132, 558), (96, 532), (76, 494)]),
+    '16_bastion': dict(name='BASTION', length=2450, hw=8.0, amp=(3.0, 2.0, 0.8), pts=[
+        (592, 365), (588, 420), (584, 462), (598, 488), (632, 496), (690, 497), (760, 498), (830, 497), (882, 494), (908, 482),
+        (916, 456), (915, 415), (912, 360), (912, 300), (908, 262), (892, 240), (866, 232), (850, 212), (852, 188), (836, 168),
+        (800, 160), (745, 158), (700, 162), (668, 176), (660, 200), (645, 218), (620, 226), (604, 246), (598, 290), (595, 330)]),
 }
 
 
@@ -149,6 +157,24 @@ def features(tid, res, conv, turn):
             out.append(ob('pillar', c(f), lat))
         out += [ob('cart', c(0.33), 0.0, 4.2, 4.6, 0.0), ob('cart', c(0.66), 0.0, 4.2, 4.2, 0.5)]
         return out
+    if tid == '15_alcantarillas':
+        out = [zone('toxic', c(0.13), 55), zone('toxic', c(0.45), 50), zone('toxic', c(0.76), 55), span('tunnel', c(0.32), 80),
+               zone('water', c(0.62), 60, 8.0)]
+        out += [turbo(c(0.07)), turbo(c(0.54)), turbo(c(0.90)), ramp(c(at((414, 395))), 9), ramp(c(0.70))]
+        for f, ph, lat in [(0.18, 0.0, 0.4), (0.27, 0.5, -0.4), (0.50, 0.25, 0.0), (0.84, 0.7, 0.35)]:
+            out.append(ob('vent', c(f), lat, 0.0, 3.4, ph))
+        for f, lat in [(0.10, -0.5), (0.23, 0.55), (0.39, -0.45), (0.41, 0.35), (0.66, -0.55), (0.80, 0.5), (0.93, -0.4)]:
+            out.append(ob('barrel', c(f), lat))
+        return out
+    if tid == '16_bastion':
+        out = [ramp(c(at((912, 330))), 9), span('bridge', c(0.30), 55, 'water'), span('tunnel', c(0.66), 90)]
+        out += [turbo(c(0.08)), turbo(c(0.38)), turbo(c(0.83))]
+        for f, lat, ph in [(0.12, -0.5, 0.0), (0.22, 0.5, 0.5), (0.47, -0.5, 0.25), (0.50, 0.5, 0.75), (0.77, -0.5, 0.1), (0.90, 0.5, 0.6)]:
+            out.append(ob('laser', c(f), lat, 3.7, 3.2, ph))
+        for f, lat in [(0.17, 0.0), (0.42, -0.45), (0.55, 0.45), (0.57, -0.45), (0.73, 0.0), (0.95, 0.5)]:
+            out.append(ob('pillar', c(f), lat))
+        out += [ob('cart', c(0.35), 0.0, 4.2, 4.4, 0.0)]
+        return out
     return []
 
 
@@ -181,7 +207,7 @@ def min_radius(p):
     return best
 
 
-def shortcut(res, total, hw, feats):
+def shortcut(res, total, hw, feats, relax=False, avoid=()):
     """Camino que sale de la carretera, ahorra 45-130 m y vuelve; sin zonas, rampas, puentes ni túneles en ese tramo ni
     obstáculos cerca de las bocas."""
     cnt = len(res)
@@ -193,16 +219,18 @@ def shortcut(res, total, hw, feats):
     step = total / cnt
     best = None
     for ia in range(int(cnt * 0.08), int(cnt * 0.90), 2):
-        for arc in range(36, 140, 3):
+        for arc in range(57, 150, 3):
             ib = ia + arc
             if ib >= cnt * 0.94:
                 continue
             fa, fb = ia / cnt, ib / cnt
+            if any(abs(fa - x) < 0.07 for x in avoid):
+                continue
             bad = False
             for ft in feats:
                 f0 = ft['f']
                 f1 = f0 + ft.get('len', 12.0) / total
-                if ft['type'] in ('zone', 'tunnel', 'bridge', 'ramp'):
+                if ft['type'] in ('zone', 'tunnel', 'bridge', 'ramp') and not (relax and ft['type'] == 'zone'):
                     bad = bad or (f1 > fa - 14 / cnt and f0 < fb + 14 / cnt)
                 else:
                     bad = bad or abs(f0 - fa - 4 / cnt) < 12 / cnt or abs(f0 - fb + 4 / cnt) < 12 / cnt
@@ -220,20 +248,25 @@ def shortcut(res, total, hw, feats):
                 path = hermite(A, B, ta, tb, m, n)
                 L = plen(path)
                 saving = arc * step - L
-                if not (45 <= saving <= 130) or L < 90 or min_radius(path) < 18:
+                if not ((42 if relax else 45) <= saving <= (150 if relax else 130)) or L < 80 or min_radius(path) < (17 if relax else 18):
                     continue
                 mind = 1e9
                 for k, q in enumerate(path):
                     along = k * L / n
                     if 40 < along < L - 40:
                         mind = min(mind, min(math.dist(q, c) for c in res))
-                if mind < 2 * hw + 9:
+                if mind < 2 * hw + (7 if relax else 9):
                     continue
                 score = -abs(saving - 80) + mind * 0.05
                 if best is None or score > best[0]:
                     best = (score, fa, fb, path[1:-1][::8], saving, mind)
                 break
     return best
+
+
+# Salidas de atajo descartadas (fracción de vuelta) y pistas sin atajo
+AVOID = {}
+SIN_ATAJO = ('16_bastion',)   # su arte no tiene atajo y el único posible hacía reaparecer a los bots
 
 
 def main():
@@ -253,9 +286,13 @@ def main():
         layouts.append('const LAYOUT_%s := [%s]' % (t['name'], ', '.join('[%.1f, %.1f]' % p for p in P3)))
         fl = features(tid, res, conv, turn)
         feats.append('\t"%s": [%s],' % (tid, ', '.join(fl)))
-        sc = shortcut(res, total, t['hw'], [json.loads(q) for q in fl])
+        sc = shortcut(res, total, t['hw'], [json.loads(q) for q in fl], avoid=AVOID.get(tid, ()))
         if sc is None:
-            print('   sin atajo valido')
+            sc = shortcut(res, total, t['hw'], [json.loads(q) for q in fl], True, AVOID.get(tid, ()))
+        if tid in SIN_ATAJO:
+            sc = None
+        if sc is None:
+            print('   sin atajo')
         else:
             print('   atajo: ahorro %.0f m, separacion %.0f m' % (sc[4], sc[5]))
             shorts.append('\t"%s": [{"fa": %.5f, "fb": %.5f, "pts": [%s]}],' % (tid, sc[1], sc[2], ', '.join('[%.1f, %.1f]' % p for p in sc[3])))

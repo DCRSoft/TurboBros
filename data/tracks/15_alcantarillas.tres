@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_r3ml5"]
+
+[resource]
+script = ExtResource("1_r3ml5")
+id = &"15_alcantarillas"
+display_name = "Alcantarillas Tóxicas"
+description = "Charcos que frenan, chorros tóxicos y barriles entre tuberías."
+theme = &"cloaca"
+control_points = PackedVector3Array(-254.1, 0, 44.9, -254.1, 0.8975984, -51, -243.4, 1.6042464, -141.4, -212.6, 1.9696155, -206.5, -160.3, 1.915979, -231.9, -96, 1.4547473, -217.4, -45.1, 0.6840403, -231.9, 3.1, -0.23218583, -282.5, 54, -1.099018, -304.2, 125, -1.7320508, -300.6, 185.3, -1.9966164, -268, 225.5, -1.8364322, -202.9, 230.9, -1.2855753, -123.3, 205.4, -0.46123174, -51, 196.1, 0.46123174, 35.8, 206.8, 1.2855753, 119, 217.5, 1.8364322, 184.2, 193.4, 1.9966164, 238.4, 142.5, 1.7320508, 256.5, 80.8, 1.099018, 245.7, 35.3, 0.23218583, 209.5, -18.3, -0.6840403, 202.2, -63.9, -1.4547473, 227.6, -109.4, -1.915979, 263.7, -173.7, -1.9696155, 249.3, -222, -1.6042464, 202.2, -248.8, -0.8975984, 133.5)
+features = Array[Dictionary]([{
+"f": 0.0797,
+"kind": "toxic",
+"len": 55.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.4801,
+"kind": "toxic",
+"len": 50.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.8086,
+"kind": "toxic",
+"len": 55.0,
+"push": 0.0,
+"type": "zone"
+}, {
+"f": 0.3174,
+"hazard": "",
+"len": 80.0,
+"type": "tunnel"
+}, {
+"f": 0.5805,
+"kind": "water",
+"len": 60.0,
+"push": 8.0,
+"type": "zone"
+}, {
+"f": 0.0622,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.5758,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.941,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.5136,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.7033,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"amp": 0.0,
+"f": 0.1882,
+"kind": "vent",
+"lat": 0.4,
+"period": 3.4,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.2536,
+"kind": "vent",
+"lat": -0.4,
+"period": 3.4,
+"phase": 0.5,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5136,
+"kind": "vent",
+"lat": 0.0,
+"period": 3.4,
+"phase": 0.25,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8134,
+"kind": "vent",
+"lat": 0.35,
+"period": 3.4,
+"phase": 0.7,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.0622,
+"kind": "barrel",
+"lat": -0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.252,
+"kind": "barrel",
+"lat": 0.55,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.3923,
+"kind": "barrel",
+"lat": -0.45,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4434,
+"kind": "barrel",
+"lat": 0.35,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.6093,
+"kind": "barrel",
+"lat": -0.55,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.8118,
+"kind": "barrel",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.941,
+"kind": "barrel",
+"lat": -0.4,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}])
+shortcuts = Array[Dictionary]([{
+"fa": 0.77512,
+"fb": 0.92823,
+"pts": PackedVector3Array(-7.9, 0, 199.5, -30, 0, 190.3, -53.3, 0, 186.3, -77.5, 0, 186.1, -102.3, 0, 188.2, -127.3, 0, 191.3, -152.1, 0, 193.9, -176.4, 0, 194.7, -199.8, 0, 192.1, -222, 0, 184.9)
+}])

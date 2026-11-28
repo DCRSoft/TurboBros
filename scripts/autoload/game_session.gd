@@ -19,10 +19,19 @@ var difficulty := 2     ## nivel de los bots (BotProfile.Level: 0 fácil, 1 norm
 ## Memoria de la sesión (no la borra reset()): jugadores activos y sus elecciones, para no empezar de cero en cada carrera.
 ## {"lobby": {...}, "chars": {"tipo:dispositivo": id_personaje}, "vehicles": {"tipo:dispositivo": id_vehiculo}}
 var memory := {}
+var cup: CupRun = null              ## copa en curso (null = carrera libre)
+var session_board: Scoreboard = null ## marcador de toda la sesión: se borra al CERRAR el juego
 var benchmark := false   ## prueba de rendimiento: 4 vistas + 4 bots, todos conducidos por la IA
 
 
+func board() -> Scoreboard:
+	if session_board == null:
+		session_board = Scoreboard.new()
+	return session_board
+
+
 func reset() -> void:
+	cup = null
 	setups.clear()
 	bot_teams.clear()
 	laps = 3

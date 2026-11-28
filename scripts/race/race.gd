@@ -38,6 +38,8 @@ var _online := false
 
 func _ready() -> void:
 	_online = NetSession.online and not NetSession.spec.is_empty()
+	if _online:
+		GameSession.cup = null   # las copas son locales: no arrastrar una a medias a la partida en línea
 	_build_track()
 	_apply_graphics()
 	GraphicsSettings.changed.connect(_apply_graphics)
@@ -147,6 +149,8 @@ func _build_offline() -> Array:
 		if not aliases.is_empty():
 			k.alias = " + ".join(aliases)
 			k.racer_name = "%s (%s)" % [k.alias, driver.display_name]
+		for s3 in kart_seats:
+			k.score_keys.append(_score_key(s3))
 		if autopilot_humans:
 			_attach_bot(k, i)
 		elif attach_player_input:
@@ -157,15 +161,25 @@ func _build_offline() -> Array:
 	pick.randomize()
 	var all_v := DataCatalog.vehicles()
 	var all_c := DataCatalog.characters()
+	var cup := GameSession.cup
+	var seen := {}
 	for b in bots:
 		var team := bot_teams[b]
 		var vehicle := all_v[pick.randi() % all_v.size()]
 		var driver := all_c[pick.randi() % all_c.size()]
+		if cup != null:   # en copa corren los mismos bots las 4 carreras
+			if b < cup.bots.size():
+				vehicle = DataCatalog.vehicle(cup.bots[b]["vehicle"])
+				driver = DataCatalog.character(cup.bots[b]["driver"])
+			else:
+				cup.bots.append({"vehicle": vehicle.id, "driver": driver.id})
 		var k := _spawn(grid, _color(team, vehicle.body_color), vehicle, driver, null)
 		grid += 1
 		k.team = team
 		k.is_bot = true
 		k.racer_name = "Bot %d (%s)" % [b + 1, driver.display_name]
+		seen[driver.id] = int(seen.get(driver.id, 0)) + 1
+		k.score_keys = [{"key": "bot:%s:%d" % [driver.id, seen[driver.id]], "name": "Bot %s%s" % [driver.display_name, "" if seen[driver.id] == 1 else " %d" % seen[driver.id]], "human": false}]
 		_attach_bot(k, humans + b)
 		bot_karts.append(k)
 	return groups
@@ -193,6 +207,7 @@ func _build_online() -> Array:
 		k.racer_name = "%s (%s)" % [e["name"], driver.display_name]
 		if not e["bot"]:
 			k.alias = str(e["name"])
+		k.score_keys = [{"key": ("bot:%d" % id) if e["bot"] else ("net:%d" % owner_id), "name": str(e["name"]), "human": not e["bot"]}]
 		var local := owner_id == my
 		if local and not e["bot"]:
 			if PlayerProfiles.last_used() != "":
@@ -230,12 +245,21 @@ func _color(team: int, fallback: Color) -> Color:
 	return GameSession.TEAM_COLORS[team] if team >= 0 else fallback
 
 
+## Clave de una persona para los marcadores: su perfil o, si es invitado, su dispositivo.
+func _score_key(s: Seat) -> Dictionary:
+	if s.profile_id != "":
+		return {"key": "p:" + s.profile_id, "name": PlayerProfiles.alias_of(s.profile_id), "human": true}
+	var dev := "Mando %d" % (s.device_id + 1) if s.kind == Seat.DeviceKind.JOYPAD else "Teclado %d" % (s.device_id + 1)
+	return {"key": "d:%d:%d" % [s.kind, s.device_id], "name": "Invitado (%s)" % dev, "human": true}
+
+
 func _spawn(grid_slot: int, color: Color, vehicle: VehicleData, driver: CharacterData, gunner: CharacterData) -> Kart:
 	var k: Kart = KART_SCENE.instantiate()
 	k.transform = circuit.grid_transform(grid_slot)
 	k.friendly_fire = GameSession.friendly_fire
 	k.stats = KartBuild.to_kart_stats(KartBuild.combine(vehicle, driver, gunner))
 	k.character = driver
+	k.vehicle_id = vehicle.id
 	add_child(k)
 	k.apply_look(vehicle, driver, gunner, color)
 	karts.append(k)

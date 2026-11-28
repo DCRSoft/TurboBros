@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 # id: (texto, caja del texto en px de la tarjeta recortada, color de la banda)
-CARDS = {'14_acueducto': ('14. Acueducto Titán', (34, 5, 238, 29), (22, 112, 200))}
+CARDS = {'14_acueducto': ('14. Acueducto Titán', (34, 5, 238, 29), (22, 112, 200)),
+         '16_bastion': ('16. Bastión Tenebroso', (36, 4, 214, 29), (72, 76, 90))}
 
 for tid, (text, box, color) in CARDS.items():
     path = os.path.join(ROOT, 'assets', 'art', 'tracks', tid + '.png')

@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/track_data.gd" id="1_m5gmk"]
+
+[resource]
+script = ExtResource("1_m5gmk")
+id = &"16_bastion"
+display_name = "Bastión Tenebroso"
+description = "Curvas cerradas alrededor del castillo, barreras láser y columnas."
+theme = &"castillo"
+control_points = PackedVector3Array(-278.8, 2.1520684, 98.2, -285.8, 2.8161407, 227.7, -292.8, 2.9932766, 326.5, -268.4, 2.652848, 387.7, -209.1, 1.8537178, 406.6, -108, 0.73406297, 408.9, 14.1, -0.51251805, 411.3, 136.1, -1.67048, 408.9, 226.8, -2.5396008, 401.9, 272.1, -2.9696016, 373.6, 286.1, -2.8861313, 312.4, 284.3, -2.3036227, 215.9, 279.1, -1.3227967, 86.5, 279.1, -0.11324721, -54.8, 272.1, 1.1158837, -144.2, 244.2, 2.1520684, -196, 198.9, 2.8161407, -214.8, 171, 2.9932766, -261.9, 174.5, 2.652848, -318.4, 146.6, 1.8537178, -365.5, 83.8, 0.73406297, -384.3, -12.1, -0.51251805, -389, -90.5, -1.67048, -379.6, -146.3, -2.5396008, -346.6, -160.3, -2.9696016, -290.1, -186.4, -2.8861313, -247.8, -230, -2.3036227, -228.9, -257.9, -1.3227967, -181.9, -268.4, -0.11324721, -78.3, -273.6, 1.1158837, 15.8)
+features = Array[Dictionary]([{
+"f": 0.4945,
+"lat": 0.0,
+"len": 9,
+"type": "ramp"
+}, {
+"f": 0.2938,
+"hazard": "water",
+"len": 55.0,
+"type": "bridge"
+}, {
+"f": 0.7075,
+"hazard": "",
+"len": 90.0,
+"type": "tunnel"
+}, {
+"f": 0.0685,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.4015,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"f": 0.8201,
+"lat": 0.0,
+"type": "turbo"
+}, {
+"amp": 3.7,
+"f": 0.1689,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.2,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 3.7,
+"f": 0.2191,
+"kind": "laser",
+"lat": 0.5,
+"period": 3.2,
+"phase": 0.5,
+"type": "obstacle"
+}, {
+"amp": 3.7,
+"f": 0.4688,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.2,
+"phase": 0.25,
+"type": "obstacle"
+}, {
+"amp": 3.7,
+"f": 0.4994,
+"kind": "laser",
+"lat": 0.5,
+"period": 3.2,
+"phase": 0.75,
+"type": "obstacle"
+}, {
+"amp": 3.7,
+"f": 0.7368,
+"kind": "laser",
+"lat": -0.5,
+"period": 3.2,
+"phase": 0.1,
+"type": "obstacle"
+}, {
+"amp": 3.7,
+"f": 0.9131,
+"kind": "laser",
+"lat": 0.5,
+"period": 3.2,
+"phase": 0.6,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.1714,
+"kind": "pillar",
+"lat": 0.0,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.4198,
+"kind": "pillar",
+"lat": -0.45,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5312,
+"kind": "pillar",
+"lat": 0.45,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.5312,
+"kind": "pillar",
+"lat": -0.45,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.7295,
+"kind": "pillar",
+"lat": 0.0,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 0.0,
+"f": 0.9498,
+"kind": "pillar",
+"lat": 0.5,
+"period": 3.0,
+"phase": 0.0,
+"type": "obstacle"
+}, {
+"amp": 4.2,
+"f": 0.3978,
+"kind": "cart",
+"lat": 0.0,
+"period": 4.4,
+"phase": 0.0,
+"type": "obstacle"
+}])

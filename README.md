@@ -225,3 +225,9 @@ Cada jugador puede crear su alias: en el lobby, con el jugador ya unido, pulsa A
 
 Las pistas pueden traer obstáculos fijos (rocas, barriles, columnas, cristales: frenan y rebotan), móviles (vagonetas y engranajes giratorios) y peligrosos (barreras láser y respiraderos intermitentes: hacen trompo). Estrella, fantasma y gigante los atraviesan y los bots los esquivan según su nivel. Hay zonas de agua y cintas (empujan), hielo, viento, tóxico, baja gravedad y oscuridad. Primera tanda: Minas de Cuarzo, Templo de los Engranajes, Cañón del Reactor y Acueducto Titán.
 
+## Copas y marcadores
+
+Tras elegir personajes, en la pantalla de pista se alterna con Y / C / Tab entre **carrera libre** y **copa**. Hay 4 copas jugables (Chispa, Pistón, Nitro y Titán), de 4 pistas seguidas, con los mismos bots y equipos y puntos 15, 12, 10, 8, 6, 4, 3, 2. Tras cada carrera se ve la clasificación (personas y equipos) y al final el campeón. Con 2 o más personas, o jugando por equipos, además se lleva un marcador de la sesión que se borra al cerrar el juego. Los perfiles guardan copas ganadas, victorias por equipo y por pista, y personaje y kart usados. Las copas son solo para juego local.
+
+Pistas nuevas 15 y 16: Alcantarillas Tóxicas y Bastión Tenebroso.
+

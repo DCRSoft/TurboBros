@@ -1,6 +1,7 @@
 extends Control
 ## Elección de pista tras elegir personajes: cuadrícula con el mapa de cada pista y su ficha (nombre, descripción,
 ## largo, tema y vueltas). Cualquier jugador mueve la selección; confirmar o Start arranca la carrera.
+## Dos modos (Y / C / Tab): carrera libre (una pista) o copa (se elige una fila: 4 pistas seguidas).
 
 const RACE := "res://scenes/race/race.tscn"
 const SELECT := "res://scenes/menu/select.tscn"
@@ -11,6 +12,8 @@ var tracks: Array[TrackData] = []
 var index := 0
 var laps := 3
 var difficulty := 2
+var cup_mode := false
+var _tabs: Array[Label] = []
 var _input := MenuInput.new()
 var _title: Label
 var _tiles: Array[PanelContainer] = []
@@ -30,6 +33,7 @@ func _ready() -> void:
 			index = i
 	laps = clampi(GameSession.laps, 1, LobbyModel.MAX_LAPS)
 	difficulty = clampi(GameSession.difficulty, 0, BotProfile.NAMES.size() - 1)
+	cup_mode = bool(GameSession.memory.get("cup_mode", false))
 	add_child(UiKit.make_background())
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -42,8 +46,21 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Elige la pista"
 	_title = title
-	title.add_theme_font_size_override("font_size", 32)
-	root.add_child(title)
+	title.add_theme_font_size_override("font_size", 28)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	root.add_child(top)
+	for text in ["CARRERA LIBRE", "COPA (4 pistas)"]:
+		var tab := Label.new()
+		tab.text = text
+		tab.custom_minimum_size = Vector2(260, 0)
+		tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tab.add_theme_font_size_override("font_size", 24)
+		top.add_child(tab)
+		_tabs.append(tab)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(title)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 18)
@@ -112,6 +129,7 @@ func _process(_delta: float) -> void:
 			"lt": cycle_difficulty(-1)
 			"rt": cycle_difficulty(1)
 			"confirm", "start": start_race()
+			"swap": toggle_mode()
 			"back": go_back()
 	_refresh()
 
@@ -124,10 +142,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_MINUS, KEY_BRACKETLEFT: set_laps(laps - 1)
 			KEY_EQUAL, KEY_BRACKETRIGHT: set_laps(laps + 1)
 			KEY_D: cycle_difficulty(1)
+			KEY_C, KEY_TAB: toggle_mode()
 
 
 ## Mueve la selección por la cuadrícula (se envuelve por los bordes).
 func move(dx: int, dy: int) -> void:
+	if cup_mode:   # en copa se elige una fila entera
+		var cups := ceili(float(tracks.size()) / COLUMNS)
+		index = posmod(index / COLUMNS + dy + dx, cups) * COLUMNS
+		return
 	var n := tracks.size()
 	var rows := ceili(float(n) / COLUMNS)
 	var col := posmod(index % COLUMNS + dx, COLUMNS)
@@ -135,6 +158,17 @@ func move(dx: int, dy: int) -> void:
 	if dx != 0:   # la última fila puede estar incompleta: se envuelve dentro de ella
 		col = posmod(index % COLUMNS + dx, mini(COLUMNS, n - row * COLUMNS))
 	index = clampi(row * COLUMNS + col, 0, n - 1)
+
+
+func toggle_mode() -> void:
+	cup_mode = not cup_mode
+	if cup_mode:
+		index = index / COLUMNS * COLUMNS
+
+
+## Copa elegida (fila de la selección).
+func selected_cup() -> int:
+	return index / COLUMNS
 
 
 func cycle_difficulty(dir: int) -> void:
@@ -146,10 +180,14 @@ func set_laps(n: int) -> void:
 
 
 func start_race() -> void:
-	if _ready_to_go:
+	if _ready_to_go or (cup_mode and not Cups.is_available(selected_cup())):
 		return
 	_ready_to_go = true
 	set_process(false)
+	GameSession.cup = CupRun.create(selected_cup()) if cup_mode else null
+	GameSession.memory["cup_mode"] = cup_mode
+	if cup_mode:
+		index = selected_cup() * COLUMNS
 	GameSession.track_id = tracks[index].id
 	GameSession.laps = laps
 	GameSession.difficulty = difficulty
@@ -172,12 +210,27 @@ func _refresh() -> void:
 	if _title != null and not tracks.is_empty():
 		_title.text = "Elige la pista   ·   página %d de %d" % [index / PAGE + 1, ceili(float(tracks.size()) / PAGE)]
 	for i in tracks.size():
-		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if i == index else Color(0.7, 0.72, 0.8)
-		_tiles[i].modulate = Color.WHITE if i == index else Color(0.75, 0.75, 0.8)
+		var on := i / COLUMNS == index / COLUMNS if cup_mode else i == index
+		_styles[i].modulate_color = Color(1.9, 1.05, 0.45) if on else Color(0.7, 0.72, 0.8)
+		_tiles[i].modulate = Color.WHITE if on else Color(0.75, 0.75, 0.8)
+	for i in _tabs.size():
+		var active := (i == 1) == cup_mode
+		_tabs[i].add_theme_stylebox_override("normal", UiKit.item_style(active))
+		_tabs[i].modulate = Color.WHITE if active else Color(0.7, 0.72, 0.8)
 	var t := tracks[index]
 	_big.texture = ArtLibrary.track(t.id)
 	_name.text = t.display_name
 	_desc.text = t.description
 	var theme := DataCatalog.theme(t.theme)
 	_facts.text = "Largo: %.1f km  ·  Vueltas: %d  ·  Ambiente: %s\nBots: %s" % [t.length_m() / 1000.0, laps, theme.display_name, BotProfile.level_name(difficulty)]
-	_help.text = "Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"
+	if cup_mode:
+		var ci := selected_cup()
+		var names := PackedStringArray()
+		for k in Cups.tracks(ci).size():
+			names.append("%d. %s" % [k + 1, Cups.tracks(ci)[k].display_name])
+		_name.text = Cups.title(ci)
+		_desc.text = "\n".join(names)
+		_facts.text = ("%d vueltas por carrera  ·  Bots: %s\nGana quien sume más puntos en las 4 carreras" % [laps, BotProfile.level_name(difficulty)]) \
+				if Cups.is_available(ci) else "Próximamente: faltan pistas de esta copa"
+		_title.text = "Elige la copa"
+	_help.text = "Y / C: modo  ·  Mover: stick / flechas  ·  LB/RB o - / + : vueltas  ·  LT/RT o D: dificultad de los bots  ·  A / Enter: ¡a correr!  ·  B / Esc: volver"

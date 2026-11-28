@@ -86,6 +86,8 @@ var zone_speed := 1.0
 var zone_dark := false
 var alias := ""                      ## alias del jugador (perfil); vacío = bots / invitados
 var profile_ids: Array[String] = []  ## perfiles locales que conducen este kart (para las estadísticas)
+var score_keys: Array[Dictionary] = []  ## personas del kart para los marcadores (Scoreboard): {"key","name","human"}
+var vehicle_id: StringName = &""
 
 # Multijugador en línea (ver NetSession / NetSync). Offline: net_id = -1 y net_remote = false.
 var net_id := -1          ## índice del kart en la carrera (igual en todos los equipos)
