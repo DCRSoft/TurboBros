@@ -15,6 +15,7 @@ var manager: RaceManager
 var profile: BotProfile
 var skill := 0.95        ## fracción de la velocidad máxima que se atreve a usar (sale del perfil)
 var lane := 0.0          ## desplazamiento lateral base (m)
+var _defend := false      ## toca defenderse de un misil nuclear
 var _seen_obstacles := {}   ## id de obstáculo -> si este bot lo esquiva
 var shortcut_chance := 0.6
 var shortcuts_taken := 0  ## veces que ha tomado un atajo (diagnóstico)
@@ -117,6 +118,10 @@ func _think(dt: float) -> void:
 			_controls.brake = 1.0 if kart.forward_speed > 1.0 else 0.0
 			_controls.steer = 0.0
 			return
+	if kart.nuke_alert >= 0.0 and kart.nuke_alert < 70.0 and kart.held_item != null and not kart.is_rolling() \
+			and (kart.held_item.id == &"shield" or kart.held_item.id == &"rocket") and _rng.randf() < profile.aware * 0.5:
+		_controls.item_back = false
+		_defend = true
 	_update_shortcut(pos)
 	_update_rubber(dt)
 
@@ -173,7 +178,11 @@ func _think(dt: float) -> void:
 
 	# --- Velocidad deseada según la curvatura y el ajuste dinámico ---
 	var eff_skill := skill * (1.0 + _rubber)
-	var v_des := kart.stats.max_speed * eff_skill * lerpf(1.0, 0.7, clampf(sharp / 2.2, 0.0, 1.0))
+	if kart.is_bot:
+		kart.pace = profile.pace * (1.0 + _rubber)
+	var v_des := kart.stats.max_speed * kart.pace * eff_skill * lerpf(1.0, profile.corner, clampf(sharp / 2.2, 0.0, 1.0))
+	if _alt != null and (_alt_k < 14 or _alt_k > _alt.count - 14) and _alt.height <= 0.0:
+		v_des = minf(v_des, kart.stats.max_speed * 1.02)   # en las bocas de un atajo se entra con cuidado
 	if _drift_on:
 		v_des = INF   # derrapando no frena
 	if kart.fx.mods.force_throttle:
@@ -365,11 +374,17 @@ func _update_rubber(dt: float) -> void:
 		return
 	var gap := me.progress - best   # + = el bot va por delante del humano
 	var f := 0.0
-	if gap > 40.0:
-		f = -clampf((gap - 40.0) / 160.0, 0.0, 1.0) * 0.10
+	var expert := profile.level == BotProfile.Level.EXPERT
+	if gap > 40.0 and not expert:   # los expertos nunca esperan al jugador
+		f = -clampf((gap - 40.0) / 160.0, 0.0, 1.0) * 0.10 * profile.rubber
 	elif gap < -40.0:
-		f = clampf((-gap - 40.0) / 160.0, 0.0, 1.0) * 0.06
-	_rubber = f * profile.rubber
+		var push: float = [0.03, 0.05, 0.06, 0.07][profile.level]
+		f = clampf((-gap - 40.0) / 140.0, 0.0, 1.0) * push
+		# Expertos: si el jugador les saca más de un 25 % de recorrido (van por debajo del 75 %), aprietan más para no
+		# quedar doblados, sin llegar a ser imbatibles.
+		if expert and best > 300.0 and me.progress < best * 0.75:
+			f = 0.14
+	_rubber = f
 
 
 # --- Atajos -----------------------------------------------------------------------------------------
@@ -455,6 +470,22 @@ func _dodge_lane(pos: Vector3) -> float:
 			if absf(go) > lim:
 				go = olat + owidth if olat <= 0.0 else olat - owidth
 			best = clampf(go, -lim, lim)
+	# Meteoritos y misiles que van a caer por delante
+	var atk := get_tree().get_first_node_in_group("track_attacks") as TrackAttacks
+	if atk != null:
+		for ob in atk.upcoming(circuit.raw_s(pos, _idx), 55.0):
+			var key: String = ob["id"]
+			if not _seen_obstacles.has(key):
+				_seen_obstacles[key] = _rng.randf() < profile.aware * 0.8
+			var along: float = ob["along"]
+			var olat: float = ob["lat"]
+			var owidth: float = ob["width"]
+			if _seen_obstacles[key] and along <= best_along + 25.0 and absf(olat - _lane_eff) < owidth:
+				var lim := circuit.road_half_width - 2.0
+				var go := olat - owidth if olat > _lane_eff else olat + owidth
+				if absf(go) > lim:
+					go = olat + owidth if olat <= 0.0 else olat - owidth
+				best = clampf(go, -lim, lim)
 	return best
 
 
@@ -485,7 +516,14 @@ func _unstick(dt: float, speed: float, _steer: float) -> void:
 func _think_items(dt: float) -> void:
 	if kart.held_item == null or kart.is_rolling():
 		_item_t = -1.0
+		_defend = false
 		return
+	if _defend:   # llega un misil nuclear: usa ya el escudo o el cohete
+		_defend = false
+		_controls.item = true
+		return
+	if kart.nuke_alert >= 0.0 and (kart.held_item.id == &"shield" or kart.held_item.id == &"rocket"):
+		return   # lo guarda para el momento justo
 	if _item_t < 0.0:
 		_item_t = _rng.randf_range(0.6, 2.0) * profile.item_delay
 		_held_for = 0.0
@@ -535,6 +573,8 @@ func _think_items(dt: float) -> void:
 			back = true
 		if not use and forced:
 			use = true
+	elif it is ItemNuke:
+		use = kart.race_position > 1 or forced
 	elif it is ItemFlame:
 		var fl := it as ItemFlame
 		var near_ahead := ahead != null and kart.sphere.global_position.distance_to(ahead.sphere.global_position) < fl.reach * 0.9

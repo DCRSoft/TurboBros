@@ -176,6 +176,16 @@ features = Array[Dictionary]([{
 "phase": 0.7,
 "type": "obstacle"
 }, {
+"every": 1.0,
+"f": 0.2,
+"len": 200.0,
+"type": "meteor_rain"
+}, {
+"every": 0.7,
+"f": 0.55,
+"len": 320.0,
+"type": "meteor_rain"
+}, {
 "f": 0.24,
 "lat": 0.5,
 "to": 0.3,

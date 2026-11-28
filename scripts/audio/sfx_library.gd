@@ -101,18 +101,19 @@ static func _mix(a: PackedFloat32Array, b: PackedFloat32Array, b_gain: float) ->
 	return out
 
 
-## Motor: zumbido grave y suave (senos de 90 Hz y sus armónicos) con ciclos enteros: el bucle no hace "clic".
-const ENGINE_FREQ := 90.0
+## Motor: ronroneo grave y apagado (55 Hz, casi sin armónicos agudos, con "explosiones" lentas) con ciclos enteros: el
+## bucle no hace "clic" ni zumba.
+const ENGINE_FREQ := 55.0
 
 static func _engine_loop() -> AudioStreamWAV:
-	var cycles := 9
+	var cycles := 22
 	var n := int(round(RATE * cycles / ENGINE_FREQ))
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for i in n:
 		var ph := float(i) * ENGINE_FREQ / RATE
-		out[i] = (sin(ph * TAU) * 0.6 + sin(ph * TAU * 2.0) * 0.25 + sin(ph * TAU * 3.0) * 0.1
-				+ sin(ph * TAU * 5.0) * 0.05) * 0.32
+		var pulse := 0.62 + 0.38 * sin(ph * TAU * 0.5)
+		out[i] = (sin(ph * TAU) * 0.8 + sin(ph * TAU * 2.0) * 0.12) * pulse * 0.22
 	var w := _wav(out)
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_begin = 0

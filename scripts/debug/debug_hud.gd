@@ -131,6 +131,8 @@ func _process(_delta: float) -> void:
 		warns.append("⇄ ¡CONTROLES INVERTIDOS!")
 	if kart.fx.mods.lock_control:
 		warns.append("¡SIN CONTROL!")
+	if kart.nuke_alert >= 0.0:
+		warns.append("☢ ¡MISIL NUCLEAR a %d m!  Usa Escudo o Cohete" % int(kart.nuke_alert))
 	if kart.look_back:
 		warns.append("↩ MIRANDO ATRÁS")
 	_warn.text = "\n".join(warns)

@@ -68,7 +68,8 @@ func build(c: Circuit, t: ThemeData) -> void:
 	else:
 		_rp = circuit.points.duplicate()
 	for a in circuit.alts:
-		_rp.append_array(a.points)
+		for k in a.count:   # bajo los puentes el terreno se aplana al nivel del suelo, no a la altura del tablero
+			_rp.append(a.points[k] - Vector3.UP * Circuit.bridge_rise(float(k) / maxi(a.count - 1, 1), a.height))
 	_index_road()
 	_floating = theme.floating
 	if _floating:

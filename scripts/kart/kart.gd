@@ -81,6 +81,9 @@ var friendly_fire := false
 var frozen := false       ## cuenta atrás: no responde a los controles
 var is_bot := false
 var racer_name := ""
+var race_clock := 0.0                ## tiempo de carrera (lo pone RaceManager)
+var nuke_alert := -1.0               ## metros que le faltan al misil nuclear que busca a este kart (-1 = ninguno)
+var pace := 1.0                      ## ritmo de los bots según la dificultad (1.0 para los jugadores)
 var zone_grip := 1.0                 ## zonas de la pista (TrackHazards): agarre, velocidad máxima y oscuridad
 var zone_speed := 1.0
 var zone_dark := false
@@ -444,6 +447,8 @@ func is_rolling() -> bool:
 ## Empieza la ruleta. Sin argumento, el ítem sale según la posición en carrera.
 func pickup_item(item: ItemData = null) -> void:
 	_roll_item = item if item != null else ItemRoller.roll(race_position, race_total)
+	if item == null and _roll_item is ItemNuke and race_clock < (_roll_item as ItemNuke).min_race_time:
+		_roll_item = ItemCatalog.find(&"missile")   # muy pronto para el nuclear
 	if _roll_item == null:
 		return
 	_roll_t = ROLL_TIME / maxf(stats.item_speed, 0.5)
@@ -712,14 +717,14 @@ func _apply_drive(c: KartControls, delta: float) -> void:
 	var right := model.global_basis.x.normalized()
 	var vel := sphere.linear_velocity
 	var fspeed := forward_speed
-	var max_speed := stats.max_speed * m.speed_mult * zone_speed
+	var max_speed := stats.max_speed * m.speed_mult * zone_speed * pace
 	var throttle := 1.0 if m.force_throttle else c.throttle
 	var dv := 0.0
 
 	if fspeed > max_speed:
 		dv = -minf(OVERSPEED_DECAY * delta, fspeed - max_speed)
 	elif throttle > 0.0:
-		var accel := stats.acceleration * m.accel_mult \
+		var accel := stats.acceleration * m.accel_mult * pace * pace \
 				* lerpf(1.0, 0.35, clampf(fspeed / max_speed, 0.0, 1.0))
 		dv = minf(accel * throttle * delta, max_speed - fspeed)
 	elif c.brake > 0.0:

@@ -862,7 +862,7 @@ func _test_item_visuals() -> void:
 	for it in items:
 		if not ItemIcons.has_icon(it.id):
 			missing += " " + String(it.id)
-	_check("ítems: los 24 tienen icono dibujado", missing == "" and ItemIcons.IDS.size() == items.size(), missing)
+	_check("ítems: los 25 tienen icono dibujado", missing == "" and ItemIcons.IDS.size() == items.size(), missing)
 	# Modelos 3D
 	var bad := ""
 	for kind in [ItemProjectile.Kind.STRAIGHT, ItemProjectile.Kind.BOUNCER, ItemProjectile.Kind.HOMING, ItemProjectile.Kind.BOMB]:
@@ -1041,10 +1041,10 @@ func _test_catalog_and_roller() -> void:
 		ids[it.id] = true
 		counts[it.category] = counts.get(it.category, 0) + 1
 	var C := ItemData.Category
-	_check("catálogo: 24 ítems con ids únicos", items.size() == 24 and ids.size() == 24,
+	_check("catálogo: 25 ítems con ids únicos", items.size() == 25 and ids.size() == 25,
 			"items=%d únicos=%d" % [items.size(), ids.size()])
-	_check("catálogo: categorías 3/3/6/5/3/4", counts.get(C.SPEED) == 3 and counts.get(C.DEFENSE) == 3
-			and counts.get(C.ATTACK) == 6 and counts.get(C.TRAP) == 5 and counts.get(C.INVINCIBILITY) == 3
+	_check("catálogo: categorías 3/3/7/5/3/4", counts.get(C.SPEED) == 3 and counts.get(C.DEFENSE) == 3
+			and counts.get(C.ATTACK) == 7 and counts.get(C.TRAP) == 5 and counts.get(C.INVINCIBILITY) == 3
 			and counts.get(C.CHAOS) == 4, str(counts))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1234
@@ -1473,6 +1473,8 @@ func _run() -> void:
 	await _test_finish_and_stats()
 	await _test_portals_and_crossing()
 	await _test_open_track()
+	await _test_nuke()
+	await _test_sky_attacks()
 	await _test_profiles()
 	await _test_bots()
 	await _test_shortcuts()
@@ -1568,7 +1570,7 @@ func _test_tracks_and_scenery() -> void:
 		var share := minf(left_t, right_t) / maxf(left_t + right_t, 0.0001)
 		_check("pista %s: giros equilibrados izquierda/derecha (>= 20 %% cada lado)" % tr.id, share >= 0.20,
 				"izquierda %.0f° / derecha %.0f° (%.0f %%)" % [rad_to_deg(left_t), rad_to_deg(right_t), share * 100.0])
-		_check("pista %s: largo razonable (1800-2700 m)" % tr.id, c.course_length() > 1800.0 and c.course_length() < 2750.0, "%.0f m" % c.length)
+		_check("pista %s: largo razonable (1800-2700 m)" % tr.id, c.course_length() > 1800.0 and c.course_length() < (6500.0 if tr.open else 2750.0), "%.0f m" % c.length)
 		# El terreno queda por debajo de la carretera, sin tapar la calzada
 		var worst := -INF
 		for i in range(0, c.count, 7):
@@ -1719,7 +1721,7 @@ func _test_track_screen() -> void:
 
 
 func _test_features() -> void:
-	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0, "zone": 0, "obstacle": 0, "portal": 0}
+	var counts := {"turbo": 0, "ramp": 0, "bridge": 0, "tunnel": 0, "zone": 0, "obstacle": 0, "portal": 0, "meteor_rain": 0, "mercenary": 0}
 	var placed := true
 	var per_track_ok := true
 	for tr in DataCatalog.tracks():
@@ -1811,6 +1813,8 @@ func _test_shortcuts() -> void:
 			min_gain = minf(min_gain, arc - a.length)
 			# Separación de la carretera principal fuera de las bocas (los muros no se tocan)
 			for k in range(14, a.count - 14):
+				if a.height > 0.0:
+					break   # los puentes pasan por encima de la carretera
 				for i in c.count:
 					var d := Vector2(a.points[k].x - c.points[i].x, a.points[k].z - c.points[i].z).length()
 					min_sep = minf(min_sep, d)
@@ -2477,7 +2481,7 @@ func _test_portals_and_crossing() -> void:
 
 func _test_open_track() -> void:
 	var tr := DataCatalog.track(&"29_escape")
-	_check("escape: es un recorrido de A a B de una sola pasada", tr.open and tr.default_laps == 1 and tr.course_m() > 2000.0
+	_check("escape: es un recorrido de A a B de una sola pasada", tr.open and tr.default_laps == 1 and tr.course_m() > 5500.0
 			and tr.course_m() < tr.length_m() - 600.0, "%.0f de %.0f m" % [tr.course_m(), tr.length_m()])
 	GameSession.reset()
 	GameSession.laps = 3
@@ -2491,7 +2495,7 @@ func _test_open_track() -> void:
 	await get_tree().physics_frame
 	var m: RaceManager = race.manager
 	var c: Circuit = race.circuit
-	_check("escape: se corre 1 vez, con 3 rutas alternas, salida y meta distintas", m.laps == 1 and c.alts.size() == 3
+	_check("escape: se corre 1 vez, con 3 rutas alternas, salida y meta distintas", m.laps == 1 and c.alts.size() == 3 and c.alts[0].height > 5.0
 			and absf(m.race_distance() - c.course_length()) < 0.1 and race.scenery.get_node_or_null("StartArch") != null
 			and c.points[0].distance_to(c.points[c.finish_i]) > 500.0, "alternas=%d" % c.alts.size())
 	var hz := race.get_node("Hazards") as TrackHazards
@@ -2512,6 +2516,159 @@ func _test_open_track() -> void:
 	r.s_prev = c.progress_at(r.kart.sphere.global_position, r.idx)["s"]
 	m._update_progress(r, 0.016)
 	_check("escape: se llega a meta al recorrer de A a B (no antes)", not early and r.finished)
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _duel(track: StringName) -> Node3D:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	var s2: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}, {"slot": 1, "seats": s2, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.track_override = track
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	for k in race.karts:
+		(k as Kart).controller = null
+		(k as Kart).frozen = false
+	race.manager.state = RaceManager.State.RACING
+	return race
+
+
+func _fire_nuke(race: Node3D, defense: StringName) -> Array:
+	var a: Kart = race.karts[0]   # lanza (va último)
+	var b: Kart = race.karts[1]   # líder
+	b.fx.clear()
+	a.race_position = 2
+	b.race_position = 1
+	var t: Vector3 = race.circuit.tangent_at(60.0)
+	b.set_motion_state(race.circuit.point_at(60.0) + Vector3.UP * 0.7, Vector3.ZERO, atan2(-t.x, -t.z))
+	a.race_progress = 0.0
+	b.race_progress = 60.0
+	var item := ItemCatalog.find(&"nuke") as ItemNuke
+	item.use(a, false)
+	var missile: NukeMissile = race.find_children("*", "NukeMissile", false, false).back()
+	var warned := false
+	var given := false
+	for i in 400:
+		a.race_position = 2
+		b.race_position = 1
+		a.race_progress = 0.0
+		b.race_progress = 60.0
+		await get_tree().physics_frame
+		if not is_instance_valid(missile) or missile.result != NukeMissile.Result.FLYING:
+			break
+		warned = warned or b.nuke_alert > 0.0
+		if not given and defense != &"" and b.nuke_alert >= 0.0 and b.nuke_alert < 50.0:
+			given = true
+			for e in (ItemCatalog.find(defense) as ItemSelfEffect).effects:
+				b.fx.add(e)
+	var res := missile.result if is_instance_valid(missile) else -1
+	await _ticks(60)
+	return [res, warned, b]
+
+
+func _test_nuke() -> void:
+	var item := ItemCatalog.find(&"nuke") as ItemNuke
+	_check("nuclear: no sale al primero ni al segundo y es raro en el grupo medio", item != null
+			and ItemRoller.weight_for(item, 1, 8) == 0.0 and ItemRoller.weight_for(item, 2, 8) == 0.0
+			and ItemRoller.weight_for(item, 4, 8) < 0.2 and ItemRoller.weight_for(item, 8, 8) > 0.4)
+	var race: Node3D = await _duel(&"01_costa")
+	var hit: Array = await _fire_nuke(race, &"")
+	_check("nuclear: busca al líder, le avisa y lo arrasa", hit[0] == NukeMissile.Result.HIT and hit[1], str(hit.slice(0, 2)))
+	var shield: Array = await _fire_nuke(race, &"shield")
+	_check("nuclear: el Escudo lo detiene", shield[0] == NukeMissile.Result.BLOCKED and not (shield[2] as Kart).fx.has(&"nuked"), str(shield[0]))
+	var rocket: Array = await _fire_nuke(race, &"rocket")
+	_check("nuclear: el Cohete permite escapar", rocket[0] == NukeMissile.Result.ESCAPED and not (rocket[2] as Kart).fx.has(&"nuked"), str(rocket[0]))
+	var star: Array = await _fire_nuke(race, &"star")
+	_check("nuclear: ni la Estrella ni un turbo corto lo detienen", star[0] == NukeMissile.Result.HIT, str(star[0]))
+	var turbo: Array = await _fire_nuke(race, &"turbo")
+	_check("nuclear: el turbo corto no basta para escapar", turbo[0] == NukeMissile.Result.HIT, str(turbo[0]))
+	_check("nuclear: no queda ningún misil activo", NukeMissile.active == 0)
+	# La onda alcanza a quien pasa cerca (60 % del ancho de la pista)
+	var near: Kart = race.karts[0]
+	var lead: Kart = race.karts[1]
+	var radius: float = race.circuit.road_half_width * 2.0 * item.splash_width_frac
+	var got := []
+	for gap in [radius - 1.5, radius + 4.0]:
+		near.fx.clear()
+		lead.fx.clear()
+		var probe := NukeMissile.new()
+		probe.setup(item, near)
+		race.add_child(probe)
+		probe.target = lead
+		probe.global_position = lead.sphere.global_position
+		near.set_motion_state(lead.sphere.global_position + race.circuit.tangent_at(60.0) * gap, Vector3.ZERO, 0.0)
+		await get_tree().physics_frame
+		probe.owner_kart = lead   # para que la onda considere rival al kart de al lado
+		probe.global_position = lead.sphere.global_position
+		if probe.result == NukeMissile.Result.FLYING:
+			probe.target = lead
+			probe._explode(NukeMissile.Result.BLOCKED)
+		got.append(near.fx.has(&"spin"))
+		probe.queue_free()
+		await get_tree().physics_frame
+	_check("nuclear: la explosión alcanza a quien está dentro del 60 % del ancho y no a quien está fuera",
+			got == [true, false], "radio %.1f m, %s" % [radius, str(got)])
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _test_sky_attacks() -> void:
+	var race: Node3D = await _duel(&"32_colapso")
+	var m: RaceManager = race.manager
+	var atk := race.get_node("Attacks") as TrackAttacks
+	var k: Kart = race.karts[0]
+	var spun := false
+	for i in 600:   # se pone siempre bajo el siguiente meteorito
+		m.state = RaceManager.State.RACING
+		for st: TrackAttacks.Strike in atk.strikes.values():
+			if not st.done and m.race_time - st.start > st.flight - 0.25:
+				k.set_motion_state(st.point + Vector3.UP * 0.7, Vector3.ZERO, 0.0)
+		m.race_time += 1.0 / 60.0
+		await get_tree().physics_frame
+		spun = spun or k.fx.has(&"spin")
+		if spun:
+			break
+	_check("meteoritos: caen en la pista 32 con aviso y golpean al que pillan", spun and atk.impacts >= 1 and atk.hits >= 1,
+			"impactos=%d golpes=%d" % [atk.impacts, atk.hits])
+	race.queue_free()
+	await get_tree().process_frame
+	race = await _duel(&"29_escape")
+	m = race.manager
+	atk = race.get_node("Attacks") as TrackAttacks
+	k = race.karts[0]
+	var c: Circuit = race.circuit
+	_check("mercenarios: hay 8 casi al final del escape", c.merc_defs.size() == 8
+			and float(c.merc_defs[0]["f"]) * c.count > c.finish_i * 0.7, str(c.merc_defs.size()))
+	var s := float(c.merc_defs[2]["f"]) * c.count * c.step
+	var launched := false
+	for i in 600:
+		m.state = RaceManager.State.RACING
+		if i % 30 == 0 and atk.hits == 0:
+			k.fx.clear()
+			k.set_motion_state(c.point_at(s) + Vector3.UP * 0.7, Vector3.ZERO, 0.0)
+		m.race_time += 1.0 / 60.0
+		await get_tree().physics_frame
+		for key: String in atk.strikes:
+			launched = launched or key.begins_with("merc")
+		if atk.hits > 0:
+			break
+	_check("mercenarios: disparan misiles a quien pasa y le pueden dar", launched and atk.hits >= 1, "golpes=%d" % atk.hits)
+	var a := c.alts[0]
+	var mid := a.count / 2
+	var pr := c.progress_at(a.points[mid] + Vector3.UP * 0.9, a.ia)
+	var under := c.progress_at(c.points[(a.ia + a.ib) / 2] + Vector3.UP * 0.9, (a.ia + a.ib) / 2)
+	_check("puente: va 7 m por encima, tiene salto al final y el progreso distingue arriba de abajo",
+			a.points[mid].y - c.points[int(a.s_map[mid] / c.step)].y > 5.0 and Circuit.bridge_rise(Circuit.BRIDGE_LIP, 7.0) > 8.0
+			and Circuit.bridge_rise(1.0, 7.0) == 0.0 and absf(float(pr["s"]) - a.s_map[mid]) < 8.0
+			and absf(float(under["s"]) - (a.ia + a.ib) / 2 * c.step) < 4.0)
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()

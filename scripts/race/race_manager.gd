@@ -403,6 +403,7 @@ func _rank() -> void:
 		var r: Racer = order[i]
 		r.kart.race_position = i + 1
 		r.kart.race_total = order.size()
+		r.kart.race_clock = race_time
 		r.kart.race_progress = r.progress
 
 

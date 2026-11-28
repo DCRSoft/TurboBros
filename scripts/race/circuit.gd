@@ -24,12 +24,15 @@ var open := false          ## recorrido de A a B
 var finish_i := 0          ## muestra de la meta (recorrido abierto)
 const RUNOFF := 40         ## muestras de carretera después de la meta
 const LEADIN := 28         ## muestras de carretera antes de la salida (parrilla)
+const BRIDGE_LIP := 0.86   ## fracción de un puente alterno donde está el borde de salto
 var pads: Array[Dictionary] = []      ## zonas de turbo: {"pos": Vector3, "radius": float, "i": int}
 var ramps: Array[Dictionary] = []     ## rampas: {"i": int, "len": float, "lat": float}
 var bridges: Array[Dictionary] = []   ## puentes: {"i0": int, "i1": int, "hazard": String}
 var tunnels: Array[Dictionary] = []   ## túneles: {"i0": int, "i1": int}
 var obstacle_defs: Array[Dictionary] = []   ## obstáculos (TrackHazards): {"kind", "f", "lat", "amp", "period", "phase"}
 var zone_defs: Array[Dictionary] = []       ## zonas especiales: {"kind", "i0", "i1", "push"}
+var rain_defs: Array[Dictionary] = []       ## lluvia de meteoritos (TrackAttacks): {"f", "len", "every"}
+var merc_defs: Array[Dictionary] = []       ## mercenarios (TrackAttacks): {"f", "lat", "period", "phase"}
 var portal_defs: Array[Dictionary] = []     ## portales: {"f": entrada, "to": salida, "lat"}
 
 ## Atajo (ruta alterna): sale de la carretera principal en la muestra ia y vuelve a ella en ib.
@@ -37,6 +40,7 @@ class Alt:
 	var ia := 0
 	var ib := 0
 	var side := 1.0                       ## lado de la carretera por el que sale (+1 derecha, -1 izquierda)
+	var height := 0.0                     ## > 0: puente elevado que acaba en rampa; hay que saltar para volver a la carretera
 	var points := PackedVector3Array()
 	var tangents := PackedVector3Array()
 	var rights := PackedVector3Array()
@@ -97,13 +101,13 @@ func bridge_hazard_at(i: int) -> String:
 ## la carretera principal (sale en ia y vuelve en ib), así que cuenta igual que ir por la carretera.
 func progress_at(pos: Vector3, hint: int, global_search := false, back := 6, fwd := 24) -> Dictionary:
 	var idx := nearest_global(pos) if global_search else nearest_index(pos, hint, back, fwd)
-	var best_d := _flat_dist2(pos, points[idx])
+	var best_d := _near_dist2(pos, points[idx])
 	var res := {"idx": idx, "s": raw_s(pos, idx), "tangent": tangents[idx]}
 	for a in alts:
 		var bk := -1
 		var bd := best_d - 0.01   # a igualdad (zona de unión) se queda la carretera principal
 		for k in a.count:
-			var d := _flat_dist2(pos, a.points[k])
+			var d := _near_dist2(pos, a.points[k])
 			if d < bd:
 				bd = d
 				bk = k
@@ -138,6 +142,8 @@ func nearest_global(pos: Vector3) -> int:
 	var best := 0
 	var best_d := INF
 	for i in count:
+		if not in_course(i):
+			continue   # el regreso de un recorrido abierto no existe
 		var d := _near_dist2(pos, points[i])
 		if d < best_d:
 			best_d = d
@@ -187,7 +193,7 @@ func respawn_transform(idx: int) -> Transform3D:
 
 func item_box_positions() -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var rows := 6
+	var rows := maxi(6, int(course_length() / 420.0))   # las pistas muy largas tienen más filas de cajas
 	for r in rows:
 		var s := (r + 0.5) * (course_length() - 40.0 if open else length) / rows + 20.0
 		for lat in [-0.45, 0.0, 0.45]:
@@ -273,6 +279,7 @@ func _generate_alts() -> void:
 	alts.clear()
 	for sc in track.shortcuts:
 		var a := Alt.new()
+		a.height = float(sc.get("height", 0.0))
 		a.ia = clampi(int(float(sc["fa"]) * count), 0, count - 1)
 		a.ib = clampi(int(float(sc["fb"]) * count), a.ia + 5, count - 1)
 		var mids: PackedVector3Array = sc["pts"]
@@ -306,7 +313,7 @@ func _generate_alts() -> void:
 			var f := clampf((target - cum[seg]) / span if span > 0.0 else 0.0, 0.0, 1.0)
 			var q := dense[seg].lerp(dense[seg + 1], f)
 			var u := float(k) / (a.count - 1)
-			q.y = lerpf(points[a.ia].y, points[a.ib].y, u) + 0.03
+			q.y = lerpf(points[a.ia].y, points[a.ib].y, u) + 0.03 + bridge_rise(u, a.height)
 			a.points.append(q)
 			a.s_map.append(lerpf(a.ia * step, a.ib * step, u))
 		a.points[0] = points[a.ia] + Vector3.UP * 0.03
@@ -327,6 +334,19 @@ func _generate_alts() -> void:
 			a.turn[k] = f0.signed_angle_to(f1, Vector3.UP)
 		a.side = 1.0 if (a.points[mini(5, a.count - 1)] - points[a.ia]).dot(rights[a.ia]) > 0.0 else -1.0
 		alts.append(a)
+
+
+## Altura de un puente alterno en la fracción u: sube, va en llano, rampa final y (tras el borde) cae para el salto.
+static func bridge_rise(u: float, h: float) -> float:
+	if h <= 0.0:
+		return 0.0
+	if u < 0.2:
+		return h * smoothstep(0.0, 0.2, u)
+	if u < BRIDGE_LIP - 0.07:
+		return h
+	if u <= BRIDGE_LIP:
+		return h + 1.4 * (u - (BRIDGE_LIP - 0.07)) / 0.07
+	return (h + 1.4) * (1.0 - smoothstep(BRIDGE_LIP, 1.0, u))
 
 
 ## ¿Hay un hueco de salida/entrada de un atajo en el muro de ese lado en la muestra i?
@@ -374,6 +394,18 @@ func _build_alt_geometry(verts: PackedVector3Array, norms: PackedVector3Array, c
 	for a in alts:
 		for k in a.count - 1:
 			var j := k + 1
+			if a.height > 0.0 and float(j) / (a.count - 1) > BRIDGE_LIP:
+				continue   # hueco del salto
+			if a.height > 0.0 and a.points[k].y - points[wrap_index(int(a.s_map[k] / step))].y > 1.5:
+				var d := up * 0.7   # canto y panza del tablero
+				var el: Vector3 = a.points[k] - a.rights[k] * (hw + 0.3)
+				var er: Vector3 = a.points[k] + a.rights[k] * (hw + 0.3)
+				var fl: Vector3 = a.points[j] - a.rights[j] * (hw + 0.3)
+				var fr: Vector3 = a.points[j] + a.rights[j] * (hw + 0.3)
+				var steel := Color(0.3, 0.22, 0.16)
+				_quad(verts, norms, cols, el - d, er - d, fr - d, fl - d, Vector3.DOWN, steel.darkened(0.3))
+				_quad(verts, norms, cols, el - d, el, fl, fl - d, -a.rights[k], steel)
+				_quad(verts, norms, cols, er - d, er, fr, fr - d, a.rights[k], steel)
 			var li := a.points[k] - a.rights[k] * hw
 			var ri := a.points[k] + a.rights[k] * hw
 			var lj := a.points[j] - a.rights[j] * hw

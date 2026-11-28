@@ -243,3 +243,7 @@ Pistas 17 a 20: Laboratorio Orbital (gravedad baja, portales y láseres), Autopi
 
 **Escape TurboBros** (29) no es un circuito: se corre una sola vez de la ciudad A a la ciudad B por un yermo, con chatarra, vehículos que cruzan, meteoros y tres rutas alternas más cortas pero con obstáculos. El HUD muestra el porcentaje recorrido.
 
+## Misil nuclear, cielo peligroso y Escape TurboBros
+
+**Misil nuclear** (ítem raro, nunca para los dos primeros): busca al líder; solo lo detiene el Escudo o escapar activando el Cohete cuando ya está cerca. Su explosión alcanza un radio del 60 % del ancho de la pista. En la **32** caen meteoritos. **Escape TurboBros** mide unos 5,9 km, con tres puentes alternos que acaban en salto y mercenarios que disparan misiles cerca de la meta. Los impactos del cielo se marcan en el suelo antes de caer.
+

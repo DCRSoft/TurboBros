@@ -140,5 +140,6 @@ features = Array[Dictionary]([{
 shortcuts = Array[Dictionary]([{
 "fa": 0.52416,
 "fb": 0.63397,
+"height": 0.0,
 "pts": PackedVector3Array(227.7, 0, 151.7, 209, 0, 167.5, 187.7, 0, 181.1, 164.8, 0, 191.6, 141.1, 0, 198.1, 117.6, 0, 199.7, 95.1, 0, 195.4)
 }])

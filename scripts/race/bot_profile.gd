@@ -18,7 +18,14 @@ const TABLE := [
 	{"skill": [1.0, 1.05], "mistakes": 0.25, "drift": 1.0, "shortcut": 0.92, "item_delay": 0.6, "rubber": 0.3, "pads": 1.0, "line": 1.0, "aware": 1.0, "boxes": 1.0},
 ]
 
+## Ritmo por nivel: multiplica velocidad máxima y aceleración del kart del bot (el jugador va a 1.0).
+const PACE: Array[float] = [0.92, 1.0, 1.05, 1.11]
+## Cuánta velocidad conserva en las curvas cerradas.
+const CORNER: Array[float] = [0.68, 0.72, 0.76, 0.79]
+
 var level := Level.NORMAL
+var pace := 1.0
+var corner := 0.74
 var skill_min := 0.86
 var skill_max := 0.95
 var mistakes := 2.0
@@ -45,6 +52,8 @@ static func create(lvl: int, character: CharacterData) -> BotProfile:
 	var p := BotProfile.new()
 	p.level = clampi(lvl, 0, NAMES.size() - 1) as Level
 	var t: Dictionary = TABLE[p.level]
+	p.pace = PACE[p.level]
+	p.corner = CORNER[p.level]
 	p.skill_min = t["skill"][0]
 	p.skill_max = t["skill"][1]
 	p.mistakes = t["mistakes"]

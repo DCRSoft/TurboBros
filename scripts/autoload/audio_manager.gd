@@ -6,6 +6,7 @@ const POOL_SIZE := 12
 const SETTINGS_PATH := "user://settings.cfg"
 const MUSIC_DIR := "res://assets/audio/music/"
 const MUSIC_GAIN := 0.6          ## la música queda por debajo de los efectos aunque el volumen sea 100 %
+const ENGINE_GAIN := 0.35        ## el motor queda muy por debajo del resto
 const LAST_LAP_PITCH := 1.07     ## en la última vuelta la música sube de tono (y de tempo)
 
 var sfx_volume := 0.5     ## 0..1
@@ -47,8 +48,8 @@ func _process(delta: float) -> void:
 			continue
 		var kart: Kart = e["kart"]
 		var ratio := clampf(kart.get_speed_kmh() / (kart.stats.max_speed * 3.6), 0.0, 1.6)
-		player.pitch_scale = 0.8 + ratio * 0.7 + (0.12 if kart.is_boosting() else 0.0)
-		var vol := engine_volume * (0.5 + 0.5 * minf(ratio, 1.0)) / sqrt(float(humans))
+		player.pitch_scale = 0.8 + ratio * 0.55 + (0.08 if kart.is_boosting() else 0.0)
+		var vol := engine_volume * ENGINE_GAIN * (0.15 + 0.85 * minf(ratio, 1.0)) / sqrt(float(humans))   # casi mudo parado
 		player.volume_db = linear_to_db(maxf(vol, 0.0001))
 
 
@@ -86,7 +87,7 @@ func attach_kart(kart: Kart) -> void:
 			play(&"pickup", 0.6))
 	var engine := AudioStreamPlayer.new()
 	engine.stream = SfxLibrary.get_stream(&"engine")
-	engine.volume_db = linear_to_db(maxf(engine_volume * 0.35, 0.0001))
+	engine.volume_db = linear_to_db(maxf(engine_volume * ENGINE_GAIN * 0.15, 0.0001))
 	add_child(engine)
 	engine.play()
 	_engines.append({"kart": kart, "player": engine})
@@ -101,7 +102,9 @@ func attach_race(manager: RaceManager) -> void:
 	manager.race_started.connect(func() -> void:
 		play(&"go")
 		play_music(MUSIC_ALIAS.get(manager.circuit.theme.id, manager.circuit.theme.id)))
-	manager.race_finished.connect(func(_r: Array) -> void: play_music(&"resultados", false))
+	manager.race_finished.connect(func(_r: Array) -> void:
+		stop_engines()   # en los resultados no queda ningún motor sonando
+		play_music(&"resultados", false))
 	manager.kart_bumped.connect(func(a: Kart, b: Kart, strength: float) -> void:
 		if _is_attached(a) or _is_attached(b):
 			play(&"hit", clampf(strength / 14.0, 0.12, 0.5), 1.3))

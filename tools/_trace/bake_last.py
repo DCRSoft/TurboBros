@@ -42,11 +42,7 @@ T = {
         (1560, 480), (1550, 420), (1580, 370), (1640, 338), (1698, 300), (1668, 250), (1642, 200), (1690, 168), (1760, 163),
         (1820, 188), (1832, 238), (1786, 280), (1768, 322), (1812, 348), (1878, 368), (1902, 430), (1872, 498), (1792, 540),
         (1702, 556), (1622, 540)]),
-    '29_escape': dict(name='ESCAPE', length=None, amp=(5.0, 4.0, 0.0), yk=1.0, open=True, end=(780, -280), pts=[
-        (-700, 300), (-560, 302), (-430, 292), (-342, 228), (-330, 130), (-262, 62), (-140, 48), (-58, 120), (2, 222), (100, 272),
-        (222, 250), (280, 160), (242, 60), (262, -62), (362, -122), (482, -92), (582, -8), (700, 12), (802, -60), (832, -180),
-        (780, -280), (690, -365), (540, -420), (300, -450), (0, -430), (-300, -380), (-560, -300), (-790, -160), (-900, 40),
-        (-890, 215), (-815, 292)]),
+    '29_escape': dict(name='ESCAPE', length=None, amp=(5.0, 7.0, 0.0), yk=1.0, open=True, end=(-440, -450), pts=None),
     '30_sabana': dict(name='SABANA', length=2250, amp=(7.0, 3.0, 0.0), yk=1.35, pts=[
         (80, 372), (100, 328), (150, 298), (150, 250), (180, 210), (240, 186), (298, 165), (330, 128), (390, 122), (424, 158),
         (394, 200), (332, 230), (318, 270), (370, 290), (420, 322), (420, 380), (380, 420), (302, 432), (262, 470), (278, 520),
@@ -83,9 +79,11 @@ F = {
                         obs=[('laser', 4, 0.5, 3.4, 3.6), ('barrel', 5, 0.5, 0, 0)]),
     '28_archipielago': dict(turbo=3, ramp=2, spans=[('bridge', 0.18, 65, 'water'), ('bridge', 0.48, 60, 'lava'), ('bridge', 0.76, 60, 'water')],
                             zones=[('water', 0.60, 60, -6)], obs=[('vent', 4, 0.35, 0, 3.4), ('barrel', 4, 0.5, 0, 0), ('buggy', 3, 0, 4.4, 4.0)]),
-    '29_escape': dict(turbo=5, ramp=4, spans=[('tunnel', 0.30, 90, ''), ('bridge', 0.55, 60, 'lava'), ('bridge', 0.80, 55, 'void')],
-                      zones=[('dark', 0.29, 130, 0), ('toxic', 0.64, 60, 0)],
-                      obs=[('wreck', 10, 0.55, 0, 0), ('buggy', 5, 0, 5.0, 3.8), ('meteor', 4, 0.3, 0, 3.4), ('barrel', 5, 0.5, 0, 0)]),
+    '29_escape': dict(turbo=11, ramp=8, spans=[('tunnel', 0.20, 110, ''), ('tunnel', 0.47, 100, ''), ('bridge', 0.36, 65, 'lava'),
+                      ('bridge', 0.62, 60, 'void'), ('bridge', 0.74, 55, 'lava')],
+                      zones=[('dark', 0.195, 150, 0), ('toxic', 0.42, 60, 0), ('dark', 0.465, 140, 0), ('toxic', 0.69, 60, 0)],
+                      obs=[('wreck', 22, 0.55, 0, 0), ('buggy', 11, 0, 5.0, 3.8), ('meteor', 7, 0.3, 0, 3.4), ('barrel', 12, 0.5, 0, 0)],
+                      mercs=[(0.795 + 0.019 * i, 1 if i % 2 == 0 else -1) for i in range(8)]),
     '30_sabana': dict(turbo=3, ramp=4, spans=[('bridge', 0.50, 50, 'water')], zones=[('toxic', 0.28, 40, 0)],
                       obs=[('animal', 6, 0, 5.0, 4.4), ('rock', 7, 0.55, 0, 0)]),
     '31_megafabrica': dict(turbo=4, ramp=2, spans=[('tunnel', 0.40, 85, '')],
@@ -93,8 +91,63 @@ F = {
                            obs=[('laser', 3, 0.55, 3.2, 3.8), ('gear', 2, 0.05, 4.0, 4.6), ('cart', 2, 0, 4.2, 4.2), ('vent', 2, 0.3, 0, 3.6)]),
     '32_colapso': dict(turbo=6, ramp=5, spans=[('bridge', 0.34, 55, 'void')],
                        zones=[('lowgrav', 0.14, 110, 0), ('lowgrav', 0.46, 110, 0), ('lowgrav', 0.74, 110, 0), ('wind', 0.62, 60, 9)],
-                       obs=[('meteor', 6, 0.35, 0, 3.8), ('rock', 4, 0.55, 0, 0), ('gear', 1, 0.05, 4.0, 4.6)], portals=[(0.24, 0.30, 0.5)]),
+                       obs=[('meteor', 6, 0.35, 0, 3.8), ('rock', 4, 0.55, 0, 0), ('gear', 1, 0.05, 4.0, 4.6)], portals=[(0.24, 0.30, 0.5)],
+                       rain=[(0.20, 200, 1.0), (0.55, 320, 0.7)]),
 }
+
+
+# --- Escape TurboBros: serpentina de 4 tramos de A a B, con 3 eses cubiertas por puentes -------------------------------
+ROW_X = 560.0
+ROW_Z = (450.0, 150.0, -150.0, -450.0)
+S_LEN, S_AMP = 330.0, 46.0
+BRIDGES = [(0, -150.0), (1, 200.0), (2, -240.0)]   # (tramo, x donde empieza la ese según el sentido de la marcha)
+
+
+def escape_points():
+    pts = []
+
+    def row(i, x0, x1):
+        d = 1.0 if x1 > x0 else -1.0
+        n = int(abs(x1 - x0) / 26.0)
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            z = ROW_Z[i]
+            for r, sx in BRIDGES:
+                if r == i:
+                    w = (x - sx) * d / S_LEN
+                    if 0.0 < w < 1.0:
+                        z += S_AMP * math.sin(2 * math.pi * w) * math.sin(math.pi * w) * 1.3
+            pts.append((x, z))
+
+    def turn(xc, za, zb, d):
+        zc, rad = (za + zb) / 2, abs(za - zb) / 2
+        for k in range(1, 7):
+            a = math.pi * k / 7
+            pts.append((xc + d * rad * math.sin(a), zc + rad * math.cos(a)))
+
+    row(0, -ROW_X, ROW_X)
+    turn(ROW_X, ROW_Z[0], ROW_Z[1], 1)
+    row(1, ROW_X, -ROW_X)
+    turn(-ROW_X, ROW_Z[1], ROW_Z[2], -1)
+    row(2, -ROW_X, ROW_X)
+    turn(ROW_X, ROW_Z[2], ROW_Z[3], 1)
+    row(3, ROW_X, -440.0)
+    # pista de frenada y regreso (no se construye) hasta quedar detrás de la salida
+    pts += [(-520, -450), (-620, -448), (-720, -430), (-840, -330), (-890, -150), (-895, 60), (-880, 260), (-830, 390),
+            (-740, 446), (-660, 450), (-610, 450)]
+    return pts
+
+
+def escape_bridges(res, conv):
+    """Un puente recto por encima de cada ese: sale antes de ella y cae en la recta de después."""
+    out = []
+    for r, sx in BRIDGES:
+        d = 1.0 if r % 2 == 0 else -1.0
+        a = (sx - d * 25.0, ROW_Z[r])
+        b = (sx + d * (S_LEN + 95.0), ROW_Z[r])
+        mids = [conv((a[0] + (b[0] - a[0]) * k / 6.0, ROW_Z[r])) for k in range(1, 6)]
+        out.append((B.near_f(res, conv(a)), B.near_f(res, conv(b)), mids))
+    return out
 
 
 # Salidas de atajo descartadas porque los bots reaparecían al tomarlas
@@ -141,14 +194,24 @@ def features(tid, turn, finish):
         side = 1 if j % 2 == 0 else -1
         l = lat * side if lat > 0.1 else lat
         out.append(B.ob(kind, f, l, amp, per if per else 3.0, (j * 0.37) % 1.0))
+    for f, side in spec.get('mercs', []):
+        out.append('{"type": "mercenary", "f": %.4f, "lat": %.1f, "period": 3.4, "phase": %.2f}' % (sc(f), side, (f * 7.3) % 1.0))
+    for f, length, every in spec.get('rain', []):
+        out.append('{"type": "meteor_rain", "f": %.4f, "len": %.1f, "every": %.2f}' % (sc(f), length, every))
     for a, b, lat in spec.get('portals', []):
         out.append('{"type": "portal", "f": %.4f, "to": %.4f, "lat": %.2f}' % (sc(a), sc(b), lat))
     return out
 
 
+def conv_of(s, cx, cy, yk):
+    return lambda q: (q[0] * s - cx, q[1] * yk * s - cy)
+
+
 def main():
     layouts, feats, shorts, finishes = [], [], [], []
     for tid, t in T.items():
+        if tid == '29_escape':
+            t['pts'] = escape_points()
         P = [(x, y * t['yk']) for x, y in t['pts']]
         if t['length']:
             _, tot = B.resample(B.dense(P))
@@ -172,16 +235,8 @@ def main():
         found = []
         parsed = [json.loads(q) for q in fl]
         if t.get('open'):
-            # Rutas alternas: hasta 3, repartidas por el recorrido, sin mirar los obstáculos de la carretera principal
-            solid = [p for p in parsed if p['type'] in ('tunnel', 'bridge', 'ramp')]
-            blocked = [(0.0, 0.06), (finish - 0.07, 1.0)]
-            for _ in range(3):
-                fake = solid + [{'type': 'tunnel', 'f': a, 'len': (b - a) * total} for a, b in blocked]
-                best = B.shortcut(res, total, 8.0, fake, True, min_save=12)
-                if best is None:
-                    break
-                found.append(best)
-                blocked.append((best[1] - 0.04, best[2] + 0.04))
+            for fa, fb, mids in escape_bridges(res, conv_of(s, cx, cy, t['yk'])):
+                found.append((0.0, fa, fb, mids, (fb - fa) * total, 0.0))
         else:
             skip = AVOID.get(tid, ())
             best = B.shortcut(res, total, 8.0, parsed, avoid=skip) or B.shortcut(res, total, 8.0, parsed, True, skip)
@@ -192,14 +247,15 @@ def main():
         found.sort(key=lambda b: b[1])
         for k, sh in enumerate(found):
             print('   atajo %.3f-%.3f: ahorro %.0f m' % (sh[1], sh[2], sh[4]))
-            if t.get('open'):   # las rutas alternas son más rápidas pero con obstáculos
-                for u, kind, lat in [(0.36, 'wreck', 0.45), (0.52, 'barrel', -0.45), (0.68, 'meteor' if k % 2 else 'wreck', 0.2 if k % 2 else -0.4)]:
+            if t.get('open'):   # por arriba se va más recto, pero hay que esquivar lo que hay en el puente
+                for u, kind, lat in [(0.34, 'wreck', 0.45), (0.52, 'barrel', -0.45), (0.68, 'meteor' if k % 2 else 'wreck', 0.2 if k % 2 else -0.4)]:
                     fl.append('{"type": "obstacle", "f": %.4f, "alt": %d, "u": %.2f, "kind": "%s", "lat": %.2f, "amp": 0.0, "period": 3.4, "phase": %.2f}'
                               % ((sh[1] + sh[2]) / 2, k, u, kind, lat, (k * 0.3 + u) % 1.0))
         feats.append('\t"%s": [%s],' % (tid, ', '.join(fl)))
         if found:
-            shorts.append('\t"%s": [%s],' % (tid, ', '.join('{"fa": %.5f, "fb": %.5f, "pts": [%s]}' % (
-                sh[1], sh[2], ', '.join('[%.1f, %.1f]' % p for p in sh[3])) for sh in found)))
+            extra = ', "height": 7.0' if t.get('open') else ''
+            shorts.append('\t"%s": [%s],' % (tid, ', '.join('{"fa": %.5f, "fb": %.5f, "pts": [%s]%s}' % (
+                sh[1], sh[2], ', '.join('[%.1f, %.1f]' % p for p in sh[3]), extra) for sh in found)))
     block = ('# ULTIMAS (generado) {\n' + '\n'.join(layouts) + '\n\nconst LAST_FEATURES := {\n' + '\n'.join(feats)
              + '\n}\nconst LAST_SHORTCUTS := {\n' + '\n'.join(shorts) + '\n}\nconst OPEN_FINISH := {\n' + '\n'.join(finishes) + '\n}\n# } ULTIMAS')
     path = os.path.join(ROOT, 'tools', 'generate_tracks.gd')

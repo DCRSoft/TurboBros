@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemNuke" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_nuke.gd" id="1_nk"]
+[ext_resource type="Resource" path="res://data/effects/nuked.tres" id="2_nk"]
+[ext_resource type="Resource" path="res://data/effects/spin.tres" id="3_nk"]
+
+[resource]
+script = ExtResource("1_nk")
+hit_effect = ExtResource("2_nk")
+splash_effect = ExtResource("3_nk")
+id = &"nuke"
+display_name = "Misil nuclear"
+category = 2
+icon_color = Color(1, 0.85, 0.1, 1)
+weight_front = 0.0
+weight_mid = 0.12
+weight_back = 0.55

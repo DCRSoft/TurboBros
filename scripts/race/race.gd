@@ -69,6 +69,11 @@ func _ready() -> void:
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
 	pause_menu.setup(manager, _online)
+	if not circuit.rain_defs.is_empty() or not circuit.merc_defs.is_empty():
+		var attacks := TrackAttacks.new()
+		attacks.name = "Attacks"
+		add_child(attacks)
+		attacks.setup(circuit, manager)
 	for pos in circuit.item_box_positions():
 		var box := ItemBox.new()
 		box.position = pos
