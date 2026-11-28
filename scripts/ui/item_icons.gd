@@ -14,7 +14,7 @@ const GREY := Color(0.62, 0.64, 0.7)
 const IDS: Array[StringName] = [
 	&"turbo", &"triple_turbo", &"rocket", &"shield", &"guard_orbit", &"reflect", &"missile", &"bouncer",
 	&"homing", &"bomb", &"shockwave", &"oil", &"nails", &"fake_box", &"barrier", &"mine", &"star", &"ghost",
-	&"giant", &"ink", &"invert", &"slow_ahead", &"swap",
+	&"giant", &"ink", &"invert", &"slow_ahead", &"swap", &"flamethrower",
 ]
 
 
@@ -170,6 +170,11 @@ static func draw(ci: CanvasItem, id: StringName, rect: Rect2, color: Color) -> v
 			_arc(ci, r, 0.5, 0.76, 0.26, PI * 0.1, PI * 0.9, Color(1, 1, 1, 0.7), 0.04)
 			for pair in [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]:
 				_circle(ci, r, pair[0], pair[1], 0.05, YELLOW)
+		&"flamethrower":
+			_poly(ci, r, [[0.06, 0.56], [0.36, 0.56], [0.36, 0.78], [0.06, 0.78]], GREY)
+			_poly(ci, r, [[0.36, 0.6], [0.5, 0.6], [0.5, 0.74], [0.36, 0.74]], Color(0.35, 0.37, 0.42))
+			_poly(ci, r, [[0.5, 0.67], [0.66, 0.4], [0.74, 0.5], [0.82, 0.22], [0.9, 0.5], [0.96, 0.4], [0.94, 0.72], [0.8, 0.9], [0.62, 0.84]], Color(1.0, 0.5, 0.1))
+			_poly(ci, r, [[0.58, 0.68], [0.72, 0.54], [0.8, 0.4], [0.86, 0.62], [0.78, 0.8], [0.66, 0.78]], Color(1.0, 0.85, 0.3))
 		&"ink":
 			_circle(ci, r, 0.5, 0.5, 0.26, Color(0.4, 0.33, 0.85))
 			for i in 7:

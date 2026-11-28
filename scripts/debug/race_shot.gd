@@ -92,6 +92,10 @@ func _run() -> void:
 	if args.has("--results"):
 		race.manager._end_race()
 		await get_tree().create_timer(0.5).timeout
+	if args.has("--flame"):
+		var fk: Kart = race.human_karts[0]
+		ItemCatalog.find(&"flamethrower").use(fk, false)
+		await get_tree().create_timer(1.2).timeout
 	if args.has("--punch"):
 		var pk: Kart = race.human_karts[0]
 		pk._do_hit(1)
@@ -105,7 +109,7 @@ func _run() -> void:
 	var suffix := ("_" + track_name) if track_name != "" else ""
 	suffix += "_aerea" if args.has("--aerial") else ("_lejos" if args.has("--far") else "")
 	if suffix == "":
-		suffix = "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
+		suffix = "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_llamas" if args.has("--flame") else "_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
 	var path := "res://docs/art/carrera%s.png" % suffix
 	img.save_png(ProjectSettings.globalize_path(path))
 	print("Guardado: ", path, " ", img.get_size())

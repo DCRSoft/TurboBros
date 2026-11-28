@@ -18,6 +18,7 @@ var _smoke: Array[CPUParticles3D] = []
 var _dust: Array[CPUParticles3D] = []
 var _flame: CPUParticles3D
 var _burst: CPUParticles3D
+var _burn: CPUParticles3D
 var _land_t := 0.0
 var _ready_done := false
 
@@ -52,6 +53,16 @@ func setup(k: Kart, human: bool) -> void:
 	if fx_level >= 1:
 		_flame = _emitter_flame()
 		_burst = _emitter_burst()
+	if kart != null and fx_level >= 1:   # fuego sobre el kart mientras está quemado
+		_burn = FlameJet.make_fire(0.7, 28, 0.55, 3.5, 1.5, 0.9, 1.6)
+		_burn.direction = Vector3(0, 1, 0.15)
+		_burn.spread = 28.0
+		_burn.position = Vector3(0, 0.7, 0.1)
+		add_child(_burn)
+		kart.fx.started.connect(func(d: KartEffect) -> void:
+			if d.id == &"burn": _burn.emitting = true)
+		kart.fx.ended.connect(func(d: KartEffect) -> void:
+			if d.id == &"burn": _burn.emitting = false)
 	if kart != null:
 		kart.landed.connect(func(_t: float) -> void: _land_t = 0.3)
 		kart.got_hit.connect(func(_a: Kart) -> void:

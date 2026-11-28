@@ -508,6 +508,17 @@ func _think_items(dt: float) -> void:
 			back = true
 		if not use and forced:
 			use = true
+	elif it is ItemFlame:
+		var fl := it as ItemFlame
+		var near_ahead := ahead != null and kart.sphere.global_position.distance_to(ahead.sphere.global_position) < fl.reach * 0.9
+		var near_behind := behind != null and kart.sphere.global_position.distance_to(behind.sphere.global_position) < fl.reach * 0.9
+		if near_ahead:
+			use = true
+		elif near_behind:
+			use = true
+			back = true
+		elif forced:
+			use = true
 	elif it is ItemTrap:
 		if behind != null:
 			use = true

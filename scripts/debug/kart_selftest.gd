@@ -862,7 +862,7 @@ func _test_item_visuals() -> void:
 	for it in items:
 		if not ItemIcons.has_icon(it.id):
 			missing += " " + String(it.id)
-	_check("ítems: los 23 tienen icono dibujado", missing == "" and ItemIcons.IDS.size() == items.size(), missing)
+	_check("ítems: los 24 tienen icono dibujado", missing == "" and ItemIcons.IDS.size() == items.size(), missing)
 	# Modelos 3D
 	var bad := ""
 	for kind in [ItemProjectile.Kind.STRAIGHT, ItemProjectile.Kind.BOUNCER, ItemProjectile.Kind.HOMING, ItemProjectile.Kind.BOMB]:
@@ -1041,10 +1041,10 @@ func _test_catalog_and_roller() -> void:
 		ids[it.id] = true
 		counts[it.category] = counts.get(it.category, 0) + 1
 	var C := ItemData.Category
-	_check("catálogo: 23 ítems con ids únicos", items.size() == 23 and ids.size() == 23,
+	_check("catálogo: 24 ítems con ids únicos", items.size() == 24 and ids.size() == 24,
 			"items=%d únicos=%d" % [items.size(), ids.size()])
-	_check("catálogo: categorías 3/3/5/5/3/4", counts.get(C.SPEED) == 3 and counts.get(C.DEFENSE) == 3
-			and counts.get(C.ATTACK) == 5 and counts.get(C.TRAP) == 5 and counts.get(C.INVINCIBILITY) == 3
+	_check("catálogo: categorías 3/3/6/5/3/4", counts.get(C.SPEED) == 3 and counts.get(C.DEFENSE) == 3
+			and counts.get(C.ATTACK) == 6 and counts.get(C.TRAP) == 5 and counts.get(C.INVINCIBILITY) == 3
 			and counts.get(C.CHAOS) == 4, str(counts))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1234
@@ -1467,6 +1467,7 @@ func _run() -> void:
 	await _test_features()
 	await _test_graphics_upgrade()
 	await _test_kart_collisions()
+	await _test_flamethrower()
 	await _test_bots()
 	await _test_shortcuts()
 
@@ -2028,6 +2029,58 @@ func _test_kart_collisions() -> void:
 	# Los karts no se atraviesan: tras el choque siguen separados
 	var d := Vector2(a.sphere.global_position.x - b.sphere.global_position.x, a.sphere.global_position.z - b.sphere.global_position.z).length()
 	_check("choques: los karts no se atraviesan", d > 0.9, "distancia %.2f m" % d)
+	race.queue_free()
+	await get_tree().process_frame
+	GameSession.reset()
+
+
+func _test_flamethrower() -> void:
+	GameSession.reset()
+	GameSession.laps = 1
+	var s1: Array[Seat] = [Seat.new()]
+	var s2: Array[Seat] = [Seat.new()]
+	GameSession.setups = [{"slot": 0, "seats": s1, "team": -1}, {"slot": 1, "seats": s2, "team": -1}]
+	GameSession.bot_teams = []
+	var race: Node3D = load("res://scenes/race/race.tscn").instantiate()
+	race.attach_player_input = false
+	add_child(race)
+	await get_tree().physics_frame
+	var m: RaceManager = race.manager
+	var a: Kart = race.karts[0]
+	var b: Kart = race.karts[1]
+	a.controller = null
+	b.controller = null
+	m.state = RaceManager.State.RACING
+	a.frozen = false
+	b.frozen = false
+	var item := ItemCatalog.find(&"flamethrower") as ItemFlame
+	_check("lanzallamas: existe en el catálogo con 5 s de chorro y quemadura a los 2.5 s",
+			item != null and item.duration == 5.0 and item.burn_after == 2.5 and item.hit_effect != null)
+	var results := {}
+	for back in [false, true]:
+		var fwd := a.get_forward()
+		fwd.y = 0.0
+		fwd = fwd.normalized()
+		var spot := a.sphere.global_position + fwd * (-6.0 if back else 6.0)
+		b.set_motion_state(spot, Vector3.ZERO, a.heading)
+		b.fx.remove(&"burn")
+		item.use(a, back)
+		for i in 90:   # 1.5 s de contacto: aún no se quema
+			await get_tree().physics_frame
+			b.set_motion_state(spot, Vector3.ZERO, a.heading)
+		results[str(back) + "_early"] = b.fx.has(&"burn")
+		for i in 80:   # ~2.8 s en total: ya quemado
+			await get_tree().physics_frame
+			b.set_motion_state(spot, Vector3.ZERO, a.heading)
+		results[str(back) + "_late"] = b.fx.has(&"burn")
+		for i in 330:   # el chorro dura 5 s y desaparece solo
+			await get_tree().physics_frame
+		var jets := race.find_children("*", "FlameJet", false, false)
+		results[str(back) + "_gone"] = jets.is_empty()
+	_check("lanzallamas: hacia adelante quema tras 2.5 s de contacto, no antes",
+			results["false_early"] == false and results["false_late"] == true, str(results))
+	_check("lanzallamas: hacia atrás también quema tras 2.5 s", results["true_early"] == false and results["true_late"] == true, str(results))
+	_check("lanzallamas: el chorro desaparece solo", results["false_gone"] and results["true_gone"], str(results))
 	race.queue_free()
 	await get_tree().process_frame
 	GameSession.reset()

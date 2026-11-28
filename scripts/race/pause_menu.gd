@@ -18,6 +18,7 @@ var _ids: Array[StringName] = []
 var _labels: Array[Label] = []
 var _box: VBoxContainer
 var _note: Label
+var _hint: Label
 var _sel := 0
 var _input := MenuInput.new()
 
@@ -31,16 +32,24 @@ func _ready() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
+	var panel := PanelContainer.new()   # placa de metal centrada con franja de peligro arriba
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.add_theme_stylebox_override("panel", UiKit.plate(Color(0.9, 0.92, 1.0), 26))
+	add_child(panel)
 	_box = VBoxContainer.new()
-	_box.set_anchors_preset(Control.PRESET_CENTER)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_box.add_theme_constant_override("separation", 16)
-	_box.custom_minimum_size = Vector2(520, 0)
-	add_child(_box)
+	_box.add_theme_constant_override("separation", 12)
+	_box.custom_minimum_size = Vector2(500, 0)
+	panel.add_child(_box)
+	var strip := HazardStrip.new()
+	strip.custom_minimum_size = Vector2(0, 16)
+	_box.add_child(strip)
 	var title := Label.new()
 	title.text = "PAUSA"
-	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_font_size_override("font_size", 60)
+	title.add_theme_color_override("font_color", Color(1.0, 0.7, 0.2))
+	title.add_theme_constant_override("outline_size", 10)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
 	_note = Label.new()
@@ -69,11 +78,19 @@ func _rebuild() -> void:
 		_ids.append_array([&"resume", &"restart", &"lobby", &"main"])
 	for id in _ids:
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 36)
+		l.add_theme_font_size_override("font_size", 30)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_box.add_child(l)
 		_labels.append(l)
 	_note.text = "La carrera sigue en línea mientras tanto" if online else ""
+	if _hint != null:
+		_hint.queue_free()
+	_hint = Label.new()
+	_hint.text = "↑ ↓ mover   ·   A / Enter elegir   ·   B / Start continuar"
+	_hint.add_theme_font_size_override("font_size", 15)
+	_hint.modulate = Color(0.8, 0.84, 0.94)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_hint)
 	_sel = clampi(_sel, 0, _ids.size() - 1)
 	_refresh()
 
@@ -179,3 +196,9 @@ func _activate() -> void:
 			AudioManager.stop_engines()
 			NetSession.leave()
 			get_tree().change_scene_to_file(MAIN_MENU)
+
+
+## Franja diagonal amarilla y negra (decoración de la placa).
+class HazardStrip extends Control:
+	func _draw() -> void:
+		UiKit.draw_hazard(self, Rect2(Vector2.ZERO, size), Color(0.95, 0.72, 0.1, 0.85), Color(0.08, 0.08, 0.1, 0.9), 16.0)
