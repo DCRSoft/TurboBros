@@ -37,6 +37,10 @@ func _ready() -> void:
 	_refresh()
 
 
+func _enter_tree() -> void:
+	TouchControls.set_menu(self, {"confirm": "CAMBIAR", "back": "ATRÁS"})
+
+
 func _process(_delta: float) -> void:
 	for e in _input.poll():
 		match e["action"]:

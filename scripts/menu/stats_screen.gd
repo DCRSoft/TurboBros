@@ -58,6 +58,10 @@ func _line(parent: Node, text: String, size_px: int, color := Color.WHITE) -> La
 	return l
 
 
+func _enter_tree() -> void:
+	TouchControls.set_menu(self, {"back": "ATRÁS", "lb": "◄ PÁGINA", "rb": "PÁGINA ►"})
+
+
 func _process(_delta: float) -> void:
 	for e in _input.poll():
 		match e["action"]:

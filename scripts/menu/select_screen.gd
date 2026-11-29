@@ -50,6 +50,11 @@ func _ready() -> void:
 	root.add_child(_info)
 
 
+func _enter_tree() -> void:
+	TouchControls.set_menu(self, {"confirm": "LISTO", "back": "ATRÁS", "swap": "ACOMPAÑANTE", "lb": "◄ OTRO", "rb": "OTRO ►",
+			"start": "SEGUIR ▶"})
+
+
 func _process(delta: float) -> void:
 	if model == null:
 		return

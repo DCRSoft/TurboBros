@@ -124,6 +124,11 @@ func _label(parent: Node, size_px: int, color: Color) -> Label:
 	return l
 
 
+func _enter_tree() -> void:
+	TouchControls.set_menu(self, {"confirm": "OK", "back": "ATRÁS", "swap": "MODO", "lb": "VUELTAS −", "rb": "VUELTAS +",
+			"lt": "NIVEL −", "rt": "NIVEL +", "start": "¡A CORRER!"})
+
+
 func _process(_delta: float) -> void:
 	for ev in _input.poll():
 		match ev["action"]:

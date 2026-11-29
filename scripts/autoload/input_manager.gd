@@ -1,5 +1,5 @@
 extends Node
-## Lectura de dispositivos (mandos USB/Bluetooth y teclado) -> KartControls según el rol del asiento.
+## Lectura de dispositivos (mandos USB/Bluetooth, pantalla táctil y teclado) -> KartControls según el rol del asiento.
 ## Hito 2: asignación provisional por orden (mandos, luego teclado). Hito 3: lobby.
 
 const DEADZONE := 0.18
@@ -32,13 +32,15 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(ev)
 
 
-## Mandos conectados (por id) y luego los esquemas de teclado.
+## Mandos conectados (por id), la pantalla táctil si la hay y los esquemas de teclado.
 func get_devices() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var pads := Input.get_connected_joypads()
 	pads.sort()
 	for p in pads:
 		out.append({"kind": Seat.DeviceKind.JOYPAD, "id": p})
+	if TouchControls.enabled:
+		out.append({"kind": Seat.DeviceKind.TOUCH, "id": 0})
 	if allow_keyboard:
 		for s in KEY_SCHEMES.size():
 			out.append({"kind": Seat.DeviceKind.KEYBOARD, "id": s})
@@ -63,6 +65,8 @@ func describe_seat(seat: Seat) -> String:
 			return "Mando %d (%s)" % [seat.device_id, Input.get_joy_name(seat.device_id)]
 		Seat.DeviceKind.KEYBOARD:
 			return "Teclado (esquema %d)" % seat.device_id
+		Seat.DeviceKind.TOUCH:
+			return "Pantalla táctil"
 	return "Sin dispositivo (kart inactivo)"
 
 
@@ -72,6 +76,8 @@ func read_seat(seat: Seat, out: KartControls) -> void:
 			_read_joypad(seat, out)
 		Seat.DeviceKind.KEYBOARD:
 			_read_keyboard(seat, out)
+		Seat.DeviceKind.TOUCH:
+			map_pad(TouchControls.race_state(seat.role), seat.role, out)
 
 
 func _dz(v: float) -> float:
@@ -153,6 +159,8 @@ static func _solo_hit(out: KartControls) -> void:
 ## Entrada de menú de un dispositivo: x/y (-1..1; y>0 = abajo), confirm, back, swap, start, select,
 ## lb, rb, lt, rt, track.
 func read_menu(kind: Seat.DeviceKind, id: int) -> Dictionary:
+	if kind == Seat.DeviceKind.TOUCH:
+		return TouchControls.menu_state()
 	if kind == Seat.DeviceKind.JOYPAD:
 		var dx := int(_btn(id, JOY_BUTTON_DPAD_RIGHT)) - int(_btn(id, JOY_BUTTON_DPAD_LEFT))
 		var dy := int(_btn(id, JOY_BUTTON_DPAD_DOWN)) - int(_btn(id, JOY_BUTTON_DPAD_UP))

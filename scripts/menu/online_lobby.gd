@@ -486,10 +486,26 @@ func _refresh() -> void:
 	_picker.visible = _phase == "track" and host
 	_root.visible = not _picker.visible   # el selector de pista ocupa toda la pantalla
 	_help.visible = not _picker.visible
+	_touch_labels(host)
 	match _phase:
 		"wait": _refresh_wait(host)
 		"select": _refresh_select(host)
 		"track": _refresh_track()
+
+
+## Nombres de los botones en pantalla según la fase.
+func _touch_labels(host: bool) -> void:
+	var labels := {"confirm": "OK", "back": "SALIR", "select": "PERFIL"}
+	match _phase:
+		"wait":
+			if host:
+				labels.merge({"start": "CONTINUAR ▶"})
+		"select":
+			labels = {"confirm": "LISTO", "back": "ATRÁS", "swap": "ACOMPAÑANTE", "lb": "◄ OTRO", "rb": "OTRO ►",
+					"select": "PERFIL", "start": "SEGUIR ▶"}
+		"track":
+			labels = {"confirm": "¡A CORRER!", "back": "ATRÁS"} if host else {"back": "SALIR"}
+	TouchControls.set_menu(self, labels)
 
 
 func _refresh_wait(host: bool) -> void:

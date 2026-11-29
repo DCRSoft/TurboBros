@@ -64,6 +64,7 @@ func _record(manager: RaceManager) -> void:
 
 func _input_ready() -> void:
 	_menu_in = MenuInput.new()
+	TouchControls.set_menu(self, {"confirm": "OK", "back": "ATRÁS"})
 	_t0 = Time.get_ticks_msec()
 	visible = true
 	_shown = true

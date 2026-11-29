@@ -116,6 +116,8 @@ func _draw_speed(view: Vector2, s: float) -> void:
 	var w := 210.0 * s
 	var h := 92.0 * s
 	var at := Vector2(14.0 * s, view.y - h - 14.0 * s)
+	if TouchControls.showing():   # abajo a la izquierda va la palanca
+		at.x = view.x * 0.4 - w * 0.5
 	var boosting := kart.is_boosting()
 	var accent := Color(1.0, 0.6, 0.15) if boosting else STEEL
 	UiKit.draw_plate(self, Rect2(at, Vector2(w, h)), accent, 14.0 * s, boosting)
@@ -172,6 +174,8 @@ func _draw_standings(at: Vector2, s: float) -> void:
 
 
 func _draw_hint(view: Vector2, s: float) -> void:
+	if TouchControls.showing():
+		return
 	if manager.state == RaceManager.State.RACING and manager.race_time > 12.0:
 		return
 	var font := ThemeDB.fallback_font

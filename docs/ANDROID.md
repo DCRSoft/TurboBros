@@ -1,7 +1,22 @@
 # Android
 
-Paquete: `com.dcrsoft.turbobros` (definitivo una vez subido a Google Play). Por ahora **requiere mando**
-Bluetooth o USB: no hay controles táctiles.
+Paquete: `com.dcrsoft.turbobros` (definitivo una vez subido a Google Play). Se juega con la **pantalla táctil** o con
+mando Bluetooth o USB.
+
+## Controles táctiles
+
+Los maneja `scripts/autoload/touch_controls.gd` (un jugador por pantalla; los demás usan mando).
+
+- **En carrera:** palanca virtual a la izquierda (aparece donde apoyes el pulgar; hacia abajo + ÍTEM lanza hacia atrás).
+  Conductor: ACELERA, DERRAPE (también acelera, así se derrapa con un pulgar), FRENO y ATRÁS (mirar atrás).
+  Jugando solo además ÍTEM (con la palanca a un lado, golpea). Artillero: ÍTEM y los dos GOLPE. PAUSA arriba.
+- **Menús, pausa y resultados:** cruceta y botones con nombre en pantalla; el menú se encoge para no quedar tapado.
+- Con un mando en uso los botones de menú se esconden; vuelven al tocar la pantalla.
+- Para probarlos en la PC con el ratón:
+
+```powershell
+F:\Dev\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe --path F:\Dev\TurboBros -- --touch
+```
 
 ## APK de pruebas (instalar directo en un teléfono)
 

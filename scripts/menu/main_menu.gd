@@ -18,6 +18,7 @@ func _ready() -> void:
 	GameSession.reset()
 	AudioManager.ensure_menu_music()
 	add_child(UiKit.make_background())
+	TouchControls.set_menu(self, {"confirm": "OK"})
 	# Portada a la izquierda (si el archivo existe)
 	var cover_path := "res://assets/ui/cover.jpg"
 	var has_cover := ResourceLoader.exists(cover_path)

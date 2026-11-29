@@ -26,6 +26,21 @@ static func draw_gamepad(ctl: CanvasItem, c: Vector2, w: float, col: Color) -> v
 	ctl.draw_circle(c + Vector2(-w * 0.12, h * 0.16), w * 0.06, dark)
 
 
+## Teléfono apaisado centrado en "c", de ancho "w".
+static func draw_phone(ctl: CanvasItem, c: Vector2, w: float, col: Color) -> void:
+	var h := w * 0.54
+	var dark := Color(col.r * 0.25, col.g * 0.25, col.b * 0.28, col.a)
+	var body := StyleBoxFlat.new()
+	body.bg_color = col
+	body.set_corner_radius_all(int(h * 0.16))
+	var rect := Rect2(c - Vector2(w * 0.5, h * 0.5), Vector2(w, h))
+	ctl.draw_style_box(body, rect)
+	ctl.draw_rect(rect.grow_individual(-w * 0.1, -h * 0.09, -w * 0.1, -h * 0.09), dark)
+	ctl.draw_circle(c + Vector2(-w * 0.2, h * 0.1), w * 0.075, col)
+	ctl.draw_circle(c + Vector2(w * 0.2, h * 0.12), w * 0.05, col)
+	ctl.draw_circle(c + Vector2(w * 0.29, -h * 0.06), w * 0.035, col)
+
+
 ## Teclado centrado en "c", de ancho "w".
 static func draw_keyboard(ctl: CanvasItem, c: Vector2, w: float, col: Color) -> void:
 	var h := w * 0.52

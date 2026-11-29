@@ -71,6 +71,14 @@ func _ready() -> void:
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
 	pause_menu.setup(manager, _online)
+	var touch_role := TouchControls.NO_ROLE
+	for k in human_karts:
+		var sc := k.controller as SeatController
+		if sc != null:
+			for s in sc.seats:
+				if s.kind == Seat.DeviceKind.TOUCH:
+					touch_role = s.role
+	TouchControls.begin_race(self, touch_role)
 	if not circuit.rain_defs.is_empty() or not circuit.merc_defs.is_empty():
 		var attacks := TrackAttacks.new()
 		attacks.name = "Attacks"
@@ -274,7 +282,7 @@ func _color(team: int, fallback: Color) -> Color:
 func _score_key(s: Seat) -> Dictionary:
 	if s.profile_id != "":
 		return {"key": "p:" + s.profile_id, "name": PlayerProfiles.alias_of(s.profile_id), "human": true}
-	var dev := "Mando %d" % (s.device_id + 1) if s.kind == Seat.DeviceKind.JOYPAD else "Teclado %d" % (s.device_id + 1)
+	var dev := Seat.device_label(s.kind, s.device_id).capitalize()
 	return {"key": "d:%d:%d" % [s.kind, s.device_id], "name": "Invitado (%s)" % dev, "human": true}
 
 

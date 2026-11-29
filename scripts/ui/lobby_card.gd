@@ -11,6 +11,12 @@ var team_color := Color(0.5, 0.5, 0.55)
 var join_text := "Presiona [A] o [ESPACIO]\npara unirte"
 
 
+func _ready() -> void:
+	if TouchControls.enabled:
+		join_text = "Toca UNIRSE
+para jugar"
+
+
 func _init() -> void:
 	custom_minimum_size = Vector2(250, 250)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -64,6 +70,8 @@ func _draw() -> void:
 			var icon_c := Vector2(cx2, cy - row_h * 0.12)
 			if int(m["kind"]) == Seat.DeviceKind.JOYPAD:
 				DeviceIcon.draw_gamepad(self, icon_c, icon_w, Color(0.92, 0.93, 0.97))
+			elif int(m["kind"]) == Seat.DeviceKind.TOUCH:
+				DeviceIcon.draw_phone(self, icon_c, icon_w, Color(0.92, 0.93, 0.97))
 			else:
 				DeviceIcon.draw_keyboard(self, icon_c, icon_w, Color(0.92, 0.93, 0.97))
 			var name_y := icon_c.y + icon_w * 0.42 + 30.0

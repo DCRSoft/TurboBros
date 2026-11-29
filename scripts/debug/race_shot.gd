@@ -36,6 +36,8 @@ func _run() -> void:
 			track_name = a.substr(8)
 			race.track_override = StringName(track_name)
 	add_child(race)
+	if args.has("--touch"):   # botones táctiles en pantalla, según el rol del asiento
+		TouchControls.begin_race(race, Seat.Role.GUNNER if args.has("--gunner") else (s1.role as int))
 	var feature := ""
 	for a2 in args:
 		if a2.begins_with("--feature="):
@@ -110,6 +112,8 @@ func _run() -> void:
 	suffix += "_aerea" if args.has("--aerial") else ("_lejos" if args.has("--far") else "")
 	if suffix == "":
 		suffix = "_obstaculo" if feature.begins_with("obstacle") else "_duo" if duo else ("_tinta" if args.has("--ink") else ("_resultados" if args.has("--results") else ("_llamas" if args.has("--flame") else "_golpe" if args.has("--punch") else ("_atras" if args.has("--back") else ("_pausa" if args.has("--pause") else ("_hud" if args.has("--hud") else ""))))))
+	if args.has("--touch"):
+		suffix += "_tactil" + ("_artillero" if args.has("--gunner") else "")
 	var path := "res://docs/art/carrera%s.png" % suffix
 	img.save_png(ProjectSettings.globalize_path(path))
 	print("Guardado: ", path, " ", img.get_size())

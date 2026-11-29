@@ -21,6 +21,92 @@ func _ticks(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## Controles táctiles: se simulan dedos sobre los botones y se lee el resultado como cualquier dispositivo.
+func _test_touch_controls() -> void:
+	var tc := TouchControls
+	var was := tc.enabled
+	tc.set_enabled(true)
+	var has_touch := InputManager.get_devices().any(func(d: Dictionary) -> bool: return d["kind"] == Seat.DeviceKind.TOUCH)
+	_check("táctil: aparece como un dispositivo más", has_touch)
+	var race := Node.new()
+	add_child(race)
+	var center := func(id: String) -> Vector2:
+		tc._update_layout()
+		for b in tc._buttons:
+			if b["id"] == id:
+				return b["rect"].get_center() if b.has("rect") else b["pos"]
+		return Vector2(-999, -999)
+	var seat := Seat.new()
+	seat.kind = Seat.DeviceKind.TOUCH
+	seat.device_id = 0
+	var read := func() -> KartControls:
+		var out := KartControls.new()
+		InputManager.read_seat(seat, out)
+		return out
+
+	tc.begin_race(race, Seat.Role.SOLO)
+	var view := tc._view()
+	tc.touch_down(0, Vector2(view.x * 0.15, view.y * 0.7))
+	tc.touch_move(0, Vector2(view.x * 0.15 + 400.0, view.y * 0.7))
+	tc.touch_down(1, center.call("a"))
+	var c: KartControls = read.call()
+	_check("táctil: la palanca gira y ACELERA acelera a la vez", c.steer > 0.95 and c.throttle == 1.0 and not c.drift,
+			"giro=%.2f acel=%.1f" % [c.steer, c.throttle])
+	tc.touch_move(1, center.call("lb"))
+	c = read.call()
+	_check("táctil: deslizar el dedo a DERRAPE derrapa sin dejar de acelerar", c.drift and c.throttle == 1.0)
+	tc.touch_down(2, center.call("b"))
+	c = read.call()
+	_check("táctil: ÍTEM con la palanca a un lado también golpea (jugador solo)", c.item and c.hit_right and not c.hit_left)
+	var menu := InputManager.read_menu(Seat.DeviceKind.TOUCH, 0)
+	_check("táctil: en carrera los botones no mueven menús", not menu["confirm"] and menu["x"] == 0.0 and not menu["start"])
+	for i in 3:
+		tc.touch_up(i)
+	await get_tree().create_timer(0.15).timeout
+	c = read.call()
+	_check("táctil: al levantar los dedos todo se suelta", c.steer == 0.0 and c.throttle == 0.0 and not c.drift and not c.item)
+	tc.touch_down(0, center.call("y"))
+	_check("táctil: FRENO frena", (read.call() as KartControls).brake == 1.0)
+	tc.touch_up(0)
+
+	seat.role = Seat.Role.GUNNER
+	tc.begin_race(race, Seat.Role.GUNNER)
+	await get_tree().create_timer(0.15).timeout
+	tc.touch_down(0, center.call("hit_l"))
+	c = read.call()
+	_check("táctil: el artillero golpea con sus botones y no conduce", c.hit_left and not c.hit_right and c.throttle == 0.0
+			and center.call("a").x < 0.0)
+	tc.touch_up(0)
+
+	tc.touch_down(0, center.call("start"))
+	_check("táctil: el botón de pausa equivale a Start", InputManager.read_menu(Seat.DeviceKind.TOUCH, 0)["start"])
+	tc.touch_up(0)
+	await get_tree().create_timer(0.15).timeout
+
+	var screen := Node.new()
+	add_child(screen)
+	tc.set_menu(screen, {"confirm": "OK", "back": "ATRÁS", "lb": "MENOS"})
+	tc.touch_down(0, center.call("left"))
+	tc.touch_down(1, center.call("lb"))
+	menu = InputManager.read_menu(Seat.DeviceKind.TOUCH, 0)
+	_check("táctil: la cruceta y los botones de menú se leen como un mando", menu["x"] == -1.0 and menu["lb"] and not menu["confirm"]
+			and (read.call() as KartControls).hit_left == false)
+	tc.release_all()
+	tc.touch_down(0, center.call("confirm"))
+	tc.touch_up(0)
+	_check("táctil: un toque muy corto no se pierde", InputManager.read_menu(Seat.DeviceKind.TOUCH, 0)["confirm"])
+	var fit := true
+	var area := Rect2(Vector2.ZERO, tc._view())
+	for b in tc._buttons:
+		var r: Rect2 = b["rect"] if b.has("rect") else Rect2(b["pos"] - Vector2.ONE * b["radius"], Vector2.ONE * b["radius"] * 2.0)
+		fit = fit and area.encloses(r)
+	_check("táctil: todos los botones de menú caben en la pantalla", fit)
+	tc.clear_menu(screen)
+	screen.free()
+	race.free()
+	tc.set_enabled(was)
+
+
 func _check(name: String, ok: bool, detail := "") -> void:
 	print(("PASS  " if ok else "FAIL  ") + name + "  " + detail)
 	if not ok:
@@ -1436,6 +1522,7 @@ func _run() -> void:
 	# 6h. Mirar atrás y pausa
 	_test_look_back_controls()
 	_test_pad_mapping()
+	await _test_touch_controls()
 	await _test_look_back_camera()
 	await _test_pause()
 

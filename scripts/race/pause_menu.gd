@@ -123,6 +123,7 @@ func open() -> void:
 	_input = MenuInput.new()   # ignora lo que ya estuviera pulsado al abrir
 	get_tree().paused = not online
 	AudioManager.set_music_ducked(true)
+	TouchControls.set_menu(self, {"confirm": "OK", "back": "SEGUIR"}, false)
 	opened.emit()
 
 
@@ -131,6 +132,7 @@ func close() -> void:
 		return
 	is_open = false
 	visible = false
+	TouchControls.clear_menu(self)
 	get_tree().paused = false
 	AudioManager.set_music_ducked(false)
 	closed.emit()

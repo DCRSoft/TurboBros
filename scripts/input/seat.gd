@@ -4,7 +4,7 @@ extends RefCounted
 ## Un kart tiene 1 asiento (SOLO) o 2 (DRIVER + GUNNER).
 
 enum Role { SOLO, DRIVER, GUNNER }
-enum DeviceKind { NONE, JOYPAD, KEYBOARD }
+enum DeviceKind { NONE, JOYPAD, KEYBOARD, TOUCH }
 
 var role: Role = Role.SOLO
 var kind: DeviceKind = DeviceKind.NONE
@@ -21,6 +21,14 @@ func set_joypad(id: int) -> void:
 func set_keyboard(scheme: int) -> void:
 	kind = DeviceKind.KEYBOARD
 	device_id = scheme
+
+
+## Nombre corto del dispositivo para las pantallas ("MANDO 1", "TECLADO J2", "PANTALLA TÁCTIL").
+static func device_label(p_kind: DeviceKind, p_id: int) -> String:
+	match p_kind:
+		DeviceKind.JOYPAD: return "MANDO %d" % (p_id + 1)
+		DeviceKind.TOUCH: return "PANTALLA TÁCTIL"
+	return "TECLADO J%d" % (p_id + 1)
 
 
 func clear_device() -> void:

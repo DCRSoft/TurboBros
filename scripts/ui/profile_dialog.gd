@@ -237,7 +237,9 @@ func _refresh() -> void:
 	strip.custom_minimum_size = Vector2(0, 14)
 	_box.add_child(strip)
 	_label(_box, "PERFIL DE JUGADOR", 34, Color(1.0, 0.7, 0.2))
-	var who := "MANDO %d" % (device_id + 1) if kind == Seat.DeviceKind.JOYPAD else "TECLADO J%d" % (device_id + 1)
+	var who := Seat.device_label(kind, device_id)
+	TouchControls.set_menu(self, {"confirm": "OK", "back": "ATRÁS", "swap": "BORRAR"} if mode == Mode.LIST
+			else {"confirm": "OK", "back": "BORRAR LETRA", "swap": "ESPACIO", "start": "ACEPTAR"})
 	_label(_box, who, 16, Color(0.75, 0.8, 0.9))
 	if mode == Mode.LIST:
 		_draw_list()
@@ -257,7 +259,7 @@ func _draw_list() -> void:
 				name_text = "Invitado"
 				sub = "sin perfil, no guarda estadísticas"
 			NEW:
-				name_text = "＋ Nuevo perfil"
+				name_text = "+ Nuevo perfil"
 			_:
 				name_text = PlayerProfiles.alias_of(id)
 				sub = PlayerProfiles.summary(id)

@@ -1,7 +1,7 @@
 # TurboBros
 
 Juego de karts arcade 3D low poly para Windows (Godot 4, GDScript, renderizador Compatibility).
-Hasta 8 jugadores locales con mandos USB/Bluetooth.
+Hasta 8 jugadores locales con mandos USB/Bluetooth; en Android, además, uno con la pantalla táctil.
 
 **Licencias:** el código es MIT (ver `LICENSE`). Las imágenes y los personajes (nombres, diseños, descripciones) son © DCRSoft, **todos los derechos reservados** (ver `LICENSE-ASSETS.md`).
 
@@ -29,7 +29,7 @@ Devuelve código 0 si pasan aceleración, derrape (niveles 1-3 + turbo), rampa c
 | Carpeta | Contenido |
 |---------|-----------|
 | `scripts/input` | `KartControls`, `Seat` (rol SOLO/DRIVER/GUNNER), `KartController` (humano, bots, red) |
-| `scripts/autoload` | `GameVersion` (lee `VERSION`), `InputManager` (mandos/teclado → controles) |
+| `scripts/autoload` | `GameVersion` (lee `VERSION`), `InputManager` (mandos/teclado/táctil → controles), `TouchControls` (botones en pantalla) |
 | `scripts/kart` | `Kart` (física esfera arcade, derrape, mini turbos), `ChaseCamera` |
 | `scripts/data` + `data/` | Recursos `.tres`: `KartStats`, `CharacterData` (color del 3.er turbo) |
 | `scenes/tracks` | Pista de prueba con rampas |
@@ -255,5 +255,5 @@ Pistas 17 a 20: Laboratorio Orbital (gravedad baja, portales y láseres), Autopi
 
 ## Android (pruebas)
 
-`powershell -File tools/export_android.ps1` genera `F:\Dev\TurboBros-v0.1.0-android.apk` (arm64 y armeabi-v7a, paquete `com.dcrsoft.turbobros`, firmado con una llave de depuración que se crea fuera del repositorio). Requiere las plantillas de Android de Godot 4.7.2 y JDK 17 en `F:\Dev\Tools`, y el SDK de Android. Se juega con mando (no hay controles táctiles todavía); arranca en calidad Baja.
+`powershell -File tools/export_android.ps1` genera `F:\Dev\TurboBros-v0.1.0-android.apk` (arm64 y armeabi-v7a, paquete `com.dcrsoft.turbobros`, firmado con una llave de depuración que se crea fuera del repositorio). Requiere las plantillas de Android de Godot 4.7.2 y JDK 17 en `F:\Dev\Tools`, y el SDK de Android. Se juega con la pantalla táctil o con mando (ver `docs/ANDROID.md`); arranca en calidad Baja.
 

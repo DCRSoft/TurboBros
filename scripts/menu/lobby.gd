@@ -25,6 +25,8 @@ func _ready() -> void:
 	AudioManager.ensure_menu_music()
 	model.restore_memory(InputManager.get_devices())   # los jugadores de la carrera anterior siguen activos
 	add_child(UiKit.make_background())
+	TouchControls.set_menu(self, {"confirm": "UNIRSE / PERFIL", "back": "SALIR", "swap": "CAMBIAR ROL", "track": "NIVEL BOTS",
+			"lb": "BOTS −", "rb": "BOTS +", "lt": "VUELTAS −", "rt": "VUELTAS +", "select": "FUEGO AMIGO", "start": "INICIAR ▶"})
 
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -76,6 +78,7 @@ func _ready() -> void:
 	var help_plate := PanelContainer.new()
 	help_plate.add_theme_stylebox_override("panel", UiKit.plate(Color(0.75, 0.77, 0.85), 18))
 	root.add_child(help_plate)
+	help_plate.visible = not TouchControls.enabled   # en táctil los botones ya dicen qué hacen
 	_help = Label.new()
 	_help.add_theme_font_size_override("font_size", 15)
 	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -179,9 +182,7 @@ func start_race() -> void:
 
 
 func _device_name(p: LobbyModel.Player) -> String:
-	if p.kind == Seat.DeviceKind.JOYPAD:
-		return "MANDO %d" % (p.device_id + 1)
-	return "TECLADO J%d" % (p.device_id + 1)
+	return Seat.device_label(p.kind, p.device_id)
 
 
 func _refresh() -> void:

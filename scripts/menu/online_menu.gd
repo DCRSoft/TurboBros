@@ -99,6 +99,10 @@ func _exit_tree() -> void:
 
 # --- Entrada ------------------------------------------------------------------------------------
 
+func _enter_tree() -> void:
+	TouchControls.set_menu(self, {"confirm": "OK", "back": "ATRÁS", "swap": "ACTUALIZAR"})
+
+
 func _process(_delta: float) -> void:
 	_browser.poll()
 	for e in _input.poll():
@@ -129,6 +133,8 @@ func handle_action(action: String) -> void:
 		"text", "wait":
 			if action == "back":
 				_show_menu()
+			elif action == "confirm" and _state == "text" and TouchControls.enabled:
+				_on_text_submitted(_entry.text)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
