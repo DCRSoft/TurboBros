@@ -19,6 +19,7 @@ const VOICES := {
 	&"ojon": [325.0, 1.35, "wobble"], &"tornillo": [156.0, 1.0, "robot"], &"xyla": [288.0, 1.22, "plain"],
 	&"zorp": [355.0, 1.42, "robot"], &"illidan": [118.0, 0.93, "rough"], &"hit0m1": [262.0, 1.04, "plain"],
 	&"chanekill": [305.0, 1.3, "plain"], &"elcris": [94.0, 0.86, "plain"],
+	&"elpetr": [150.0, 0.97, "plain"], &"bolizaur": [68.0, 0.66, "roar"],
 }
 const VOWELS := {"a": [800.0, 1250.0], "e": [500.0, 1900.0], "i": [320.0, 2350.0], "o": [480.0, 880.0], "u": [340.0, 720.0]}
 ## Cada sílaba: [vocal, duración (s), tono inicial, tono final] (multiplican el tono base).
@@ -91,7 +92,8 @@ static func synth(character: CharacterData, kind: StringName, variant: int) -> P
 	var y := [0.0, 0.0, 0.0, 0.0]   # memoria de los dos resonadores
 	for syl: Array in PHRASES[kind][variant]:
 		var vowel: Array = VOWELS[syl[0]]
-		var n := int(rate * float(syl[1]))
+		var dur := float(syl[1]) * (1.35 if timbre == "roar" else 1.0)   # los rugidos se alargan
+		var n := int(rate * dur)
 		var r1 := exp(-PI * 110.0 / rate)
 		var r2 := exp(-PI * 170.0 / rate)
 		var c1 := 2.0 * r1 * cos(TAU * float(vowel[0]) * size / rate)
@@ -99,7 +101,9 @@ static func synth(character: CharacterData, kind: StringName, variant: int) -> P
 		for i in n:
 			var k := float(i) / n
 			var f := f0 * lerpf(syl[2], syl[3], k) * (1.0 + 0.018 * sin(t * 37.0))
-			if timbre == "wobble":
+			if timbre == "roar":   # rugido: tono que tiembla despacio
+				f *= 1.0 + 0.07 * sin(t * 31.0) + 0.04 * sin(t * 83.0)
+			elif timbre == "wobble":
 				f *= 1.0 + 0.11 * sin(t * 75.0)
 			elif timbre == "robot":
 				f = snappedf(f, f0 * 0.18)
@@ -109,6 +113,8 @@ static func synth(character: CharacterData, kind: StringName, variant: int) -> P
 				src = (1.0 if phase < 0.5 else -1.0) * (0.65 + 0.35 * sin(t * TAU * 55.0))
 			elif timbre == "rough":
 				src = src * (0.72 + 0.28 * sin(t * TAU * f0 * 0.5)) + rng.randf_range(-0.35, 0.35)
+			elif timbre == "roar":
+				src = src * (0.62 + 0.38 * sin(t * TAU * 31.0)) + rng.randf_range(-0.5, 0.5)
 			elif timbre == "rattle":
 				src *= 0.25 + 0.75 * absf(sin(t * TAU * 19.0))
 			if k < 0.1:
@@ -119,7 +125,7 @@ static func synth(character: CharacterData, kind: StringName, variant: int) -> P
 			var b: float = src * (1.0 - r2) + c2 * y[2] - r2 * r2 * y[3]
 			y[3] = y[2]
 			y[2] = b
-			var env := minf(k * float(syl[1]) / 0.015, 1.0) * minf((1.0 - k) * float(syl[1]) / 0.05, 1.0)
+			var env := minf(k * dur / 0.015, 1.0) * minf((1.0 - k) * dur / 0.05, 1.0)
 			out.append((a + b * 0.6 + src * 0.03) * env)
 			t += 1.0 / rate
 		for i in int(rate * GAP):

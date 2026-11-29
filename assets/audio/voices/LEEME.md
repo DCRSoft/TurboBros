@@ -8,7 +8,7 @@ sustituye solo a esa frase; las que falten siguen sintetizadas.
 `assets/audio/voices/<personaje>/<tipo>_<1..3>.wav` (también `.ogg`).
 Ejemplo: `assets/audio/voices/drancr/boost_1.wav`.
 
-Personajes: `agnelopolus`, `brasa`, `chanekill`, `clarstar`, `drancr`, `elcris`, `end`, `ferchaos`, `fungo`, `gloop`,
+Personajes: `agnelopolus`, `bolizaur`, `brasa`, `chanekill`, `clarstar`, `drancr`, `elcris`, `elpetr`, `end`, `ferchaos`, `fungo`, `gloop`,
 `grunk`, `hit0m1`, `huesos`, `illidan`, `kraki`, `ojon`, `polewar`, `tornillo`, `xyla`, `zorp`.
 
 | Tipo | Cuándo suena |

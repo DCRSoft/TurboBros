@@ -9,6 +9,11 @@ const CARDS2 := {
 	"characters/illidan": Rect2i(60, 528, 584, 746), "characters/hit0m1": Rect2i(664, 518, 584, 756),
 	"characters/chanekill": Rect2i(1274, 507, 584, 767), "characters/elcris": Rect2i(1873, 521, 588, 753),
 }
+## Tercera tanda (una tarjeta por imagen, tampoco se suben): roster_source3.jpg y roster_source4.jpg (rótulo ya reescrito).
+const CARDS3 := {
+	"characters/elpetr": ["roster_source3.jpg", Rect2i(855, 282, 812, 1158)],
+	"characters/bolizaur": ["roster_source4.jpg", Rect2i(843, 282, 830, 1158)],
+}
 const CARDS := {
 	"characters/drancr": Rect2i(10, 118, 252, 218), "characters/clarstar": Rect2i(258, 118, 258, 218),
 	"characters/ferchaos": Rect2i(524, 118, 240, 218), "characters/end": Rect2i(768, 118, 244, 218),
@@ -40,5 +45,14 @@ func _init() -> void:
 			var c := img2.get_region(CARDS2[k])
 			c.resize(CARD2_W, c.get_height() * CARD2_W / c.get_width(), Image.INTERPOLATE_LANCZOS)
 			c.save_png(ProjectSettings.globalize_path("res://assets/art/%s.png" % k))
-	print("Recortes: ", CARDS.size() + (CARDS2.size() if img2 != null else 0))
+	var extra := 0
+	for k in CARDS3:
+		var path := ProjectSettings.globalize_path("res://assets/art/" + String(CARDS3[k][0]))
+		if not FileAccess.file_exists(path):
+			continue
+		var c := Image.load_from_file(path).get_region(CARDS3[k][1])
+		c.resize(CARD2_W, c.get_height() * CARD2_W / c.get_width(), Image.INTERPOLATE_LANCZOS)
+		c.save_png(ProjectSettings.globalize_path("res://assets/art/%s.png" % k))
+		extra += 1
+	print("Recortes: ", CARDS.size() + (CARDS2.size() if img2 != null else 0) + extra)
 	quit()

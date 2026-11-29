@@ -14,7 +14,7 @@ de las muestras sintetizadas. Frases cortas (idealmente 1 s, máximo 2 s); no ha
 | `complain_1b.wav`, `complain_2b.wav`, `complain_3b.wav` | Tinta, controles invertidos, queda mal o eliminado | "¡Oye!", "¡Nooo!" |
 | `crash_1b.wav`, `crash_2b.wav`, `crash_3b.wav` | Choca | "¡Uf!", "¡Ugh!" |
 
-18 archivos por personaje × 20 personajes = 360. Hechos: 18 (DranCr completo). **Faltan 342.**
+18 archivos por personaje × 22 personajes = 396. Hechos: 18 (DranCr completo). **Faltan 378.**
 
 Orden sugerido: `taunt`, `boost` y `hurt` son las que más suenan.
 
@@ -32,6 +32,8 @@ Orden sugerido: `taunt`, `boost` y `hurt` son las que más suenan.
 | hit0m1 (`hit0m1`) | aguda y alegre | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | ChaneKill (`chanekill`) | joven, ingenua | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | ElCriS (`elcris`) | muy grave | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| ElpeTr (`elpetr`) | media, alegre y bonachona | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| BoliZauR (`bolizaur`) | rugido muy grave | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Brasa (`brasa`) | aguda, ronca (dragona) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Fungo (`fungo`) | muy aguda | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Gloop (`gloop`) | temblorosa (slime) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |

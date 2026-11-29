@@ -3,11 +3,11 @@ extends RefCounted
 ## Modelos 3D low poly de los personajes, generados por código a partir de CharacterData.look.
 ## Cada figura es UNA malla (un draw call), sentada en el origen del asiento (-Z = adelante).
 ## look = {species, skin, outfit, outfit2, hair, eye, head, extras[], eyes, weapon, scale}
-## Especies: human, ogre, grey, insect, cyclops, robot, skeleton, slime, dragon, mushroom, kraken.
+## Especies: human, ogre, grey, insect, cyclops, robot, skeleton, slime, dragon, mushroom, kraken, kaiju.
 
 const FIGURE_SCALE := 1.32   ## tamaño de las figuras respecto al kart (estilo "cabezón" de la portada)
 const SPECIES: Array[String] = ["human", "ogre", "grey", "insect", "cyclops", "robot", "skeleton", "slime",
-		"dragon", "mushroom", "kraken"]
+		"dragon", "mushroom", "kraken", "kaiju"]
 
 
 static func build_mesh(c: CharacterData, gunner := false) -> ArrayMesh:
@@ -66,6 +66,7 @@ static func _head_center(sp: String) -> Vector3:
 		"mushroom": return Vector3(0, 0.74, -0.02)
 		"kraken": return Vector3(0, 0.84, -0.02)
 		"slime": return Vector3(0, 0.50, -0.10)
+		"kaiju": return Vector3(0, 0.88, -0.04)
 	return Vector3(0, 0.84, -0.02)
 
 
@@ -80,6 +81,7 @@ static func _head_radius(sp: String) -> float:
 		"mushroom": return 0.21
 		"kraken": return 0.30
 		"slime": return 0.28
+		"kaiju": return 0.25
 	return 0.27
 
 
@@ -121,6 +123,12 @@ static func _body(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 					for i in 3:
 						b.box(Vector3(sx * 0.07, 0.29 - i * 0.07, -0.16), Vector3(0.12, 0.05, 0.05), outfit.lightened(0.15))
 				b.box(Vector3(0, 0.34, -0.14), Vector3(0.03, 0.4, 0.05), outfit2)
+			if _has(L, "apron"):   # delantal de panadero con tirantes y manchas de harina
+				b.box(Vector3(0, 0.25, -0.17), Vector3(0.32, 0.34, 0.03), outfit2)
+				for sx in [-1.0, 1.0]:
+					b.box(Vector3(sx * 0.13, 0.49, -0.165), Vector3(0.045, 0.18, 0.025), outfit2)
+					b.sphere(Vector3(sx * 0.17, 0.49 - sx * 0.04, -0.15), 0.035, Color(0.97, 0.95, 0.9), 5, 3)
+				b.box(Vector3(0, 0.22, -0.19), Vector3(0.18, 0.03, 0.02), outfit2.darkened(0.2))
 			if _has(L, "pads"):
 				for sx in [-1.0, 1.0]:
 					b.ellipsoid(Vector3(sx * 0.31, 0.56, 0), Vector3(0.13, 0.09, 0.15), outfit2, 6, 4)
@@ -154,6 +162,15 @@ static func _body(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 		"dragon":
 			b.box(Vector3(0, 0.30, 0), Vector3(0.44, 0.48, 0.30), outfit)
 			b.box(Vector3(0, 0.26, -0.16), Vector3(0.28, 0.34, 0.04), skin)  # vientre claro
+		"kaiju":   # masa dorada con camisa abierta
+			b.ellipsoid(Vector3(0, 0.30, 0), Vector3(0.33, 0.32, 0.23), outfit, 9, 6)
+			b.box(Vector3(0, 0.40, -0.21), Vector3(0.16, 0.28, 0.06), skin)                 # pecho
+			b.ellipsoid(Vector3(0, 0.20, -0.12), Vector3(0.22, 0.17, 0.15), outfit, 8, 5)   # barriga
+			for i in 3:
+				b.sphere(Vector3(0.0, 0.28 - i * 0.08, -0.28 + i * 0.01), 0.018, outfit2, 4, 3)  # botones
+			for sx in [-1.0, 1.0]:
+				b.ellipsoid(Vector3(sx * 0.31, 0.52, 0), Vector3(0.14, 0.13, 0.15), skin, 7, 4)  # hombros
+			b.cylinder(Vector3(0, 0.62, 0), 0.13, 0.17, 0.22, skin, 8)                       # cuello
 		"mushroom":
 			b.cylinder(Vector3(0, 0.30, 0), 0.19, 0.25, 0.56, skin, 8)
 			b.cylinder(Vector3(0, 0.12, 0), 0.26, 0.26, 0.05, outfit2, 8)
@@ -235,6 +252,20 @@ static func _head(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 				_eye(b, hc + Vector3(sx * 0.13, 0.08, -hr * 0.65), 0.05, Color(1, 0.9, 0.2), eye)
 				b.sphere(hc + Vector3(sx * 0.05, -0.04, -hr * 1.18), 0.025, Color(0.1, 0.1, 0.1), 4, 3)
 			return
+		"kaiju":
+			b.ellipsoid(hc, Vector3(hr * 0.95, hr * 0.92, hr * 1.0), skin, 8, 5)
+			b.ellipsoid(hc + Vector3(0, -0.03, -hr * 0.95), Vector3(0.14, 0.09, 0.19), skin, 8, 5)        # hocico
+			b.ellipsoid(hc + Vector3(0, -0.13, -hr * 0.82), Vector3(0.13, 0.05, 0.16), skin.darkened(0.12), 7, 4)  # quijada
+			b.box(hc + Vector3(0, -0.09, -hr * 1.38), Vector3(0.17, 0.025, 0.12), Color(0.2, 0.08, 0.04))   # sonrisa
+			for i in 4:
+				b.box(hc + Vector3(-0.066 + i * 0.044, -0.085, -hr * 1.62), Vector3(0.024, 0.032, 0.025), Color.WHITE)
+			for sx in [-1.0, 1.0]:
+				_eye(b, hc + Vector3(sx * 0.12, 0.07, -hr * 0.78), 0.045, eye, Color(0.85, 1.0, 1.0))
+				b.box(hc + Vector3(sx * 0.12, 0.125, -hr * 0.84), Vector3(0.13, 0.04, 0.07), skin.darkened(0.2))  # ceño
+				b.sphere(hc + Vector3(sx * 0.05, 0.02, -hr * 1.65), 0.018, Color(0.25, 0.1, 0.05), 4, 3)
+			for i in 4:
+				b.cone(hc + Vector3(0, hr * 0.88 - i * 0.015, -0.12 + i * 0.09), 0.035, 0.09, outfit2, 5)
+			return
 		"insect":
 			b.ellipsoid(hc, Vector3(hr * 1.05, hr * 0.95, hr * 0.95), skin, 8, 5)
 			for sx in [-1.0, 1.0]:
@@ -305,6 +336,15 @@ static func _head(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 				b.box(hc + Vector3(sx * hr * 0.72, hr * 0.78, 0), Vector3(0.14, 0.06, 0.08), outfit)
 			b.box(hc + Vector3(0, hr * 1.04, 0), Vector3(hr * 1.1, 0.06, 0.08), outfit)
 			b.box(hc + Vector3(0, -0.13, -hr * 0.92), Vector3(0.18, 0.06, 0.04), Color.WHITE)   # sonrisa
+		"chef":   # pelo alborotado, gorro de panadero y sonrisa
+			b.ellipsoid(hc + Vector3(0, 0.05, 0.07), Vector3(hr * 1.08, hr * 0.95, hr * 1.0), hair, 9, 5)
+			for sx in [-1.0, 1.0]:
+				b.sphere(hc + Vector3(sx * hr * 0.95, -0.02, 0.04), 0.09, hair, 6, 4)
+				b.box(hc + Vector3(sx * 0.10, 0.09, -hr * 0.93), Vector3(0.11, 0.025, 0.04), hair)
+			b.cylinder(hc + Vector3(0, hr * 0.88, 0.0), hr * 0.82, hr * 0.78, 0.12, outfit2, 10)
+			b.ellipsoid(hc + Vector3(0, hr * 1.42, 0.02), Vector3(hr * 1.12, hr * 0.55, hr * 1.05), outfit2.darkened(0.06), 9, 5)
+			b.sphere(hc + Vector3(0, -0.05, -hr * 1.0), 0.06, skin.lerp(Color(0.85, 0.35, 0.3), 0.35), 6, 4)   # nariz
+			b.box(hc + Vector3(0, -0.14, -hr * 0.9), Vector3(0.15, 0.028, 0.04), Color(0.35, 0.12, 0.1))
 		"cap":
 			b.ellipsoid(hc + Vector3(0, 0.05, 0.05), Vector3(hr * 1.03, hr * 0.9, hr * 1.02), hair, 9, 5)
 			b.ellipsoid(hc + Vector3(0, 0.17, 0.0), Vector3(hr * 1.1, hr * 0.68, hr * 1.1), outfit, 9, 5)
@@ -363,6 +403,23 @@ static func _extras(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 				b.push(Transform3D(Basis(Vector3.BACK, deg_to_rad(-sx * 55.0)), Vector3(sx * 0.32, 0.62 - i * 0.12, 0.0)))
 				b.cone(Vector3.ZERO, 0.055, 0.2, outfit2, 5)
 				b.pop()
+	if _has(L, "bread_plates"):   # barras de pan en la espalda, como placas
+		var crust := Color(0.78, 0.44, 0.12)
+		var crumb := Color(0.98, 0.82, 0.48)
+		for p in [[0.98, 0.17, 0.19], [0.74, 0.27, 0.23], [0.48, 0.32, 0.20], [0.24, 0.36, 0.15]]:
+			b.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(38.0)), Vector3(0, p[0], p[1])))
+			b.ellipsoid(Vector3.ZERO, Vector3(0.07, float(p[2]), float(p[2]) * 0.55), crust, 7, 5)
+			for sx in [-1.0, 1.0]:
+				b.ellipsoid(Vector3(sx * 0.055, 0.01, 0), Vector3(0.025, float(p[2]) * 0.65, float(p[2]) * 0.2), crumb, 5, 4)
+			b.pop()
+		for sx in [-1.0, 1.0]:   # dos hogazas en los hombros
+			b.push(Transform3D(Basis(Vector3.BACK, deg_to_rad(-sx * 42.0)), Vector3(sx * 0.30, 0.70, 0.12)))
+			b.ellipsoid(Vector3.ZERO, Vector3(0.06, 0.17, 0.09), crust, 6, 4)
+			b.pop()
+	if _has(L, "apron"):   # bolillo asomando por la espalda
+		b.push(Transform3D(Basis(Vector3.BACK, deg_to_rad(-35.0)), Vector3(0.14, 0.50, 0.20)))
+		b.ellipsoid(Vector3.ZERO, Vector3(0.06, 0.24, 0.06), Color(0.85, 0.55, 0.2), 6, 5)
+		b.pop()
 	if _has(L, "tail"):
 		for i in 5:
 			b.cone(Vector3(0, 0.08 - i * 0.015, 0.34 + i * 0.14), 0.12 - i * 0.02, 0.2, skin, 6)
@@ -399,10 +456,12 @@ static func _arms(b: MeshBuilder, L: Dictionary, sp: String, gunner: bool) -> vo
 		return
 	var skin := _col(L, "skin", Color(0.9, 0.72, 0.58))
 	var sleeve := _col(L, "outfit", Color(0.5, 0.5, 0.55))
-	if sp == "robot" or sp == "skeleton" or sp == "insect" or sp == "dragon":
+	if sp == "robot" or sp == "skeleton" or sp == "insect" or sp == "dragon" or sp == "kaiju":
 		sleeve = _col(L, "outfit2", sleeve) if sp == "robot" else skin
 	var shoulder_x := 0.30 if sp != "ogre" else 0.40
 	var r := 0.06 if sp != "ogre" else 0.09
+	if sp == "kaiju":
+		r = 0.085
 	for i in 2:
 		var sx := -1.0 if i == 0 else 1.0
 		var from := Vector3(sx * shoulder_x, 0.50, 0.0)
@@ -412,7 +471,8 @@ static func _arms(b: MeshBuilder, L: Dictionary, sp: String, gunner: bool) -> vo
 		else:
 			to = Vector3(sx * 0.17, 0.40, -0.40)  # manos al volante
 		_limb(b, from, to, r, sleeve)
-		b.sphere(to, r * 1.25, skin, 6, 4)
+		var hand := Color(0.94, 0.9, 0.82) if sp == "kaiju" else skin   # guantes blancos
+		b.sphere(to, r * (1.15 if sp == "kaiju" else 1.25), hand, 6, 4)
 
 
 static func _weapon(b: MeshBuilder, L: Dictionary, sp: String) -> void:
@@ -460,6 +520,25 @@ static func _weapon(b: MeshBuilder, L: Dictionary, sp: String) -> void:
 			b.cylinder(Vector3(-0.04, -0.21, 0), 0.04, 0.04, 0.04, glow.lightened(0.3), 8)
 			b.pop()
 			b.box(Vector3(-0.04, 0.15, -0.02), Vector3(0.18, 0.04, 0.05), Color(1.0, 0.75, 0.1))
+		"baguette":   # barra de pan usada como garrote
+			var bread := Color(0.86, 0.54, 0.18)
+			b.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(18.0)), Vector3(-0.04, 0.06, -0.26)))
+			b.ellipsoid(Vector3.ZERO, Vector3(0.095, 0.09, 0.50), bread, 9, 7)
+			for i in 4:
+				b.push(Transform3D(Basis(Vector3.UP, deg_to_rad(35.0)), Vector3(0, 0.078, -0.27 + i * 0.17)))
+				b.box(Vector3.ZERO, Vector3(0.12, 0.022, 0.035), Color(0.99, 0.84, 0.52))
+				b.pop()
+			b.pop()
+		"turbo":   # turbocompresor con brillo azul que lanza aire a presion
+			var cyan := Color(0.25, 0.85, 1.0)
+			b.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90.0)), Vector3(-0.06, 0.0, -0.10)))
+			b.cylinder(Vector3.ZERO, 0.17, 0.17, 0.14, cyan.darkened(0.25), 10)
+			b.cylinder(Vector3(0, -0.10, 0), 0.115, 0.115, 0.08, Color(0.75, 0.78, 0.84), 10)
+			b.cylinder(Vector3(0, -0.15, 0), 0.07, 0.07, 0.04, cyan.lightened(0.4), 8)
+			b.pop()
+			b.box(Vector3(0.04, 0.17, -0.10), Vector3(0.22, 0.10, 0.10), cyan.darkened(0.25))
+			b.box(Vector3(0.17, 0.17, -0.10), Vector3(0.06, 0.13, 0.13), Color(0.75, 0.78, 0.84))
+			b.box(Vector3(-0.06, -0.03, 0.08), Vector3(0.12, 0.10, 0.22), metal)
 		"none":
 			pass
 		"claws":

@@ -4,7 +4,7 @@ extends SceneTree
 ## Después de cambiar números, comprobar el equilibrio: tools/balance.gd (-- --write).
 ## Elenco: 6 personajes de la portada (DranCr, ClarStar, FerChaos, EnD, Agnelopolus, PoleWar) + 10 más
 ## (ogro, gris alienígena, insectoide, cíclope, robot, esqueleto, slime, dragona, hongo y kraken) + 4 de arte2
-## (parejas: iLLiDan+hit0m1, ChaneKill+ElCriS).
+## (parejas: iLLiDan+hit0m1, ChaneKill+ElCriS) + la pareja panadera (arte3 y arte4b: ElpeTr+BoliZauR).
 
 const VEHICLE_DIR := "res://data/vehicles/"
 const CHARACTER_DIR := "res://data/characters/"
@@ -74,7 +74,8 @@ func _character(id: String, name: String, desc: String, gender: CharacterData.Ge
 func _characters() -> void:
 	# Quita los ficheros de personajes anteriores que ya no existen en el elenco
 	var keep := ["drancr", "clarstar", "ferchaos", "end", "agnelopolus", "polewar", "grunk", "zorp", "xyla", "ojon",
-			"tornillo", "huesos", "gloop", "brasa", "fungo", "kraki", "illidan", "hit0m1", "chanekill", "elcris"]
+			"tornillo", "huesos", "gloop", "brasa", "fungo", "kraki", "illidan", "hit0m1", "chanekill", "elcris",
+			"elpetr", "bolizaur"]
 	for f in DirAccess.get_files_at(CHARACTER_DIR):
 		if f.ends_with(".tres") and not keep.has(f.get_basename()):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(CHARACTER_DIR + f))
@@ -133,6 +134,18 @@ func _characters() -> void:
 			{"species": "human", "skin": Color(0.78, 0.76, 0.79), "outfit": Color(0.62, 0.62, 0.7), "outfit2": Color(0.24, 0.22, 0.3),
 				"hair": Color(0.7, 0.7, 0.72), "eye": Color(0.18, 0.18, 0.24), "head": "bald", "extras": ["muscle"], "weapon": "cannon", "scale": 1.1},
 			SD.make(5, -4, -4, 9, -2, 3, 14, -8), [&"chatarrero"], [&"cohete"], "chanekill")
+
+	# --- La pareja panadera (arte3 y arte4b) ---
+	_character("elpetr", "ElpeTr", "Panadero bonachón y siempre enharinado: sale como pan caliente en cada arranque y reparte baguetazos sin perder la sonrisa.",
+			G.MALE, Color(0.78, 0.18, 0.62),
+			{"species": "human", "skin": Color(0.82, 0.58, 0.43), "outfit": Color(0.52, 0.47, 0.4), "outfit2": Color(0.93, 0.88, 0.78),
+				"hair": Color(0.17, 0.15, 0.15), "eye": Color(0.18, 0.1, 0.05), "head": "chef", "extras": ["apron"], "weapon": "baguette"},
+			SD.make(-3, 8, 2, 0, -5, 0, 4, 2), [&"azulon"], [&"escorpion"], "bolizaur")
+	_character("bolizaur", "BoliZauR", "El saurio de masa dorada y lomo de barras de pan que va con ElpeTr: con su turbo en la garra es una bala en la recta, aunque en las curvas se le pasa el horno.",
+			G.OTHER, Color(0.95, 0.66, 0.2),
+			{"species": "kaiju", "skin": Color(0.87, 0.56, 0.2), "outfit": Color(0.93, 0.87, 0.74), "outfit2": Color(0.62, 0.32, 0.1),
+				"eye": Color(0.3, 0.9, 1.0), "extras": ["bread_plates", "tail"], "weapon": "turbo", "scale": 1.08},
+			SD.make(8, -4, -5, 7, -1, 0, 8, -5), [&"cohete"], [&"tanque"], "elpetr")
 
 	# --- Monstruos, alienígenas y compañía ---
 	_character("grunk", "Grunk", "Ogro verde de colmillos y garrote. Casi nadie lo mueve y casi nadie lo gira.",

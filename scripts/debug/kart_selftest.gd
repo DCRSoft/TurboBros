@@ -114,7 +114,7 @@ func _test_roster_and_build() -> void:
 		ids[x.id] = true
 	for x in cs:
 		ids[x.id] = true
-	_check("datos: 6 vehículos y 20 personajes con ids únicos", vs.size() == 6 and cs.size() == 20 and ids.size() == 26,
+	_check("datos: 6 vehículos y 22 personajes con ids únicos", vs.size() == 6 and cs.size() == 22 and ids.size() == 28,
 			"vehículos=%d personajes=%d" % [vs.size(), cs.size()])
 	_check_new_characters(cs)
 	_test_character_order()
@@ -196,7 +196,7 @@ func _test_balance() -> void:
 			n_solo += 1
 		else:
 			n_duo += 1
-	_check("equilibrio: calcula todas las combinaciones (120 solo, 2280 con artillero)", n_solo == 120 and n_duo == 2280,
+	_check("equilibrio: calcula todas las combinaciones (132 solo, 2772 con artillero)", n_solo == 132 and n_duo == 2772,
 			"solo=%d duo=%d" % [n_solo, n_duo])
 	# Ningún personaje ni vehículo es mejor o peor que el resto por más de ~3 % de media
 	var by_char := {}
@@ -1708,7 +1708,7 @@ func _test_track_screen() -> void:
 		art_ok = art_ok and ArtLibrary.character(c.id) != null
 	for v in DataCatalog.vehicles():
 		art_ok = art_ok and ArtLibrary.vehicle(v.id) != null
-	_check("arte: los 20 personajes y 6 vehículos tienen su tarjeta", art_ok)
+	_check("arte: los 22 personajes y 6 vehículos tienen su tarjeta", art_ok)
 	var pk := TrackPicker.new()
 	add_child(pk)
 	await _ticks(2)

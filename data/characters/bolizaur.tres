@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stat_delta.gd" id="1_2i3xk"]
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="2_hp0ey"]
+
+[sub_resource type="Resource" id="Resource_an6u8"]
+script = ExtResource("1_2i3xk")
+speed = -2.0
+acceleration = -2.0
+handling = -2.0
+
+[sub_resource type="Resource" id="Resource_kys43"]
+script = ExtResource("1_2i3xk")
+speed = 2.0
+acceleration = 2.0
+drift = 2.0
+
+[sub_resource type="Resource" id="Resource_nk6ra"]
+script = ExtResource("1_2i3xk")
+speed = 8.0
+acceleration = -4.0
+handling = -5.0
+weight = 7.0
+drift = -1.0
+hit_power = 8.0
+item_speed = -5.0
+
+[resource]
+script = ExtResource("2_hp0ey")
+id = &"bolizaur"
+display_name = "BoliZauR"
+description = "El saurio de masa dorada y lomo de barras de pan que va con ElpeTr: con su turbo en la garra es una bala en la recta, aunque en las curvas se le pasa el horno."
+gender = 2
+color = Color(0.95, 0.66, 0.2, 1)
+look = {
+"extras": ["bread_plates", "tail"],
+"eye": Color(0.3, 0.9, 1, 1),
+"outfit": Color(0.93, 0.87, 0.74, 1),
+"outfit2": Color(0.62, 0.32, 0.1, 1),
+"scale": 1.08,
+"skin": Color(0.87, 0.56, 0.2, 1),
+"species": "kaiju",
+"weapon": "turbo"
+}
+partner = &"elpetr"
+stats = SubResource("Resource_nk6ra")
+likes = Array[StringName]([&"cohete"])
+like_bonus = SubResource("Resource_kys43")
+dislikes = Array[StringName]([&"tanque"])
+dislike_penalty = SubResource("Resource_an6u8")

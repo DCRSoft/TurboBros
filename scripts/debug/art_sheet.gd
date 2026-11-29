@@ -67,7 +67,8 @@ func _run() -> void:
 	if only == "" or only == "characters":
 		var cols := 4
 		var rows := ceili(chars.size() / float(cols))
-		var vp := _make_viewport(Vector2i(1800, 360 * rows), Vector3(2.0, 11.0, -21.0), Vector3(0, 0.6, 0.0), 33.0)
+		var k := maxf(1.0, rows / 5.0) * 1.14   # la cámara se aleja si hay más filas
+		var vp := _make_viewport(Vector2i(1800, 360 * mini(rows, 5)), Vector3(2.0, 11.0, -21.0) * k, Vector3(-0.8, 0.6, 0.0), 33.0)
 		var azul := DataCatalog.vehicle(&"azulon")
 		for i in chars.size():
 			var x := ((cols - 1) * 0.5 - i % cols) * 3.9
